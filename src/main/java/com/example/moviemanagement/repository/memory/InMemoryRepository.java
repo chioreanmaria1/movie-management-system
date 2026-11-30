@@ -20,7 +20,7 @@ public class InMemoryRepository<T extends HasId> implements BaseRepository<T> {
     @Override
     public void save(T object) {
 
-        if ((object.getId()).isEmpty()) {
+        if (object.getId() == null || object.getId().isEmpty()) {
             object.setId(UUID.randomUUID().toString());
         }
         this.objects.put(object.getId(), object);
