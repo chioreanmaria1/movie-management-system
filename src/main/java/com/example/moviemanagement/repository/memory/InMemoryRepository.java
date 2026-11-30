@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 
-public abstract class InMemoryRepository<T extends HasId> implements BaseRepository<T> {
+public class InMemoryRepository<T extends HasId> implements BaseRepository<T> {
 
     LinkedHashMap<String, T> objects;
 
@@ -20,7 +20,7 @@ public abstract class InMemoryRepository<T extends HasId> implements BaseReposit
     @Override
     public void save(T object) {
 
-        if ((object.getId()).isEmpty()) {
+        if (object.getId() == null || object.getId().isEmpty()) {
             object.setId(UUID.randomUUID().toString());
         }
         this.objects.put(object.getId(), object);

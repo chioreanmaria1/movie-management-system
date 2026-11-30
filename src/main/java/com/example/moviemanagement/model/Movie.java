@@ -1,16 +1,27 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "movies")
 public class Movie implements HasId {
+    @Id
     private String id;
     private String title;
+
+    @Enumerated(EnumType.STRING)
     private Genre genre;
+
     private boolean isAgeRestricted;
     private int durationMin;
+
+    @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Screening> screenings;
 
     public Movie(String id, String title, Genre genre, boolean ageRestricted, int durationMin, List<Screening> screenings) {

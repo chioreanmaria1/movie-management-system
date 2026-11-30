@@ -1,8 +1,17 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "staff")
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Staff implements HasId {
+    @Id
     private String id;
     private String name;
 

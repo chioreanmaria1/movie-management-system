@@ -1,17 +1,24 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
-import java.time.Period;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.ArrayList;
-
 import java.util.List;
 
+@Entity
+@Table(name = "customers")
 public class Customer implements HasId {
+    @Id
     private String id;
     private String name;
     private LocalDate birthDate;
+
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Ticket> ticketList;
 
     public Customer(String id, String name, LocalDate birthYear) {
