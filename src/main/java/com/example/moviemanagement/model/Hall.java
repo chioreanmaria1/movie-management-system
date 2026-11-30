@@ -1,17 +1,28 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "halls")
 public class Hall implements HasId {
+    @Id
     private String id;
     private String name;
     private String theatreId;
     private int capacity;
     private boolean isAvailable;
+
+    @Transient
     private List<Seat> seats;
+
+    @Transient
     private List<Screening> screenings;
 
     public Hall(String id, String name, String theatreId, int capacity, boolean available) {

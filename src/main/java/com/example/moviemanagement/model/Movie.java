@@ -1,16 +1,30 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "movies")
 public class Movie implements HasId {
+    @Id
     private String id;
     private String title;
+
+    @Enumerated(EnumType.STRING)
     private Genre genre;
+
     private boolean isAgeRestricted;
     private int durationMin;
+
+    @Transient
     private List<Screening> screenings;
 
     public Movie(String id, String title, Genre genre, boolean ageRestricted, int durationMin, List<Screening> screenings) {

@@ -1,6 +1,14 @@
 package com.example.moviemanagement.model;
 
-public class TechnicalOperator extends Staff{
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "technical_operators")
+public class TechnicalOperator extends Staff {
+    @Enumerated(EnumType.STRING)
     private Specialization specialization;
 
     public Specialization getSpecialization() {

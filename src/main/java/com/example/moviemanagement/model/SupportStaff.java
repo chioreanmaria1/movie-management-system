@@ -1,6 +1,14 @@
 package com.example.moviemanagement.model;
 
-public class SupportStaff extends Staff{
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "support_staff")
+public class SupportStaff extends Staff {
+    @Enumerated(EnumType.STRING)
     private Role role;
 
     public SupportStaff() {}

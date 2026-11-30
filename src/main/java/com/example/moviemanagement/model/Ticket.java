@@ -1,8 +1,14 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "tickets")
 public class Ticket implements HasId {
+    @Id
     private String id;
     private String screeningId;
     private String customerId;

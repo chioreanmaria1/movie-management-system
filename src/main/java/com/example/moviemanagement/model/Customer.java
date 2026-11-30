@@ -1,17 +1,25 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
-import java.time.Period;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.ArrayList;
-
 import java.util.List;
 
+@Entity
+@Table(name = "customers")
 public class Customer implements HasId {
+    @Id
     private String id;
     private String name;
     private LocalDate birthDate;
+
+    @Transient
     private List<Ticket> ticketList;
 
     public Customer(String id, String name, LocalDate birthYear) {
