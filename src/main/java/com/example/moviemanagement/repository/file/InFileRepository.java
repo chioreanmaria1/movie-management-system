@@ -45,6 +45,8 @@ public abstract class InFileRepository<T extends HasId> implements BaseRepositor
         return null;
     }
 
+    //aici de ce in inlocuiesti daca exista deja
+    //intreb o pe alessia cum functioneaza
     @Override
     public void save(T item){
         if (item.getId() == null ||item.getId().isEmpty()) {
@@ -54,6 +56,13 @@ public abstract class InFileRepository<T extends HasId> implements BaseRepositor
         items.removeIf(existing->existing.getId().equals(item.getId()));
         items.add(item);
         writeInFile(items);
+    }
+
+    @Override
+    public void update(T item){
+        List<T> items = findAll();
+        items.removeIf(existing->existing.getId().equals(item.getId()));
+        items.add(item);
     }
 
     @Override

@@ -27,6 +27,12 @@ public abstract class InMemoryRepository<T extends HasId> implements BaseReposit
     }
 
     @Override
+    public void update(T object){
+        this.objects.remove(object.getId());
+        this.objects.put(object.getId(), object);
+    }
+
+    @Override
     public List<T>findAll() {
         List<T> allObjects = new ArrayList<>();
         for (T object: this.objects.values()){
