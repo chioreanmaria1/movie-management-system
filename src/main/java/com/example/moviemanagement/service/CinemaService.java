@@ -83,6 +83,7 @@ public class CinemaService {
         if (theatre == null || !theatre.isAvailable()) {
             throw new IllegalArgumentException("Theatre does not exist or is not available!");
         }
+
         if(hall.getName().isEmpty() || hall.getName()==null){
             throw new IllegalArgumentException("Hall must have a name!");
         }
