@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public abstract class InFileRepository<T extends HasId> implements BaseRepository<T> {
+public class InFileRepository<T extends HasId> implements BaseRepository<T> {
     private final File file;
     private final ObjectMapper objectMapper;
     private final JavaType listType;

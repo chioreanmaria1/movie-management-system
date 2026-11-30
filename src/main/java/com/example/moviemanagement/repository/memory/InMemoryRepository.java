@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 
-public abstract class InMemoryRepository<T extends HasId> implements BaseRepository<T> {
+public class InMemoryRepository<T extends HasId> implements BaseRepository<T> {
 
     LinkedHashMap<String, T> objects;
 
