@@ -59,7 +59,7 @@ public class ScreeningController {
         screening.setId(id);
         screening.setHallId(originalScreening.getHallId());
         screening.setMovieId(originalScreening.getMovieId());
-        service.saveScreening(screening);
+        service.updateScreening(screening);
         return "redirect:/screenings";
     }
 

@@ -52,7 +52,7 @@ public class HallController {
         Hall originalHall = service.findHallById(id);
         hall.setId(id);
         hall.setTheatreId(originalHall.getTheatreId());
-        service.saveHall(hall);
+        service.updateHall(hall);
         return "redirect:/halls";
     }
 

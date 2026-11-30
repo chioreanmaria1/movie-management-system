@@ -57,7 +57,7 @@ public class TechnicalOperatorController {
     @PostMapping("/{id}/edit")
     public String updateTechnicalOperator(@PathVariable String id, @ModelAttribute TechnicalOperator technicalOperator){
         technicalOperator.setId(id);
-        staffService.saveStaff(technicalOperator);
+        staffService.updateStaff(technicalOperator);
         return "redirect:/technicaloperators";
     }
 

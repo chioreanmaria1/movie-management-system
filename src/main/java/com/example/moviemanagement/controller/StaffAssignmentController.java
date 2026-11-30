@@ -54,7 +54,7 @@ public class StaffAssignmentController {
     @PostMapping("/{id}/edit")
     public String updateStaffAssignment(@PathVariable String id, @ModelAttribute StaffAssignment staffAssignment){
         staffAssignment.setId(id);
-        staffService.saveStaffAssignment(staffAssignment);
+        staffService.updateStaffAssignment(staffAssignment);
         return "redirect:/staffassignments";
     }
 }

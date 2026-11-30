@@ -17,14 +17,23 @@ public class CustomerService {
         this.ticketRepository = ticketRepository;
     }
 
-    public void saveCustomer(Customer customer){
+    private void customerValidation(Customer customer){
         if(customer.getName() == null || customer.getName().trim().isEmpty()){
             throw new IllegalArgumentException("Customer's name cannot be empty!");
         }
         if (customer.getBirthDate() == null){
             throw new IllegalArgumentException("Customer has to insert a date!");
         }
+    }
+
+    public void saveCustomer(Customer customer){
+        customerValidation(customer);
         customerRepository.save(customer);
+    }
+
+    public void updateCustomer(Customer customer){
+        customerValidation(customer);
+        customerRepository.update(customer);
     }
 
     public List<Customer> findAllCustomers(){

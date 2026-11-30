@@ -27,6 +27,11 @@ public class InMemoryRepository<T extends HasId> implements BaseRepository<T> {
     }
 
     @Override
+    public void update(T object){
+        this.objects.put(object.getId(), object);
+    }
+
+    @Override
     public List<T>findAll() {
         List<T> allObjects = new ArrayList<>();
         for (T object: this.objects.values()){

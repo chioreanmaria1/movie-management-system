@@ -21,7 +21,7 @@ public class StaffService {
         this.screeningRepository = screeningRepository;
     }
 
-    public void saveStaff(Staff staff){
+    private void staffValidation(Staff staff){
         if (staff.getName() == null || staff.getName().trim().isEmpty()){
             throw new IllegalArgumentException("Staff must have a name!");
         }
@@ -29,10 +29,9 @@ public class StaffService {
             if (((SupportStaff) staff).getRole() == null){
                 throw new IllegalArgumentException("Support Staff must have a role!");
             }
-            if (technicalOperatorRepository.findById(staff.getId()) != null){
+            if (technicalOperatorRepository.findById(staff.getId()) != null) {
                 throw new IllegalArgumentException("Id " + staff.getId() + " is already in use!");
             }
-            supportStaffRepository.save((SupportStaff) staff);
         }
         else if (staff instanceof TechnicalOperator){
             if (((TechnicalOperator) staff).getSpecialization() == null){
@@ -41,10 +40,37 @@ public class StaffService {
             if (supportStaffRepository.findById(staff.getId()) != null){
                 throw new IllegalArgumentException("Id " + staff.getId() + " is already in use!");
             }
-            technicalOperatorRepository.save((TechnicalOperator) staff);
         }
         else{
             throw new IllegalArgumentException("Staff must be either SupportStaff or TechnicalOperator!");
+        }
+    }
+
+    private void staffAssignmentValidation(StaffAssignment staffAssignment) {
+        Staff staff = findStaffById(staffAssignment.getStaffId());
+        if (staff == null) {
+            throw new IllegalArgumentException("Staff doesn't exist!");
+        }
+        if (screeningRepository.findById(staffAssignment.getScreeningId()) == null) {
+            throw new IllegalArgumentException("Screening doesn't exist!!!");
+        }
+    }
+
+    public void saveStaff(Staff staff){
+        staffValidation(staff);
+        if (staff instanceof SupportStaff) {
+            supportStaffRepository.save((SupportStaff) staff);
+        } else if (staff instanceof TechnicalOperator) {
+            technicalOperatorRepository.save((TechnicalOperator) staff);
+        }
+    }
+
+    public void updateStaff(Staff staff){
+        staffValidation(staff);
+        if (staff instanceof SupportStaff) {
+            supportStaffRepository.update((SupportStaff) staff);
+        } else if (staff instanceof TechnicalOperator) {
+            technicalOperatorRepository.update((TechnicalOperator) staff);
         }
     }
 
@@ -91,11 +117,13 @@ public class StaffService {
     }
 
     public void saveStaffAssignment(StaffAssignment staffAssignment){
-        Staff staff = findStaffById(staffAssignment.getStaffId());
-        if(screeningRepository.findById(staffAssignment.getScreeningId()) == null){
-            throw new IllegalArgumentException("Screening doesn't exist!!!");
-        }
+        staffAssignmentValidation(staffAssignment);
         staffAssignmentRepository.save(staffAssignment);
+    }
+
+    public void updateStaffAssignment(StaffAssignment staffAssignment){
+        staffAssignmentValidation(staffAssignment);
+        staffAssignmentRepository.update(staffAssignment);
     }
 
     public void deleteStaffAssignment(String staffAssignmentId){

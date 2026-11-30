@@ -55,7 +55,7 @@ public class SeatController {
         Seat originalSeat = service.findSeatById(id);
         seat.setId(id);
         seat.setHallId(originalSeat.getHallId());
-        service.saveSeat(seat);
+        service.updateSeat(seat);
         return "redirect:/seats";
     }
 
