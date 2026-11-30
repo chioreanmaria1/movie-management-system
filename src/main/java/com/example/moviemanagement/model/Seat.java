@@ -1,16 +1,24 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "seats")
 public class Seat implements HasId {
     @Id
     private String id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hall_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Hall hall;
+
+    @Column(name = "hall_id", nullable = false)
     private String hallId;
 
     @Column(name = "seat_row")
@@ -19,6 +27,7 @@ public class Seat implements HasId {
     @Column(name = "seat_column")
     private String column;
 
+    @Column(name = "is_available")
     private boolean isAvailable;
 
     public Seat(String id, String hallId, String row, String column, boolean available) {

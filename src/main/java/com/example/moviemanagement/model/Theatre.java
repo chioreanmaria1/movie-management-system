@@ -1,10 +1,8 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +16,8 @@ public class Theatre implements HasId {
     private String city;
     private boolean isAvailable;
 
-    @Transient
+    @OneToMany(mappedBy = "theatre", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Hall> halls;
 
     public Theatre(String id, String name, String city, boolean available) {

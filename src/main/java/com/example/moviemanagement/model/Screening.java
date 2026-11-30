@@ -1,5 +1,6 @@
 package com.example.moviemanagement.model;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import com.example.moviemanagement.repository.HasId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -15,14 +16,29 @@ import java.util.List;
 public class Screening implements HasId {
     @Id
     private String id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hall_id",  insertable = false, updatable = false)
+    @JsonIgnore
+    private Hall hall;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "movie_id",  insertable = false, updatable = false)
+    @JsonIgnore
+    private Movie movie;
+
+    @Column(name = "hall_id", nullable = false)
     private String hallId;
+    @Column(name = "movie_id", nullable = false)
     private String movieId;
     private LocalDateTime date;
 
-    @Transient
+    @OneToMany(mappedBy = "screening", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Ticket> tickets;
 
-    @Transient
+    @OneToMany(mappedBy = "screening", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<StaffAssignment> assignments;
 
     public Screening(String id, String hallId, String movieId, LocalDateTime date, List<Ticket> tickets, List<StaffAssignment> assignments) {

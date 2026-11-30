@@ -1,18 +1,36 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "tickets")
 public class Ticket implements HasId {
     @Id
     private String id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "screening_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Screening screening;
+    @Column(name = "screening_id", nullable = false)
     private String screeningId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Customer customer;
+    @Column(name = "customer_id", nullable = false)
     private String customerId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "seat_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Seat seat;
+    @Column(name = "seat_id", nullable = false)
     private String seatId;
+
     private double price;
 
     public Ticket(String id, String screeningId, String customerId, String seatId, double price) {

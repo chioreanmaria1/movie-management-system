@@ -1,10 +1,8 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -19,7 +17,8 @@ public class Customer implements HasId {
     private String name;
     private LocalDate birthDate;
 
-    @Transient
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Ticket> ticketList;
 
     public Customer(String id, String name, LocalDate birthYear) {

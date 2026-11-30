@@ -1,10 +1,8 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,14 +13,23 @@ public class Hall implements HasId {
     @Id
     private String id;
     private String name;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "theatre_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Theatre theatre;
+
+    @Column(name = "theatre_id", nullable = false)
     private String theatreId;
     private int capacity;
+    @Column(name = "is_available")
     private boolean isAvailable;
 
-    @Transient
+    @OneToMany(mappedBy = "hall", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Seat> seats;
 
-    @Transient
+    @OneToMany(mappedBy = "hall", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Screening> screenings;
 
     public Hall(String id, String name, String theatreId, int capacity, boolean available) {
