@@ -8,7 +8,7 @@
 <div th:replace="~{fragments/nav :: nav}"></div>
 <h1>Edit movie</h1>
 <form th:action="@{'/movies/'+${movie.id}+'/edit'}" th:object="${movie}" method="post">
-    id: <span th:text="${movie.id}"></span> <br>
+    id: <input type="text" th:field="*{id}" readonly> <br>
     title: <input type="text" th:field="*{title}"><br>
     genre: <select th:field="*{genre}">
             <option th:each="genreItem: ${genres}" th:value="${genreItem}" th:text="${genreItem}"></option>

@@ -8,9 +8,9 @@
 <div th:replace="~{fragments/nav :: nav}"></div>
 <h1>Edit hall</h1>
 <form th:action="@{'/halls/'+${hall.id}+'/edit'}" th:object="${hall}" method="post">
-    id: <span th:text="${hall.id}"></span> <br>
+    id: <input type="text" th:field="*{id}" readonly> <br>
     name: <input type="text" th:field="*{name}"><br>
-    theatreId: <span th:text="${hall.theatreId}"></span> <br>
+    theatreId: <<input type="text" th:field="*{theatreId}"> <br>
     capacity: <input type="number" th:field="*{capacity}"> <br>
     available: <input type="checkbox" th:field="*{available}"><br>
     <button type="submit">Save changes</button>
