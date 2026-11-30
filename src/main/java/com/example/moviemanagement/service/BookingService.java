@@ -23,7 +23,8 @@ public class BookingService {
         this.seatRepository = seatRepository;
         this.movieRepository = movieRepository;
     }
-    public void saveTicket(Ticket ticket){
+
+    private void ticketValidation(Ticket ticket){
         Screening screening = screeningRepository.findById(ticket.getScreeningId());
         Customer customer = customerRepository.findById(ticket.getCustomerId());
         Seat seat = seatRepository.findById(ticket.getSeatId());
@@ -52,9 +53,18 @@ public class BookingService {
         if(ticket.getPrice() <= 0){
             throw new IllegalArgumentException("Ticket can't have a negative or no value");
         }
+    }
 
+    public void saveTicket(Ticket ticket){
+        ticketValidation(ticket);
         ticketRepository.save(ticket);
     }
+
+    public void updateTicket(Ticket ticket){
+        ticketValidation(ticket);
+        ticketRepository.update(ticket);
+    }
+
     public void deleteTicket(String id){
         if (ticketRepository.findById(id) == null){
             throw new IllegalArgumentException("You can't delete a ticket that doesnt exist!");

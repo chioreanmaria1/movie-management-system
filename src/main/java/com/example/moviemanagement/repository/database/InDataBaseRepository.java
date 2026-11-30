@@ -27,6 +27,11 @@ public class InDataBaseRepository<T extends HasId> implements BaseRepository<T> 
     }
 
     @Override
+    public void update(T item){
+        entityManager.merge(item);
+    }
+
+    @Override
     public List<T> findAll() {
         String jpql = "SELECT e FROM " + entityClass.getSimpleName() + " e";
         return entityManager.createQuery(jpql, entityClass).getResultList();

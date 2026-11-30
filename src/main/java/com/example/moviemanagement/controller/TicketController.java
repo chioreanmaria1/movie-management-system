@@ -54,7 +54,7 @@ public class TicketController {
     @PostMapping("/{id}/edit")
     public String updateTicket(@PathVariable String id, @ModelAttribute Ticket ticket){
         ticket.setId(id);
-        bookingService.saveTicket(ticket);
+        bookingService.updateTicket(ticket);
         return "redirect:/tickets";
     }
 }

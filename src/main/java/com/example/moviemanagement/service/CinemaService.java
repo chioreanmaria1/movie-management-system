@@ -69,19 +69,19 @@ public class CinemaService {
         return startScreening1.isBefore(endScreening2) && startScreening2.isBefore(endScreening1);
     }
 
-    public void saveTheatre(Theatre theatre){
+    private void theatreValidation(Theatre theatre){
         if (theatre.getName().trim().isEmpty() || theatre.getName() == null){
             throw new IllegalArgumentException("Theatre must have a name!");
         }
         if (theatre.getCity().trim().isEmpty() || theatre.getCity() == null){
             throw new IllegalArgumentException("There must have a city!");
         }
-        theatreRepository.save(theatre);
     }
 
-    public void saveHall(Hall hall){
-        if(theatreRepository.findById(hall.getTheatreId())==null || !(theatreRepository.findById(hall.getTheatreId()).isAvailable())){
-            throw new IllegalArgumentException("Hall cannot be added because the theatre with id "+hall.getTheatreId()+" does not exist!");
+    private void hallValidation(Hall hall){
+        Theatre theatre = theatreRepository.findById(hall.getTheatreId());
+        if (theatre == null || !theatre.isAvailable()) {
+            throw new IllegalArgumentException("Theatre does not exist or is not available!");
         }
         if(hall.getName().isEmpty() || hall.getName()==null){
             throw new IllegalArgumentException("Hall must have a name!");
@@ -90,7 +90,51 @@ public class CinemaService {
         if (hallCapacity<= 0 || hallCapacity > maxHallCapacity()){  //we need to see if the capacity of the hall we want to add is > than the max capacity
             throw new IllegalArgumentException("Hall can't have a capacity <= 0 or greater than the maximum one!");
         }
+    }
+
+    private void movieValidation(Movie movie){
+        if (movie.getTitle() == null || movie.getTitle().trim().isEmpty()){
+            throw new IllegalArgumentException("Movie must have a name!");
+        }
+        if (movie.getDurationMin() <= 0){
+            throw new IllegalArgumentException("Duration can't be negative or zero!");
+        }
+    }
+
+    private void screeningValidation(Screening screening){
+        Hall screeningHall = hallRepository.findById(screening.getHallId());
+        if(screeningHall == null ||  screeningHall.isAvailable() == false) {
+            throw new IllegalArgumentException("The hall with id "+ screening.getHallId()+" does not exist or is unavailable!");
+        }
+        if(movieRepository.findById(screening.getMovieId()) ==null) {
+            throw new IllegalArgumentException("The movie with id "+ screening.getMovieId()+" does not exist!");
+        }
+
+        for(Screening object: findScreeningsByHallId(screening.getHallId())){
+            if(!object.getId().equals(screening.getId()) && datesOverlap(object, screening)){
+                throw new IllegalArgumentException("Screening date overlaps with the other screenings");
+            }
+        }
+    }
+
+    public void saveTheatre(Theatre theatre){
+        theatreValidation(theatre);
+        theatreRepository.save(theatre);
+    }
+
+    public void updateTheatre(Theatre theatre){
+        theatreValidation(theatre);
+        theatreRepository.update(theatre);
+    }
+
+    public void saveHall(Hall hall){
+        hallValidation(hall);
         hallRepository.save(hall);
+    }
+
+    public void updateHall(Hall hall){
+        hallValidation(hall);
+        hallRepository.update(hall);
     }
 
     public void saveSeat(Seat seat){
@@ -126,33 +170,28 @@ public class CinemaService {
         seatRepository.save(seat);
     }
 
-    public void saveMovie(Movie movie){
-        if (movie.getTitle().trim().isEmpty() || movie.getTitle() == null){
-            throw new IllegalArgumentException("Movie must have a name!");
-        }
-        if (movie.getDurationMin() <= 0){
-            throw new IllegalArgumentException("Duration can't be negative or zero!");
-        }
+    public void updateSeat(Seat seat){  //de adaugat verificari
+        seatRepository.update(seat);
+    }
 
+    public void saveMovie(Movie movie){
+        movieValidation(movie);
         movieRepository.save(movie);
     }
 
+    public void updateMovie(Movie movie){
+        movieValidation(movie);
+        movieRepository.update(movie);
+    }
+
     public void saveScreening(Screening screening){
-        Hall screeningHall = hallRepository.findById(screening.getHallId());
-        if(screeningHall == null ||  screeningHall.isAvailable() == false) {
-            throw new IllegalArgumentException("Screening cannot be added because the hall with id "+ screening.getHallId()+" does not exist or is unavailable!");
-        }
-        if(movieRepository.findById(screening.getMovieId()) ==null) {
-            throw new IllegalArgumentException("Screening cannot be added because the movie with id "+ screening.getMovieId()+" does not exist!");
-        }
-
-        for(Screening object: findScreeningsByHallId(screening.getHallId())){
-            if(!object.getId().equals(screening.getId()) && datesOverlap(object, screening)){
-                throw new IllegalArgumentException("Screening cannot be saved because its date overlaps with the other screenings");
-            }
-        }
-
+        screeningValidation(screening);
         screeningRepository.save(screening);
+    }
+
+    public void updateScreening(Screening screening){
+        screeningValidation(screening);
+        screeningRepository.update(screening);
     }
 
     public List<Theatre> findAllTheatres(){

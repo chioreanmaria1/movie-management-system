@@ -53,7 +53,7 @@ public class MovieController {
     @PostMapping("/{id}/edit")
     public String updateMovies(@PathVariable String id, @ModelAttribute Movie movie){
         movie.setId(id);
-        service.saveMovie(movie);
+        service.updateMovie(movie);
         return "redirect:/movies";
     }
 

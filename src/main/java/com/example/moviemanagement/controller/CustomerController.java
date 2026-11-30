@@ -55,7 +55,7 @@ public class CustomerController {
     @PostMapping("/{id}/edit")
     public String updateCustomer(@PathVariable String id, @ModelAttribute Customer customer){
         customer.setId(id);
-        customerService.saveCustomer(customer);
+        customerService.updateCustomer(customer);
         return "redirect:/customers";
     }
 }

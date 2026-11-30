@@ -2,6 +2,7 @@ package com.example.moviemanagement.repository.file;
 
 import com.example.moviemanagement.repository.BaseRepository;
 import com.example.moviemanagement.repository.HasId;
+import jakarta.persistence.OneToMany;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.ObjectMapper;
@@ -51,11 +52,17 @@ public class InFileRepository<T extends HasId> implements BaseRepository<T> {
             item.setId(UUID.randomUUID().toString());
         }
         List<T> items = findAll();
-        items.removeIf(existing->existing.getId().equals(item.getId()));
         items.add(item);
         writeInFile(items);
     }
 
+    @Override
+    public void update(T item){
+        List<T> items = findAll();
+        items.removeIf(existing->existing.getId().equals(item.getId()));
+        items.add(item);
+        writeInFile(items);
+    }
     @Override
     public void delete(String id){
         List<T> items = findAll();
