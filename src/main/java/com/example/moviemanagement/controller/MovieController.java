@@ -37,7 +37,13 @@ public class MovieController {
             model.addAttribute("genres", Genre.values());
             return "movie/form";
         }
-        service.saveMovie(movie);
+        try {
+            service.saveMovie(movie);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("genres", Genre.values());
+            bindingResult.reject("businessError", e.getMessage());
+            return "movie/form";
+        }
         return "redirect:/movies";
     }
 
@@ -63,7 +69,13 @@ public class MovieController {
             model.addAttribute("genres", Genre.values());
             return "movie/edit";
         }
-        service.updateMovie(movie);
+        try {
+            service.updateMovie(movie);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("genres", Genre.values());
+            bindingResult.reject("businessError", e.getMessage());
+            return "movie/edit";
+        }
         return "redirect:/movies";
     }
 

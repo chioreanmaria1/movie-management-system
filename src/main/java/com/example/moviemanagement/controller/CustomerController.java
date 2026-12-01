@@ -34,7 +34,12 @@ public class CustomerController {
         if (bindingResult.hasErrors()){
             return "customer/form";
         }
-        customerService.saveCustomer(customer);
+        try {
+            customerService.saveCustomer(customer);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "customer/form";
+        }
         return "redirect:/customers";
     }
 
@@ -63,7 +68,12 @@ public class CustomerController {
         if (bindingResult.hasErrors()){
             return "customer/edit";
         }
-        customerService.updateCustomer(customer);
+        try {
+            customerService.updateCustomer(customer);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "customer/edit";
+        }
         return "redirect:/customers";
     }
 }

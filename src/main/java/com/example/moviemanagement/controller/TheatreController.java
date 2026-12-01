@@ -34,7 +34,12 @@ public class TheatreController {
         if (bindingResult.hasErrors()){
             return "theatre/form";
         }
-        service.saveTheatre(theatre);
+        try {
+            service.saveTheatre(theatre);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "theatre/form";
+        }
         return "redirect:/theatres";
     }
 
@@ -57,7 +62,12 @@ public class TheatreController {
         if (bindingResult.hasErrors()){
             return "theatre/edit";
         }
-        service.updateTheatre(theatre);
+        try {
+            service.updateTheatre(theatre);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "theatre/edit";
+        }
         return "redirect:/theatres";
     }
 

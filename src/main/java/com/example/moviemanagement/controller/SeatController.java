@@ -38,7 +38,14 @@ public class SeatController {
             model.addAttribute("columns", service.getSeatColumns());
             return "seat/form";
         }
-        service.saveSeat(seat);
+        try {
+            service.saveSeat(seat);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("rows", service.getSeatRows());
+            model.addAttribute("columns", service.getSeatColumns());
+            bindingResult.reject("businessError", e.getMessage());
+            return "seat/form";
+        }
         return "redirect:/seats";
     }
 
@@ -65,9 +72,19 @@ public class SeatController {
             model.addAttribute("columns", service.getSeatColumns());
             return "seat/edit";
         }
-        Seat originalSeat = service.findSeatById(id);
-        seat.setHallId(originalSeat.getHallId());
-        service.updateSeat(seat);
+        try {
+            Seat originalSeat = service.findSeatById(id);
+            if (originalSeat == null) {
+                throw new IllegalArgumentException("Seat with id " + id + " does not exist!");
+            }
+            seat.setHallId(originalSeat.getHallId());
+            service.updateSeat(seat);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("rows", service.getSeatRows());
+            model.addAttribute("columns", service.getSeatColumns());
+            bindingResult.reject("businessError", e.getMessage());
+            return "seat/edit";
+        }
         return "redirect:/seats";
     }
 

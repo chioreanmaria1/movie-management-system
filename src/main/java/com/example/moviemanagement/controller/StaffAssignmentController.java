@@ -34,7 +34,12 @@ public class StaffAssignmentController {
         if (bindingResult.hasErrors()){
             return "staffassignment/form";
         }
-        staffService.saveStaffAssignment(staffAssignment);
+        try {
+            staffService.saveStaffAssignment(staffAssignment);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "staffassignment/form";
+        }
         return "redirect:/staffassignments";
     }
 
@@ -62,7 +67,12 @@ public class StaffAssignmentController {
         if (bindingResult.hasErrors()){
             return "staffassignment/edit";
         }
-        staffService.updateStaffAssignment(staffAssignment);
+        try {
+            staffService.updateStaffAssignment(staffAssignment);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "staffassignment/edit";
+        }
         return "redirect:/staffassignments";
     }
 }

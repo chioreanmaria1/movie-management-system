@@ -37,7 +37,13 @@ public class TechnicalOperatorController {
             model.addAttribute("specializations", Specialization.values());
             return "technicaloperator/form";
         }
-        staffService.saveStaff(technicalOperator);
+        try {
+            staffService.saveStaff(technicalOperator);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("specializations", Specialization.values());
+            bindingResult.reject("businessError", e.getMessage());
+            return "technicaloperator/form";
+        }
         return "redirect:/technicaloperators";
     }
 
@@ -67,7 +73,13 @@ public class TechnicalOperatorController {
             model.addAttribute("specializations", Specialization.values());
             return "technicaloperator/edit";
         }
-        staffService.updateStaff(technicalOperator);
+        try {
+            staffService.updateStaff(technicalOperator);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("specializations", Specialization.values());
+            bindingResult.reject("businessError", e.getMessage());
+            return "technicaloperator/edit";
+        }
         return "redirect:/technicaloperators";
     }
 

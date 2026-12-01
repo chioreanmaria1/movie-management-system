@@ -9,6 +9,9 @@
 
 <h1>New seat</h1>
 <form th:action="@{/seats}" th:object="${seat}" method="post">
+    <div th:if="${#fields.hasGlobalErrors()}">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+    </div>
     hallId: <input type="text" th:field="*{hallId}">
     <span th:if="${#fields.hasErrors('hallId')}" th:errors="*{hallId}"></span><br>
     row:

@@ -34,7 +34,12 @@ public class TicketController {
         if (bindingResult.hasErrors()){
             return "ticket/form";
         }
-        bookingService.saveTicket(ticket);
+        try {
+            bookingService.saveTicket(ticket);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "ticket/form";
+        }
         return "redirect:/tickets";
     }
 
@@ -62,7 +67,12 @@ public class TicketController {
         if (bindingResult.hasErrors()){
             return "ticket/edit";
         }
-        bookingService.updateTicket(ticket);
+        try {
+            bookingService.updateTicket(ticket);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "ticket/edit";
+        }
         return "redirect:/tickets";
     }
 }

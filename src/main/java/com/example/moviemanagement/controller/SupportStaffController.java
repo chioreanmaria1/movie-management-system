@@ -37,7 +37,13 @@ public class SupportStaffController {
             model.addAttribute("roles", Role.values());
             return "supportstaff/form";
         }
-        staffService.saveStaff(supportStaff);
+        try {
+            staffService.saveStaff(supportStaff);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("roles", Role.values());
+            bindingResult.reject("businessError", e.getMessage());
+            return "supportstaff/form";
+        }
         return "redirect:/supportstaff";
     }
 
@@ -67,7 +73,13 @@ public class SupportStaffController {
             model.addAttribute("roles", Role.values());
             return "supportstaff/edit";
         }
-        staffService.updateStaff(supportStaff);
+        try {
+            staffService.updateStaff(supportStaff);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("roles", Role.values());
+            bindingResult.reject("businessError", e.getMessage());
+            return "supportstaff/edit";
+        }
         return "redirect:/supportstaff";
     }
 }

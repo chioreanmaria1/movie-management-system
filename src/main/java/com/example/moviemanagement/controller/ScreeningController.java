@@ -41,7 +41,12 @@ public class ScreeningController {
         if (bindingResult.hasErrors()){
             return "screening/form";
         }
-        service.saveScreening(screening);
+        try {
+            service.saveScreening(screening);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "screening/form";
+        }
         return "redirect:/screenings";
     }
 
@@ -64,10 +69,18 @@ public class ScreeningController {
         if (bindingResult.hasErrors()){
             return "screening/edit";
         }
-        Screening originalScreening = service.findScreeningById(id);
-        screening.setHallId(originalScreening.getHallId());
-        screening.setMovieId(originalScreening.getMovieId());
-        service.updateScreening(screening);
+        try {
+            Screening originalScreening = service.findScreeningById(id);
+            if (originalScreening == null) {
+                throw new IllegalArgumentException("Screening with id " + id + " does not exist!");
+            }
+            screening.setHallId(originalScreening.getHallId());
+            screening.setMovieId(originalScreening.getMovieId());
+            service.updateScreening(screening);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "screening/edit";
+        }
         return "redirect:/screenings";
     }
 

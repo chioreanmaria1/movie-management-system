@@ -9,6 +9,9 @@
 
 <p> New ticket </p>
 <form th:action="@{/tickets}" th:object="${ticket}" method="post">
+    <div th:if="${#fields.hasGlobalErrors()}">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+    </div>
     screeningId: <input type="text" th:field="*{screeningId}">
     <span th:if="${#fields.hasErrors('screeningId')}" th:errors="*{screeningId}"></span> <br>
     customerId: <input type="text" th:field="*{customerId}">

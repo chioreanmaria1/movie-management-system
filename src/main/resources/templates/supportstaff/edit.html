@@ -8,6 +8,9 @@
 <div th:replace="~{fragments/nav :: nav}"></div>
 <h1>Edit support staff </h1>
 <form th:action="@{'/supportstaff/'+${supportStaff.id}+'/edit'}" th:object="${supportStaff}" method="post">
+    <div th:if="${#fields.hasGlobalErrors()}">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+    </div>
     id: <input type="text" th:field="*{id}" readonly> <br>
     name: <input type="text" th:field="*{name}">
     <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span> <br>

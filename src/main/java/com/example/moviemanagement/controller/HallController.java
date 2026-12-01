@@ -35,7 +35,12 @@ public class HallController {
         if (bindingResult.hasErrors()){
             return "hall/form";
         }
-        service.saveHall(hall);
+        try {
+            service.saveHall(hall);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "hall/form";
+        }
         return "redirect:/halls";
     }
 
@@ -58,9 +63,17 @@ public class HallController {
         if (bindingResult.hasErrors()){
             return "hall/edit";
         }
-        Hall originalHall = service.findHallById(id);
-        hall.setTheatreId(originalHall.getTheatreId());
-        service.updateHall(hall);
+        try {
+            Hall originalHall = service.findHallById(id);
+            if (originalHall == null) {
+                throw new IllegalArgumentException("Hall with id " + id + " does not exist!");
+            }
+            hall.setTheatreId(originalHall.getTheatreId());
+            service.updateHall(hall);
+        } catch (IllegalArgumentException e) {
+            bindingResult.reject("businessError", e.getMessage());
+            return "hall/edit";
+        }
         return "redirect:/halls";
     }
 
