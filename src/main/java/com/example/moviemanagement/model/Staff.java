@@ -6,6 +6,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "staff")
@@ -13,6 +15,8 @@ import jakarta.persistence.Table;
 public abstract class Staff implements HasId {
     @Id
     private String id;
+    @NotBlank(message = "Staff must have a name!")
+    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters!")
     private String name;
 
     public Staff(String id, String name) {

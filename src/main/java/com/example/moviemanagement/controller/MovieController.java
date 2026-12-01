@@ -3,7 +3,9 @@ package com.example.moviemanagement.controller;
 import com.example.moviemanagement.model.Genre;
 import com.example.moviemanagement.model.Movie;
 import com.example.moviemanagement.service.CinemaService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
 
@@ -30,7 +32,11 @@ public class MovieController {
     }
 
     @PostMapping
-    public String save(@ModelAttribute Movie movie){
+    public String save(@Valid @ModelAttribute Movie movie, BindingResult bindingResult, Model model){
+        if (bindingResult.hasErrors()){
+            model.addAttribute("genres", Genre.values());
+            return "movie/form";
+        }
         service.saveMovie(movie);
         return "redirect:/movies";
     }
@@ -51,8 +57,12 @@ public class MovieController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateMovies(@PathVariable String id, @ModelAttribute Movie movie){
+    public String updateMovies(@PathVariable String id, @Valid @ModelAttribute Movie movie, BindingResult bindingResult, Model model){
         movie.setId(id);
+        if (bindingResult.hasErrors()){
+            model.addAttribute("genres", Genre.values());
+            return "movie/edit";
+        }
         service.updateMovie(movie);
         return "redirect:/movies";
     }

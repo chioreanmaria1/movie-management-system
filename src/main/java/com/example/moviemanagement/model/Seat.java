@@ -6,6 +6,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "seats")
@@ -18,12 +19,15 @@ public class Seat implements HasId {
     @JsonIgnore
     private Hall hall;
 
+    @NotBlank(message = "Seat must have a hallId!")
     @Column(name = "hall_id", nullable = false)
     private String hallId;
 
+    @NotBlank(message = "Seat must have a row!")
     @Column(name = "seat_row")
     private String row;
 
+    @NotBlank(message = "Seat must have a column!")
     @Column(name = "seat_column")
     private String column;
 

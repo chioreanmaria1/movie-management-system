@@ -3,6 +3,10 @@ package com.example.moviemanagement.model;
 import com.example.moviemanagement.repository.HasId;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,12 +16,16 @@ import java.util.List;
 public class Movie implements HasId {
     @Id
     private String id;
+    @NotBlank(message = "Movie must have a title!")
+    @Size(min = 2, max = 100, message = "Title must be between 2 and 100 characters!")
     private String title;
 
+    @NotNull(message = "Movie must have a genre!")
     @Enumerated(EnumType.STRING)
     private Genre genre;
 
     private boolean isAgeRestricted;
+    @Positive(message = "Duration must be positive!")
     private int durationMin;
 
     @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)

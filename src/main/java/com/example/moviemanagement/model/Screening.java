@@ -6,6 +6,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -27,10 +29,13 @@ public class Screening implements HasId {
     @JsonIgnore
     private Movie movie;
 
+    @NotBlank(message = "Screening must have a hallId!")
     @Column(name = "hall_id", nullable = false)
     private String hallId;
+    @NotBlank(message = "Screening must have a movieId!")
     @Column(name = "movie_id", nullable = false)
     private String movieId;
+    @NotNull(message = "Screening must have a date!")
     private LocalDateTime date;
 
     @OneToMany(mappedBy = "screening", cascade = CascadeType.ALL, orphanRemoval = true)

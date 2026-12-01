@@ -4,10 +4,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "support_staff")
 public class SupportStaff extends Staff {
+    @NotNull(message = "Support staff must have a role!")
     @Enumerated(EnumType.STRING)
     private Role role;
 

@@ -9,8 +9,10 @@
 <h1>Edit theatre</h1>
 <form th:action="@{'/theatres/'+${theatre.id}+'/edit'}" th:object="${theatre}" method="post">
     id: <span th:text="${theatre.id}"></span> <br>
-    name: <input type="text" th:field="*{name}"> <br>
-    city: <input type="text" th:field="*{city}"> <br>
+    name: <input type="text" th:field="*{name}">
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span> <br>
+    city: <input type="text" th:field="*{city}">
+    <span th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></span> <br>
     available: <input type="checkbox" th:field="*{available}"><br>
     <button type = "submit">Save changes</button>
 </form>

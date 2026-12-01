@@ -2,7 +2,9 @@ package com.example.moviemanagement.controller;
 
 import com.example.moviemanagement.model.Seat;
 import com.example.moviemanagement.service.CinemaService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
 
@@ -30,7 +32,12 @@ public class SeatController {
     }
 
     @PostMapping
-    public String save(@ModelAttribute Seat seat){
+    public String save(@Valid @ModelAttribute Seat seat, BindingResult bindingResult, Model model){
+        if (bindingResult.hasErrors()){
+            model.addAttribute("rows", service.getSeatRows());
+            model.addAttribute("columns", service.getSeatColumns());
+            return "seat/form";
+        }
         service.saveSeat(seat);
         return "redirect:/seats";
     }
@@ -51,9 +58,14 @@ public class SeatController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateSeats(@PathVariable String id, @ModelAttribute Seat seat){
-        Seat originalSeat = service.findSeatById(id);
+    public String updateSeats(@PathVariable String id, @Valid @ModelAttribute Seat seat, BindingResult bindingResult, Model model){
         seat.setId(id);
+        if (bindingResult.hasErrors()){
+            model.addAttribute("rows", service.getSeatRows());
+            model.addAttribute("columns", service.getSeatColumns());
+            return "seat/edit";
+        }
+        Seat originalSeat = service.findSeatById(id);
         seat.setHallId(originalSeat.getHallId());
         service.updateSeat(seat);
         return "redirect:/seats";

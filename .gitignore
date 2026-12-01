@@ -33,3 +33,6 @@ build/
 .vscode/
 .postman/
 postman
+
+repomix-output.xml
+

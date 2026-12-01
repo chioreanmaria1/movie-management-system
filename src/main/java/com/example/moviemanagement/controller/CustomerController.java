@@ -2,8 +2,10 @@ package com.example.moviemanagement.controller;
 
 import com.example.moviemanagement.model.Customer;
 import com.example.moviemanagement.service.CustomerService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -28,7 +30,10 @@ public class CustomerController {
     }
 
     @PostMapping
-    public String saveCustomer(@ModelAttribute Customer customer){
+    public String saveCustomer(@Valid @ModelAttribute Customer customer, BindingResult bindingResult){
+        if (bindingResult.hasErrors()){
+            return "customer/form";
+        }
         customerService.saveCustomer(customer);
         return "redirect:/customers";
     }
@@ -53,8 +58,11 @@ public class CustomerController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateCustomer(@PathVariable String id, @ModelAttribute Customer customer){
+    public String updateCustomer(@PathVariable String id, @Valid @ModelAttribute Customer customer, BindingResult bindingResult){
         customer.setId(id);
+        if (bindingResult.hasErrors()){
+            return "customer/edit";
+        }
         customerService.updateCustomer(customer);
         return "redirect:/customers";
     }

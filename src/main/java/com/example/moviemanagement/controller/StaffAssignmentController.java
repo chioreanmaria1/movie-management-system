@@ -2,8 +2,10 @@ package com.example.moviemanagement.controller;
 
 import com.example.moviemanagement.model.StaffAssignment;
 import com.example.moviemanagement.service.StaffService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -28,7 +30,10 @@ public class StaffAssignmentController {
     }
 
     @PostMapping
-    public String saveStaffAssignment(@ModelAttribute StaffAssignment staffAssignment){
+    public String saveStaffAssignment(@Valid @ModelAttribute StaffAssignment staffAssignment, BindingResult bindingResult){
+        if (bindingResult.hasErrors()){
+            return "staffassignment/form";
+        }
         staffService.saveStaffAssignment(staffAssignment);
         return "redirect:/staffassignments";
     }
@@ -52,8 +57,11 @@ public class StaffAssignmentController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateStaffAssignment(@PathVariable String id, @ModelAttribute StaffAssignment staffAssignment){
+    public String updateStaffAssignment(@PathVariable String id, @Valid @ModelAttribute StaffAssignment staffAssignment, BindingResult bindingResult){
         staffAssignment.setId(id);
+        if (bindingResult.hasErrors()){
+            return "staffassignment/edit";
+        }
         staffService.updateStaffAssignment(staffAssignment);
         return "redirect:/staffassignments";
     }

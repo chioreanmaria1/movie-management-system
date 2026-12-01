@@ -9,10 +9,14 @@
 <h1>Edit ticket</h1>
 <form th:action="@{'/tickets/'+${ticket.id}+'/edit'}" th:object="${ticket}" method="post">
     id: <input type="text" th:field="*{id}" readonly> <br>
-    screeningId: <input type="text" th:field="*{screeningId}"> <br>
-    customerId: <input type="text" th:field="*{customerId}"> <br>
-    seatId: <input type="text" th:field="*{seatId}"> <br>
-    price: <input type="text" th:field="*{price}"> <br>
+    screeningId: <input type="text" th:field="*{screeningId}">
+    <span th:if="${#fields.hasErrors('screeningId')}" th:errors="*{screeningId}"></span> <br>
+    customerId: <input type="text" th:field="*{customerId}">
+    <span th:if="${#fields.hasErrors('customerId')}" th:errors="*{customerId}"></span> <br>
+    seatId: <input type="text" th:field="*{seatId}">
+    <span th:if="${#fields.hasErrors('seatId')}" th:errors="*{seatId}"></span> <br>
+    price: <input type="text" th:field="*{price}">
+    <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span> <br>
     <button type="submit">Save changes</button>
 </form>
 </body>

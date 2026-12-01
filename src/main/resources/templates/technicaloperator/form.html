@@ -10,10 +10,12 @@
 <p> New Technical Operator </p>
 <form th:action="@{/technicaloperators}" th:object="${technicalOperator}" method="post">
 
-    name: <input type="text" th:field="*{name}"> <br>
+    name: <input type="text" th:field="*{name}">
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span> <br>
     specialization: <select th:field="*{specialization}">
             <option th:each="specializationItem: ${specializations}" th:value="${specializationItem}" th:text="${specializationItem}"></option>
-        </select> <br>
+        </select>
+    <span th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></span> <br>
     <button type="submit">Save new technical operator</button>
 
 </form>

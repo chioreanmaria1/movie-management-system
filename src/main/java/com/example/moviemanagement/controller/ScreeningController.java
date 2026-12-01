@@ -5,7 +5,9 @@ import com.example.moviemanagement.model.Screening;
 import com.example.moviemanagement.service.BookingService;
 import com.example.moviemanagement.service.CinemaService;
 import com.example.moviemanagement.service.StaffService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
 
@@ -35,7 +37,10 @@ public class ScreeningController {
     }
 
     @PostMapping
-    public String save(@ModelAttribute Screening screening){
+    public String save(@Valid @ModelAttribute Screening screening, BindingResult bindingResult){
+        if (bindingResult.hasErrors()){
+            return "screening/form";
+        }
         service.saveScreening(screening);
         return "redirect:/screenings";
     }
@@ -54,9 +59,12 @@ public class ScreeningController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateScreenings(@PathVariable String id, @ModelAttribute Screening screening){
-        Screening originalScreening = service.findScreeningById(id);
+    public String updateScreenings(@PathVariable String id, @Valid @ModelAttribute Screening screening, BindingResult bindingResult){
         screening.setId(id);
+        if (bindingResult.hasErrors()){
+            return "screening/edit";
+        }
+        Screening originalScreening = service.findScreeningById(id);
         screening.setHallId(originalScreening.getHallId());
         screening.setMovieId(originalScreening.getMovieId());
         service.updateScreening(screening);

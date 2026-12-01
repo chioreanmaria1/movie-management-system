@@ -8,8 +8,10 @@
 <div th:replace="~{fragments/nav :: nav}"></div>
 <p> New Staff Assignment </p>
 <form th:action="@{/staffassignments}" th:object="${staffAssignment}" method="post">
-    screeningId: <input type="text" th:field="*{screeningId}"> <br>
-    staffId: <input type="text" th:field="*{staffId}"> <br>
+    screeningId: <input type="text" th:field="*{screeningId}">
+    <span th:if="${#fields.hasErrors('screeningId')}" th:errors="*{screeningId}"></span> <br>
+    staffId: <input type="text" th:field="*{staffId}">
+    <span th:if="${#fields.hasErrors('staffId')}" th:errors="*{staffId}"></span> <br>
     <button type="submit">Save new staff assignment</button>
 
 </form>
