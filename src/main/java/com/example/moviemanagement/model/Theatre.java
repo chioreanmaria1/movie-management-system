@@ -1,15 +1,23 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "theatres")
 public class Theatre implements HasId {
+    @Id
     private String id;
     private String name;
     private String city;
     private boolean isAvailable;
+
+    @OneToMany(mappedBy = "theatre", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Hall> halls;
 
     public Theatre(String id, String name, String city, boolean available) {

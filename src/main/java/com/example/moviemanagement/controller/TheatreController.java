@@ -49,7 +49,7 @@ public class TheatreController {
     @PostMapping("/{id}/edit")
     public String updateTheatre(@PathVariable String id, @ModelAttribute Theatre theatre){
         theatre.setId(id);
-        service.saveTheatre(theatre);
+        service.updateTheatre(theatre);
         return "redirect:/theatres";
     }
 

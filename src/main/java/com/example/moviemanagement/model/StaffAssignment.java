@@ -1,10 +1,29 @@
 package com.example.moviemanagement.model;
 
 import com.example.moviemanagement.repository.HasId;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "staff_assignments")
 public class StaffAssignment implements HasId {
+    @Id
     private String id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "screening_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Screening screening;
+
+    @Column(name = "screening_id", nullable = false)
     private String screeningId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Staff staff;
+
+    @Column(name = "staff_id", nullable = false)
     private String staffId;
 
     public StaffAssignment() {}

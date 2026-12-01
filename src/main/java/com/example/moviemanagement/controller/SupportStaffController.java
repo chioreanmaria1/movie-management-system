@@ -57,7 +57,7 @@ public class SupportStaffController {
     @PostMapping("/{id}/edit")
     public String updateSupportStaff(@PathVariable String id, @ModelAttribute SupportStaff supportStaff){
         supportStaff.setId(id);
-        staffService.saveStaff(supportStaff);
+        staffService.updateStaff(supportStaff);
         return "redirect:/supportstaff";
     }
 }

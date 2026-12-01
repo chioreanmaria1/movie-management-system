@@ -2,6 +2,7 @@ package com.example.moviemanagement.repository.file;
 
 import com.example.moviemanagement.repository.BaseRepository;
 import com.example.moviemanagement.repository.HasId;
+import jakarta.persistence.OneToMany;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.ObjectMapper;
@@ -11,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public abstract class InFileRepository<T extends HasId> implements BaseRepository<T> {
+public class InFileRepository<T extends HasId> implements BaseRepository<T> {
     private final File file;
     private final ObjectMapper objectMapper;
     private final JavaType listType;
@@ -45,15 +46,12 @@ public abstract class InFileRepository<T extends HasId> implements BaseRepositor
         return null;
     }
 
-    //aici de ce in inlocuiesti daca exista deja
-    //intreb o pe alessia cum functioneaza
     @Override
     public void save(T item){
         if (item.getId() == null ||item.getId().isEmpty()) {
             item.setId(UUID.randomUUID().toString());
         }
         List<T> items = findAll();
-        items.removeIf(existing->existing.getId().equals(item.getId()));
         items.add(item);
         writeInFile(items);
     }
@@ -63,8 +61,8 @@ public abstract class InFileRepository<T extends HasId> implements BaseRepositor
         List<T> items = findAll();
         items.removeIf(existing->existing.getId().equals(item.getId()));
         items.add(item);
+        writeInFile(items);
     }
-
     @Override
     public void delete(String id){
         List<T> items = findAll();
