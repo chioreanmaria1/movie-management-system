@@ -22,7 +22,7 @@ public class Theatre implements HasId {
     private String city;
     private boolean isAvailable;
 
-    @OneToMany(mappedBy = "theatre", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "theatre")
     @JsonIgnore
     private List<Hall> halls;
 

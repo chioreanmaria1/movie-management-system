@@ -38,11 +38,11 @@ public class Screening implements HasId {
     @NotNull(message = "Screening must have a date!")
     private LocalDateTime date;
 
-    @OneToMany(mappedBy = "screening", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "screening")
     @JsonIgnore
     private List<Ticket> tickets;
 
-    @OneToMany(mappedBy = "screening", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "screening")
     @JsonIgnore
     private List<StaffAssignment> assignments;
 

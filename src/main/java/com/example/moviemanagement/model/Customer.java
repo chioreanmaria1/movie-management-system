@@ -25,7 +25,7 @@ public class Customer implements HasId {
     @Past(message = "Birth date has to be in the past!")
     private LocalDate birthDate;
 
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "customer")
     @JsonIgnore
     private List<Ticket> ticketList;
 

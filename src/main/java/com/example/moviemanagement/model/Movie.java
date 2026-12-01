@@ -28,7 +28,7 @@ public class Movie implements HasId {
     @Positive(message = "Duration must be positive!")
     private int durationMin;
 
-    @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "movie")
     @JsonIgnore
     private List<Screening> screenings;
 

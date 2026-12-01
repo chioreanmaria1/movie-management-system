@@ -33,11 +33,11 @@ public class Hall implements HasId {
     @Column(name = "is_available")
     private boolean isAvailable;
 
-    @OneToMany(mappedBy = "hall", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "hall")
     @JsonIgnore
     private List<Seat> seats;
 
-    @OneToMany(mappedBy = "hall", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "hall")
     @JsonIgnore
     private List<Screening> screenings;
 
