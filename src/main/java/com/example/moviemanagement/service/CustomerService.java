@@ -18,6 +18,9 @@ public class CustomerService {
     }
 
     private void customerValidation(Customer customer){
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer cannot be null!");
+        }
         if(customer.getName() == null || customer.getName().trim().isEmpty()){
             throw new IllegalArgumentException("Customer's name cannot be empty!");
         }
@@ -33,6 +36,12 @@ public class CustomerService {
 
     public void updateCustomer(Customer customer){
         customerValidation(customer);
+        if (customer.getId() == null || customer.getId().trim().isEmpty()) {
+            throw new IllegalArgumentException("Cannot update customer without a valid id!");
+        }
+        if (findCustomerById(customer.getId()) == null) {
+            throw new IllegalArgumentException("Customer with id " + customer.getId() + " does not exist!");
+        }
         customerRepository.update(customer);
     }
 
