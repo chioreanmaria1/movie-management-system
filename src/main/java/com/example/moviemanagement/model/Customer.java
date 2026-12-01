@@ -17,7 +17,7 @@ public class Customer implements HasId {
     private String name;
     private LocalDate birthDate;
 
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "customer")
     @JsonIgnore
     private List<Ticket> ticketList;
 

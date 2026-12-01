@@ -33,11 +33,11 @@ public class Screening implements HasId {
     private String movieId;
     private LocalDateTime date;
 
-    @OneToMany(mappedBy = "screening", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "screening")
     @JsonIgnore
     private List<Ticket> tickets;
 
-    @OneToMany(mappedBy = "screening", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "screening")
     @JsonIgnore
     private List<StaffAssignment> assignments;
 

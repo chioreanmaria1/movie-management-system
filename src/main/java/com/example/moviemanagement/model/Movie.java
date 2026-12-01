@@ -20,7 +20,7 @@ public class Movie implements HasId {
     private boolean isAgeRestricted;
     private int durationMin;
 
-    @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "movie")
     @JsonIgnore
     private List<Screening> screenings;
 
