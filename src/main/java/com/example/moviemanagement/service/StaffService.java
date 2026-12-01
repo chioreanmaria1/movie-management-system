@@ -22,6 +22,9 @@ public class StaffService {
     }
 
     private void staffValidation(Staff staff){
+        if (staff == null) {
+            throw new IllegalArgumentException("Staff cannot be null!");
+        }
         if (staff.getName() == null || staff.getName().trim().isEmpty()){
             throw new IllegalArgumentException("Staff must have a name!");
         }
@@ -67,6 +70,18 @@ public class StaffService {
 
     public void updateStaff(Staff staff){
         staffValidation(staff);
+        if (staff.getId() == null || staff.getId().trim().isEmpty()) {
+            throw new IllegalArgumentException("Cannot update staff without a valid id!");
+        }
+        if (staff instanceof SupportStaff) {
+            if (supportStaffRepository.findById(staff.getId()) == null) {
+                throw new IllegalArgumentException("Support Staff with id " + staff.getId() + " does not exist!");
+            }
+        } else if (staff instanceof TechnicalOperator) {
+            if (technicalOperatorRepository.findById(staff.getId()) == null) {
+                throw new IllegalArgumentException("Technical Operator with id " + staff.getId() + " does not exist!");
+            }
+        }
         if (staff instanceof SupportStaff) {
             supportStaffRepository.update((SupportStaff) staff);
         } else if (staff instanceof TechnicalOperator) {
