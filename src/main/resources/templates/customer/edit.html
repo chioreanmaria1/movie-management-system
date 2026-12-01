@@ -9,8 +9,10 @@
 <h1>Edit Customer</h1>
 <form th:action="@{'/customers/'+${customer.id}+'/edit'}" th:object="${customer}" method="post">
     id: <input type="text" th:field="*{id}" readonly> <br>
-    name: <input type="text" th:field="*{name}"> <br>
-    birthDate: <input type="date" th:field="*{birthDate}"><br>
+    name: <input type="text" th:field="*{name}">
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span> <br>
+    birthDate: <input type="date" th:field="*{birthDate}">
+    <span th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></span><br>
     <button type="submit">Save changes</button>
 </form>
 </body>

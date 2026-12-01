@@ -3,6 +3,10 @@ package com.example.moviemanagement.model;
 import com.example.moviemanagement.repository.HasId;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -14,10 +18,14 @@ import java.util.List;
 public class Customer implements HasId {
     @Id
     private String id;
+    @NotBlank(message = "Customer must have a name!")
+    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters!")
     private String name;
+    @NotNull(message = "Birth date can't be empty!")
+    @Past(message = "Birth date has to be in the past!")
     private LocalDate birthDate;
 
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "customer")
     @JsonIgnore
     private List<Ticket> ticketList;
 

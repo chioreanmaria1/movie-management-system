@@ -3,6 +3,8 @@ package com.example.moviemanagement.model;
 import com.example.moviemanagement.repository.HasId;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "tickets")
@@ -14,6 +16,7 @@ public class Ticket implements HasId {
     @JoinColumn(name = "screening_id", insertable = false, updatable = false)
     @JsonIgnore
     private Screening screening;
+    @NotBlank(message = "Ticket must have a screeningId!")
     @Column(name = "screening_id", nullable = false)
     private String screeningId;
 
@@ -21,6 +24,7 @@ public class Ticket implements HasId {
     @JoinColumn(name = "customer_id", insertable = false, updatable = false)
     @JsonIgnore
     private Customer customer;
+    @NotBlank(message = "Ticket must have a customerId!")
     @Column(name = "customer_id", nullable = false)
     private String customerId;
 
@@ -28,9 +32,11 @@ public class Ticket implements HasId {
     @JoinColumn(name = "seat_id", insertable = false, updatable = false)
     @JsonIgnore
     private Seat seat;
+    @NotBlank(message = "Ticket must have a seatId!")
     @Column(name = "seat_id", nullable = false)
     private String seatId;
 
+    @Positive(message = "Ticket price must be positive!")
     private double price;
 
     public Ticket(String id, String screeningId, String customerId, String seatId, double price) {

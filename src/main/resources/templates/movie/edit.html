@@ -9,12 +9,15 @@
 <h1>Edit movie</h1>
 <form th:action="@{'/movies/'+${movie.id}+'/edit'}" th:object="${movie}" method="post">
     id: <input type="text" th:field="*{id}" readonly> <br>
-    title: <input type="text" th:field="*{title}"><br>
+    title: <input type="text" th:field="*{title}">
+    <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span><br>
     genre: <select th:field="*{genre}">
             <option th:each="genreItem: ${genres}" th:value="${genreItem}" th:text="${genreItem}"></option>
-        </select> <br>
+        </select>
+    <span th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}"></span> <br>
     ageRestricted: <input type="checkbox" th:field="*{ageRestricted}"> <br>
-    durationMin: <input type="number" th:field="*{durationMin}"> <br>
+    durationMin: <input type="number" th:field="*{durationMin}">
+    <span th:if="${#fields.hasErrors('durationMin')}" th:errors="*{durationMin}"></span> <br>
     <button type="submit">Save changes</button>
 </form>
 </body>

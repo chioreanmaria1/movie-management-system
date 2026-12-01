@@ -3,8 +3,10 @@ package com.example.moviemanagement.controller;
 import com.example.moviemanagement.model.Specialization;
 import com.example.moviemanagement.model.TechnicalOperator;
 import com.example.moviemanagement.service.StaffService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -30,7 +32,11 @@ public class TechnicalOperatorController {
     }
 
     @PostMapping
-    public String saveTechnicalOperator(@ModelAttribute TechnicalOperator technicalOperator){
+    public String saveTechnicalOperator(@Valid @ModelAttribute TechnicalOperator technicalOperator, BindingResult bindingResult, Model model){
+        if (bindingResult.hasErrors()){
+            model.addAttribute("specializations", Specialization.values());
+            return "technicaloperator/form";
+        }
         staffService.saveStaff(technicalOperator);
         return "redirect:/technicaloperators";
     }
@@ -55,8 +61,12 @@ public class TechnicalOperatorController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateTechnicalOperator(@PathVariable String id, @ModelAttribute TechnicalOperator technicalOperator){
+    public String updateTechnicalOperator(@PathVariable String id, @Valid @ModelAttribute TechnicalOperator technicalOperator, BindingResult bindingResult, Model model){
         technicalOperator.setId(id);
+        if (bindingResult.hasErrors()){
+            model.addAttribute("specializations", Specialization.values());
+            return "technicaloperator/edit";
+        }
         staffService.updateStaff(technicalOperator);
         return "redirect:/technicaloperators";
     }

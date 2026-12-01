@@ -3,8 +3,10 @@ package com.example.moviemanagement.controller;
 import com.example.moviemanagement.model.Role;
 import com.example.moviemanagement.model.SupportStaff;
 import com.example.moviemanagement.service.StaffService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -30,7 +32,11 @@ public class SupportStaffController {
     }
 
     @PostMapping
-    public String saveSupportStaff(@ModelAttribute SupportStaff supportStaff){
+    public String saveSupportStaff(@Valid @ModelAttribute SupportStaff supportStaff, BindingResult bindingResult, Model model){
+        if (bindingResult.hasErrors()){
+            model.addAttribute("roles", Role.values());
+            return "supportstaff/form";
+        }
         staffService.saveStaff(supportStaff);
         return "redirect:/supportstaff";
     }
@@ -55,8 +61,12 @@ public class SupportStaffController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateSupportStaff(@PathVariable String id, @ModelAttribute SupportStaff supportStaff){
+    public String updateSupportStaff(@PathVariable String id, @Valid @ModelAttribute SupportStaff supportStaff, BindingResult bindingResult, Model model){
         supportStaff.setId(id);
+        if (bindingResult.hasErrors()){
+            model.addAttribute("roles", Role.values());
+            return "supportstaff/edit";
+        }
         staffService.updateStaff(supportStaff);
         return "redirect:/supportstaff";
     }

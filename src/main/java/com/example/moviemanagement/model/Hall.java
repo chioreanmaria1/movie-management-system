@@ -3,6 +3,10 @@ package com.example.moviemanagement.model;
 import com.example.moviemanagement.repository.HasId;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,23 +16,28 @@ import java.util.List;
 public class Hall implements HasId {
     @Id
     private String id;
+    @NotBlank(message = "Hall must have a name!")
+    @Size(min = 2, max = 100, message = "Hall name must be between 2 and 100 characters!")
     private String name;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "theatre_id", insertable = false, updatable = false)
     @JsonIgnore
     private Theatre theatre;
 
+    @NotBlank(message = "Hall must have a theatreId!")
     @Column(name = "theatre_id", nullable = false)
     private String theatreId;
+    @Positive(message = "Capacity must be positive!")
+    @Max(value = 400, message = "Capacity cannot exceed 400!")
     private int capacity;
     @Column(name = "is_available")
     private boolean isAvailable;
 
-    @OneToMany(mappedBy = "hall", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "hall")
     @JsonIgnore
     private List<Seat> seats;
 
-    @OneToMany(mappedBy = "hall", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "hall")
     @JsonIgnore
     private List<Screening> screenings;
 

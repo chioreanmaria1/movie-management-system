@@ -3,6 +3,7 @@ package com.example.moviemanagement.model;
 import com.example.moviemanagement.repository.HasId;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "staff_assignments")
@@ -15,6 +16,7 @@ public class StaffAssignment implements HasId {
     @JsonIgnore
     private Screening screening;
 
+    @NotBlank(message = "Staff assignment must have a screeningId!")
     @Column(name = "screening_id", nullable = false)
     private String screeningId;
 
@@ -23,6 +25,7 @@ public class StaffAssignment implements HasId {
     @JsonIgnore
     private Staff staff;
 
+    @NotBlank(message = "Staff assignment must have a staffId!")
     @Column(name = "staff_id", nullable = false)
     private String staffId;
 

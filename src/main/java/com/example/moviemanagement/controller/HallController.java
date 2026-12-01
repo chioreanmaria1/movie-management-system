@@ -3,7 +3,9 @@ package com.example.moviemanagement.controller;
 
 import com.example.moviemanagement.model.Hall;
 import com.example.moviemanagement.service.CinemaService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
 
@@ -29,7 +31,10 @@ public class HallController {
     }
 
     @PostMapping
-    public String save(@ModelAttribute Hall hall){
+    public String save(@Valid @ModelAttribute Hall hall, BindingResult bindingResult){
+        if (bindingResult.hasErrors()){
+            return "hall/form";
+        }
         service.saveHall(hall);
         return "redirect:/halls";
     }
@@ -48,9 +53,12 @@ public class HallController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateHalls(@PathVariable String id, @ModelAttribute Hall hall){
-        Hall originalHall = service.findHallById(id);
+    public String updateHalls(@PathVariable String id, @Valid @ModelAttribute Hall hall, BindingResult bindingResult){
         hall.setId(id);
+        if (bindingResult.hasErrors()){
+            return "hall/edit";
+        }
+        Hall originalHall = service.findHallById(id);
         hall.setTheatreId(originalHall.getTheatreId());
         service.updateHall(hall);
         return "redirect:/halls";

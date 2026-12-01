@@ -9,10 +9,12 @@
 <h1>Edit Technical Operator </h1>
 <form th:action="@{'/technicaloperators/'+${technicalOperator.id}+'/edit'}" th:object="${technicalOperator}" method="post">
     id: <input type="text" th:field="*{id}" readonly> <br>
-    name: <input type="text" th:field="*{name}"> <br>
+    name: <input type="text" th:field="*{name}">
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span> <br>
     specialization: <select th:field="*{specialization}">
     <option th:each="specializationItem: ${specializations}" th:value="${specializationItem}" th:text="${specializationItem}"></option>
-</select> <br>
+</select>
+    <span th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></span> <br>
     <button type = "submit">Save changes</button>
 </form>
 </body>
