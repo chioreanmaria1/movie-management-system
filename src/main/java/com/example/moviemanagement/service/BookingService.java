@@ -25,33 +25,51 @@ public class BookingService {
     }
 
     private void ticketValidation(Ticket ticket){
-        Screening screening = screeningRepository.findById(ticket.getScreeningId());
-        Customer customer = customerRepository.findById(ticket.getCustomerId());
-        Seat seat = seatRepository.findById(ticket.getSeatId());
-        List<Ticket> screeningTickets = getTicketsByScreening(ticket.getScreeningId());
-        if (customer == null){
-            throw new IllegalArgumentException("Customer doesn't exist!");
+        if (ticket == null) {
+            throw new IllegalArgumentException("Ticket cannot be null!");
         }
+        if (ticket.getScreeningId() == null || ticket.getScreeningId().trim().isEmpty()) {
+            throw new IllegalArgumentException("Ticket must have a screeningId!");
+        }
+        if (ticket.getCustomerId() == null || ticket.getCustomerId().trim().isEmpty()) {
+            throw new IllegalArgumentException("Ticket must have a customerId!");
+        }
+        if (ticket.getSeatId() == null || ticket.getSeatId().trim().isEmpty()) {
+            throw new IllegalArgumentException("Ticket must have a seatId!");
+        }
+        if (ticket.getPrice() <= 0) {
+            throw new IllegalArgumentException("Ticket can't have a negative or zero value!");
+        }
+
+        Screening screening = screeningRepository.findById(ticket.getScreeningId());
         if (screening == null){
             throw new IllegalArgumentException("Screening doesn't exist!");
         }
+
+        Customer customer = customerRepository.findById(ticket.getCustomerId());
+        if (customer == null){
+            throw new IllegalArgumentException("Customer doesn't exist!");
+        }
+
+        Seat seat = seatRepository.findById(ticket.getSeatId());
         if (seat == null || !seat.isAvailable()){
             throw new IllegalArgumentException("Seat doesn't exist or it is unavailable!");
         }
+
+        if (seat.getHallId() == null || !seat.getHallId().equals(screening.getHallId())) {
+            throw new IllegalArgumentException("Seat doesn't belong to this hall!");
+        }
+
         Movie movie = movieRepository.findById(screening.getMovieId());
         if (movie != null && !customer.canWatch(movie)){
             throw  new IllegalArgumentException("Customer is underaged and can't but this ticket");
         }
+
+        List<Ticket> screeningTickets = getTicketsByScreening(ticket.getScreeningId());
         for (Ticket ticket1: screeningTickets){
             if (!ticket1.getId().equals(ticket.getId()) && ticket1.getSeatId().equals(ticket.getSeatId())){
                 throw new IllegalArgumentException("Can't book a ticket for a seat that is already taken!");
             }
-        }
-        if (!(seat.getHallId().equals(screening.getHallId()))){
-            throw new IllegalArgumentException("Seat doesn't belong to this hall!");
-        }
-        if(ticket.getPrice() <= 0){
-            throw new IllegalArgumentException("Ticket can't have a negative or no value");
         }
     }
 
@@ -62,6 +80,12 @@ public class BookingService {
 
     public void updateTicket(Ticket ticket){
         ticketValidation(ticket);
+        if (ticket.getId() == null || ticket.getId().trim().isEmpty()) {
+            throw new IllegalArgumentException("Cannot update ticket without a valid id!");
+        }
+        if (findTicketById(ticket.getId()) == null) {
+            throw new IllegalArgumentException("Ticket doesn't exist!");
+        }
         ticketRepository.update(ticket);
     }
 
