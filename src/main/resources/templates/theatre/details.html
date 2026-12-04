@@ -3,27 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <title>Theatre details</title>
+    <Style>
+        body{font-family: Arial, sans-serif;
+            margin: 20px;
+            max-width: 820px;
+            padding: 0 16px;
+            color: #222;
+            line-height: 1.5;
+        }
+
+        h1 {
+            margin-bottom: 16px;
+            font-size: 28px;
+        }
+
+        h2 {
+            margin-top: 28px;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+
+        dl {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 14px 18px;
+            margin: 0 0 20px 0;
+        }
+
+        dt {
+            font-weight: bold;
+            color: #555;
+            margin-top: 8px;
+        }
+
+        dd {
+            margin: 2px 0 0 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            background-color: #fff;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+
+
+    </Style>
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Theatre details</h1>
-<p> id: <span th:text="${theatre.id}"></span></p>
-<p>name: <span th:text="${theatre.name}"></span></p>
-<p>city: <span th:text="${theatre.city}"></span></p>
-<p>available: <span th:text="${theatre.available}"></span></p>
+<h1 th:text="${theatre.name}"></h1>
+<dl>
+    <dt>Id</dt>
+    <dd th:text="${theatre.id}"></dd>
+    <dt>City</dt>
+    <dd th:text="${theatre.city}"></dd>
+    <dt>Status</dt>
+    <dd th:text="${theatre.available} ? 'Available' : 'Unavailable'"></dd>
+</dl>
 
-<h2>Halls</h2>
-<table border="2" th:if="${!halls.isEmpty()}">
+<h2>Halls of the theatre</h2>
+<table th:if="${!halls.isEmpty()}">
     <tr>
-        <th>id</th>
-        <th>available</th>
+        <th>Name</th>
+        <th>Status</th>
         <th>details</th>
     </tr>
     <tr th:each="hall : ${halls}">
-        <td th:text="${hall.id}"></td>
-        <td th:text="${hall.available}"></td>
-        <td><a th:href="@{'/halls/' + ${hall.id}}">Details</a></td>
+        <td th:text="${hall.name}"></td>
+        <td th:text="${hall.available} ? 'Available' : 'Unavailable'"></td>
+        <td><a th:href="@{'/halls/' + ${hall.id}}">View details</a></td>
     </tr>
 </table>
 <p th:if="${halls.isEmpty()}">This theatre has no halls.</p>
