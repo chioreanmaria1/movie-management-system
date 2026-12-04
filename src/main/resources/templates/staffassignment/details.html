@@ -3,13 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <title>Staff Assignment details</title>
+    <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
 <h1>Staff Assignment details</h1>
-<p>id: <span th:text="${staffAssignment.id}"></span></p>
-<p>screeningId: <span th:text="${staffAssignment.screeningId}"></span></p>
-<p>staffId: <span th:text="${staffAssignment.staffId}"></span></p>
+
+<dl th:if="${staffAssignment != null}">
+    <dt>Id:</dt>
+    <dd th:text="${staffAssignment.id}"></dd>
+
+    <dt>Screening:</dt>
+    <dd>
+        <a th:if="${screening != null and staffAssignment.screeningId != null}"
+           th:href="@{'/screenings/' + ${staffAssignment.screeningId}}"
+           th:text="${screening.date}"></a>
+        <span th:if="${screening == null}" th:text="${staffAssignment.screeningId}"></span>
+    </dd>
+
+    <dt>Staff:</dt>
+    <dd>
+        <th:block th:if="${supportStaffList != null}">
+            <th:block th:each="s : ${supportStaffList}">
+                <span th:if="${s != null and s.id == staffAssignment.staffId}">
+                    <span th:text="${s.name}"></span> -
+                    <a th:href="@{'/supportstaff/' + ${s.id}}">View details</a>
+                </span>
+            </th:block>
+        </th:block>
+
+        <th:block th:if="${technicalStaffList != null}">
+            <th:block th:each="s : ${technicalStaffList}">
+                <span th:if="${s != null and s.id == staffAssignment.staffId}">
+                    <span th:text="${s.name}"></span> -
+                    <a th:href="@{'/technicaloperators/' + ${s.id}}">View details</a>
+                </span>
+            </th:block>
+        </th:block>
+    </dd>
+</dl>
 </body>
 </html>

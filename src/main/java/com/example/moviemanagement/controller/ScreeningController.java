@@ -100,7 +100,7 @@ public class ScreeningController {
         model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("assignments", staffService.findStaffAssignmentsForScreening(id));
         model.addAttribute("supportStaff", staffService.findAllSupportStaff());
-        model.addAttribute("technicalOperators", staffService.findAllTechnicalOperator());
+        model.addAttribute("technicalOperators", staffService.findAllTechnicalOperators());
 
         return "screening/details";
     }

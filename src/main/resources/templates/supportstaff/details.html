@@ -3,13 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <title>Support Staff details</title>
+    <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
 <h1>Support Staff details</h1>
-<p> id: <span th:text="${supportStaff.id}"></span></p>
-<p>name: <span th:text="${supportStaff.name}"></span></p>
-<p>role: <span th:text="${supportStaff.role}"></span></p>
+<dl th:if="${supportStaff != null}">
+    <dt>Id:</dt>
+    <dd th:text="${supportStaff.id}"></dd>
+
+    <dt>Name:</dt>
+    <dd th:text="${supportStaff.name}"></dd>
+
+    <dt>Role:</dt>
+    <dd th:text="${supportStaff.role}"></dd>
+</dl>
 </body>
 </html>

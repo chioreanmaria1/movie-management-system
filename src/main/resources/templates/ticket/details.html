@@ -3,15 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <title>Ticket details</title>
+    <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Ticket details</h1>
-<p>id: <span th:text="${ticket.id}"></span></p>
-<p>screeningId: <span th:text="${ticket.screeningId}"></span></p>
-<p>customerId: <span th:text="${ticket.customerId}"></span></p>
-<p>seatId: <span th:text="${ticket.seatId}"></span></p>
-<p>price: <span th:text="${ticket.price}"></span></p>
+<dl th:if="${ticket != null}">
+    <dt>Id:</dt>
+    <dd th:text="${ticket.id}"></dd>
+
+    <dt>Screening:</dt>
+    <dd>
+        <a th:if="${screening != null and ticket.screeningId != null}"
+           th:href="@{'/screenings/' + ${ticket.screeningId}}"
+           th:text="${screening.date}"></a>
+        <span th:if="${screening == null}" th:text="${ticket.screeningId}"></span>
+    </dd>
+
+    <dt>Customer:</dt>
+    <dd>
+        <a th:if="${customer != null and ticket.customerId != null}"
+           th:href="@{'/customers/' + ${ticket.customerId}}"
+           th:text="${customer.name}"></a>
+        <span th:if="${customer == null}" th:text="${ticket.customerId}"></span>
+    </dd>
+
+    <dt>Seat:</dt>
+    <dd>
+        <a th:if="${seat != null and ticket.seatId != null}"
+           th:href="@{'/seats/' + ${ticket.seatId}}"
+           th:text="'Row ' + ${seat.row} + ', Col ' + ${seat.column}"></a>
+        <span th:if="${seat == null}" th:text="${ticket.seatId}"></span>
+    </dd>
+
+    <dt>Price:</dt>
+    <dd th:text="${ticket.price}"></dd>
+</dl>
 </body>
 </html>
