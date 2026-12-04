@@ -3,37 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <title>Movie details</title>
+    <link rel="stylesheet" th:href="@{/details.css}">
 </head>
-<body>
-<div th:replace="~{fragments/nav :: nav}"></div>
+<h1>Movie details:</h1>
 
-<h1>Movie details</h1>
-<p>id: <span th:text="${movie.id}"></span></p>
-<p>title: <span th:text="${movie.title}"></span></p>
-<p>genre: <span th:text="${movie.genre}"></span></p>
-<p>ageRestricted: <span th:text="${movie.ageRestricted}"></span></p>
-<p>durationMin: <span th:text="${movie.durationMin}"></span></p>
+<dl th:if="${movie != null}">
+    <dt>Id:</dt>
+    <dd th:text="${movie.id}"></dd>
+    <dt>Title:</dt>
+    <dd th:text="${movie.title}"></dd>
+    <dt>Genre:</dt>
+    <dd th:text="${movie.genre}"></dd>
+    <dt>Restriction:</dt>
+    <dd th:text="${movie.ageRestricted}"></dd>
+    <dt>Duration:</dt>
+    <dd th:text="${movie.durationMin} + ' minutes'"></dd>
+</dl>
 
 <h2>Screenings</h2>
-
-<table border = "2" th:if="${!screenings.isEmpty()}">
+<body>
+<table th:if="${screenings != null and !screenings.isEmpty()}">
+    <thead>
     <tr>
-        <th>id</th>
-        <th>hallId</th>
-        <th>movieId</th>
-        <th>date</th>
-        <th>details</th>
+        <th>Date</th>
+        <th>Details</th>
     </tr>
-    <tr th:each="screening: ${screenings}">
-        <td th:text="${screening.id}"></td>
-        <td th:text="${screening.hallId}"></td>
-        <td th:text="${screening.movieId}"></td>
+    </thead>
+    <tbody>
+    <tr th:each="screening : ${screenings}" th:if="${screening != null}">
         <td th:text="${screening.date}"></td>
         <td>
-            <a th:href="@{'/screenings/' + ${screening.id}}">Details</a>
+            <a th:if="${screening.id != null}"
+               th:href="@{'/screenings/' + ${screening.id}}">View details</a>
         </td>
     </tr>
+    </tbody>
 </table>
-<p th:if="${screenings.isEmpty()}">This movie has no screenings.</p>
+<p th:if="${screenings == null or screenings.isEmpty()}">This movie has no screenings.</p>
 </body>
+
 </html>

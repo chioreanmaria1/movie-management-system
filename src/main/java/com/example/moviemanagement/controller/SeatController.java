@@ -1,5 +1,6 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.model.Hall;
 import com.example.moviemanagement.model.Seat;
 import com.example.moviemanagement.service.CinemaService;
 import jakarta.validation.Valid;
@@ -91,7 +92,9 @@ public class SeatController {
     @GetMapping("/{id}")
     public String details(@PathVariable String id, Model model){
         Seat seat = service.findSeatById(id);
+        Hall hall = service.findHallById(seat.getHallId());
         model.addAttribute("seat", seat);
+        model.addAttribute("hall", hall);
         return "seat/details";
     }
 }

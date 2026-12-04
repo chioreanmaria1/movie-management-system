@@ -1,9 +1,11 @@
 package com.example.moviemanagement.controller;
 
 import com.example.moviemanagement.model.Hall;
+import com.example.moviemanagement.model.Movie;
 import com.example.moviemanagement.model.Screening;
 import com.example.moviemanagement.service.BookingService;
 import com.example.moviemanagement.service.CinemaService;
+import com.example.moviemanagement.service.CustomerService;
 import com.example.moviemanagement.service.StaffService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -17,11 +19,13 @@ public class ScreeningController {
     private final CinemaService service;
     private final BookingService bookingService;
     private final StaffService staffService;
+    private final CustomerService customerService;
 
-    public ScreeningController(CinemaService service, BookingService bookingService, StaffService staffService) {
+    public ScreeningController(CinemaService service, BookingService bookingService, StaffService staffService, CustomerService customerService) {
         this.service = service;
         this.bookingService = bookingService;
         this.staffService = staffService;
+        this.customerService = customerService;
     }
 
     @GetMapping
@@ -88,9 +92,16 @@ public class ScreeningController {
     public String details(@PathVariable String id, Model model){
         Screening screening  = service.findScreeningById(id);
         model.addAttribute("screening", screening);
+        Hall hall = service.findHallById(screening.getHallId());
+        Movie movie = service.findMovieById(screening.getMovieId());
+        model.addAttribute("hall", hall);
+        model.addAttribute("movie", movie);
         model.addAttribute("tickets", bookingService.getTicketsByScreening(id));
+        model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("assignments", staffService.findStaffAssignmentsForScreening(id));
-        model.addAttribute("assignments", staffService.findStaffAssignmentsForScreening(id));
+        model.addAttribute("supportStaff", staffService.findAllSupportStaff());
+        model.addAttribute("technicalOperators", staffService.findAllTechnicalOperator());
+
         return "screening/details";
     }
 }

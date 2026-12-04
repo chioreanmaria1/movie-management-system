@@ -2,6 +2,7 @@ package com.example.moviemanagement.controller;
 
 
 import com.example.moviemanagement.model.Hall;
+import com.example.moviemanagement.model.Theatre;
 import com.example.moviemanagement.service.CinemaService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -80,9 +81,12 @@ public class HallController {
     @GetMapping("/{id}")
     public String details(@PathVariable String id, Model model){
         Hall hall = service.findHallById(id);
+        Theatre theatre = service.findTheatreById(hall.getTheatreId());
         model.addAttribute("hall", hall);
         model.addAttribute("seats", service.findSeatsByHallId(id));
         model.addAttribute("screenings", service.findScreeningsByHallId(id));
+        model.addAttribute("theatre", theatre);
+        model.addAttribute("movies", service.findAllMovies());
         return "hall/details";
     }
 }
