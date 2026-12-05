@@ -4,7 +4,6 @@ import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.BaseRepository;
 import org.springframework.stereotype.Service;
-import com.example.moviemanagement.exception.BusinessException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +27,7 @@ public class BookingService {
 
     private void ticketValidation(Ticket ticket){
         if (ticket == null) {
-            throw BusinessException.getException("id", "Ticket cannot be null!");
+            throw BusinessException.getException("Ticket cannot be null!");
         }
         if (ticket.getScreeningId() == null || ticket.getScreeningId().trim().isEmpty()) {
             throw BusinessException.getException("screeningId","Ticket must have a screeningId!");
@@ -64,13 +63,13 @@ public class BookingService {
 
         Movie movie = movieRepository.findById(screening.getMovieId());
         if (movie != null && !customer.canWatch(movie)){
-            throw   BusinessException.getException("movieId","Customer is underaged and can't but this ticket");
+            throw BusinessException.getException("customerId", "Customer is underaged and can't buy this ticket");
         }
 
         List<Ticket> screeningTickets = getTicketsByScreening(ticket.getScreeningId());
         for (Ticket ticket1: screeningTickets){
             if (!ticket1.getId().equals(ticket.getId()) && ticket1.getSeatId().equals(ticket.getSeatId())){
-                throw BusinessException.getException("id","Can't book a ticket for a seat that is already taken!");
+                throw BusinessException.getException("seatId", "Can't book a ticket for a seat that is already taken!");
             }
         }
     }
@@ -83,17 +82,17 @@ public class BookingService {
     public void updateTicket(Ticket ticket){
         ticketValidation(ticket);
         if (ticket.getId() == null || ticket.getId().trim().isEmpty()) {
-            throw  BusinessException.getException("id","Cannot update ticket without a valid id!");
+            throw BusinessException.getException("Cannot update ticket without a valid id!");
         }
         if (findTicketById(ticket.getId()) == null) {
-            throw BusinessException.getException("id","Ticket doesn't exist!");
+            throw BusinessException.getException("Ticket doesn't exist!");
         }
         ticketRepository.update(ticket);
     }
 
     public void deleteTicket(String id){
         if (ticketRepository.findById(id) == null){
-            throw BusinessException.getException("id","You can't delete a ticket that doesnt exist!");
+            throw BusinessException.getException("You can't delete a ticket that doesnt exist!");
         }
         ticketRepository.delete(id);
     }
@@ -109,7 +108,7 @@ public class BookingService {
 
     public Ticket findTicketById(String id){
         if (ticketRepository.findById(id) == null){
-            throw BusinessException.getException("id","Ticket not found!");
+            throw BusinessException.getException("Ticket not found!");
         }
         return ticketRepository.findById(id);
     }

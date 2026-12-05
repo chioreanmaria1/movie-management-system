@@ -1,5 +1,6 @@
 package com.example.moviemanagement.service;
 
+import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.BaseRepository;
 import org.springframework.stereotype.Service;
@@ -23,39 +24,39 @@ public class StaffService {
 
     private void staffValidation(Staff staff){
         if (staff == null) {
-            throw new IllegalArgumentException("Staff cannot be null!");
+            throw BusinessException.getException("Staff cannot be null!");
         }
         if (staff.getName() == null || staff.getName().trim().isEmpty()){
-            throw new IllegalArgumentException("Staff must have a name!");
+            throw BusinessException.getException("name", "Staff must have a name!");
         }
         if (staff instanceof SupportStaff){
             if (((SupportStaff) staff).getRole() == null){
-                throw new IllegalArgumentException("Support Staff must have a role!");
+                throw BusinessException.getException("role", "Support Staff must have a role!");
             }
             if (technicalOperatorRepository.findById(staff.getId()) != null) {
-                throw new IllegalArgumentException("Id " + staff.getId() + " is already in use!");
+                throw BusinessException.getException("Id " + staff.getId() + " is already in use!");
             }
         }
         else if (staff instanceof TechnicalOperator){
             if (((TechnicalOperator) staff).getSpecialization() == null){
-                throw new IllegalArgumentException("Technical Operator must have a specialization");
+                throw BusinessException.getException("specialization", "Technical Operator must have a specialization");
             }
             if (supportStaffRepository.findById(staff.getId()) != null){
-                throw new IllegalArgumentException("Id " + staff.getId() + " is already in use!");
+                throw BusinessException.getException("Id " + staff.getId() + " is already in use!");
             }
         }
         else{
-            throw new IllegalArgumentException("Staff must be either SupportStaff or TechnicalOperator!");
+            throw BusinessException.getException("Staff must be either SupportStaff or TechnicalOperator!");
         }
     }
 
     private void staffAssignmentValidation(StaffAssignment staffAssignment) {
         Staff staff = findStaffById(staffAssignment.getStaffId());
         if (staff == null) {
-            throw new IllegalArgumentException("Staff doesn't exist!");
+            throw BusinessException.getException("staffId", "Staff doesn't exist!");
         }
         if (screeningRepository.findById(staffAssignment.getScreeningId()) == null) {
-            throw new IllegalArgumentException("Screening doesn't exist!!!");
+            throw BusinessException.getException("screeningId", "Screening doesn't exist!");
         }
     }
 
@@ -71,15 +72,15 @@ public class StaffService {
     public void updateStaff(Staff staff){
         staffValidation(staff);
         if (staff.getId() == null || staff.getId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Cannot update staff without a valid id!");
+            throw BusinessException.getException("Cannot update staff without a valid id!");
         }
         if (staff instanceof SupportStaff) {
             if (supportStaffRepository.findById(staff.getId()) == null) {
-                throw new IllegalArgumentException("Support Staff with id " + staff.getId() + " does not exist!");
+                throw BusinessException.getException("Support Staff with id " + staff.getId() + " does not exist!");
             }
         } else if (staff instanceof TechnicalOperator) {
             if (technicalOperatorRepository.findById(staff.getId()) == null) {
-                throw new IllegalArgumentException("Technical Operator with id " + staff.getId() + " does not exist!");
+                throw BusinessException.getException("Technical Operator with id " + staff.getId() + " does not exist!");
             }
         }
         if (staff instanceof SupportStaff) {
@@ -96,7 +97,7 @@ public class StaffService {
         }
         staff = technicalOperatorRepository.findById(staffId);
         if (staff == null){
-            throw new IllegalArgumentException("Staff member with id " + staffId + " not found!");
+            throw BusinessException.getException("Staff member with id " + staffId + " not found!");
         }
         return staff;
     }
@@ -140,14 +141,14 @@ public class StaffService {
 
     public void deleteStaffAssignment(String staffAssignmentId){
         if (staffAssignmentRepository.findById(staffAssignmentId) == null){
-            throw new IllegalArgumentException("Staff Assignment doesn't exist!");
+            throw BusinessException.getException("Staff Assignment doesn't exist!");
         }
         staffAssignmentRepository.delete(staffAssignmentId);
     }
 
     public StaffAssignment findStaffAssignmentById(String id){
         if (staffAssignmentRepository.findById(id) == null){
-            throw new IllegalArgumentException("Assignment with " + id + "not found!");
+            throw BusinessException.getException("Assignment with " + id + " not found!");
         }
         return staffAssignmentRepository.findById(id);
     }

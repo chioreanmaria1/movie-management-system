@@ -1,5 +1,7 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Screening;
 import com.example.moviemanagement.model.Staff;
 import com.example.moviemanagement.model.StaffAssignment;
@@ -41,8 +43,8 @@ public class StaffAssignmentController {
         }
         try {
             staffService.saveStaffAssignment(staffAssignment);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "staffassignment/form";
         }
         return "redirect:/staffassignments";
@@ -79,8 +81,8 @@ public class StaffAssignmentController {
         }
         try {
             staffService.updateStaffAssignment(staffAssignment);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "staffassignment/edit";
         }
         return "redirect:/staffassignments";

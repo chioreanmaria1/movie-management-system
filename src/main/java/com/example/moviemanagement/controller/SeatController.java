@@ -1,5 +1,7 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Hall;
 import com.example.moviemanagement.model.Seat;
 import com.example.moviemanagement.service.CinemaService;
@@ -41,10 +43,10 @@ public class SeatController {
         }
         try {
             service.saveSeat(seat);
-        } catch (IllegalArgumentException e) {
+        } catch (BusinessException e) {
             model.addAttribute("rows", service.getSeatRows());
             model.addAttribute("columns", service.getSeatColumns());
-            bindingResult.reject("businessError", e.getMessage());
+            ErrorLogic.addError(bindingResult, e);
             return "seat/form";
         }
         return "redirect:/seats";
@@ -76,14 +78,14 @@ public class SeatController {
         try {
             Seat originalSeat = service.findSeatById(id);
             if (originalSeat == null) {
-                throw new IllegalArgumentException("Seat with id " + id + " does not exist!");
+                throw BusinessException.getException("Seat with id " + id + " does not exist!");
             }
             seat.setHallId(originalSeat.getHallId());
             service.updateSeat(seat);
-        } catch (IllegalArgumentException e) {
+        } catch (BusinessException e) {
             model.addAttribute("rows", service.getSeatRows());
             model.addAttribute("columns", service.getSeatColumns());
-            bindingResult.reject("businessError", e.getMessage());
+            ErrorLogic.addError(bindingResult, e);
             return "seat/edit";
         }
         return "redirect:/seats";

@@ -1,5 +1,7 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Hall;
 import com.example.moviemanagement.model.Movie;
 import com.example.moviemanagement.model.Screening;
@@ -47,8 +49,8 @@ public class ScreeningController {
         }
         try {
             service.saveScreening(screening);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "screening/form";
         }
         return "redirect:/screenings";
@@ -76,13 +78,13 @@ public class ScreeningController {
         try {
             Screening originalScreening = service.findScreeningById(id);
             if (originalScreening == null) {
-                throw new IllegalArgumentException("Screening with id " + id + " does not exist!");
+                throw BusinessException.getException("Screening with id " + id + " does not exist!");
             }
             screening.setHallId(originalScreening.getHallId());
             screening.setMovieId(originalScreening.getMovieId());
             service.updateScreening(screening);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "screening/edit";
         }
         return "redirect:/screenings";

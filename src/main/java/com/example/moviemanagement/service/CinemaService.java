@@ -1,5 +1,6 @@
 package com.example.moviemanagement.service;
 
+import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.*;
 import org.springframework.stereotype.Service;
@@ -59,7 +60,7 @@ public class CinemaService {
         Movie movie1 = movieRepository.findById(screening1.getMovieId());
         Movie movie2 = movieRepository.findById(screening2.getMovieId());
         if (movie1 == null || movie2 == null){
-            throw new IllegalArgumentException("Movie doesn't exist!");
+            throw BusinessException.getException("movieId", "Movie doesn't exist!");
         }
         LocalDateTime startScreening1 = screening1.getDate();
         LocalDateTime endScreening1 = startScreening1.plusMinutes(movie1.getDurationMin());
@@ -71,13 +72,13 @@ public class CinemaService {
 
     private void theatreValidation(Theatre theatre){
         if(theatre == null){
-            throw new IllegalArgumentException("Theatre cannot be null!");
+            throw BusinessException.getException("Theatre cannot be null!");
         }
         if (theatre.getName() == null || theatre.getName().trim().isEmpty()){
-            throw new IllegalArgumentException("Theatre must have a name!");
+            throw BusinessException.getException("name", "Theatre must have a name!");
         }
         if (theatre.getCity() == null || theatre.getCity().trim().isEmpty()){
-            throw new IllegalArgumentException("There must have a city!");
+            throw BusinessException.getException("city", "There must have a city!");
         }
     }
 
@@ -89,7 +90,7 @@ public class CinemaService {
     public void updateTheatre(Theatre theatre){
         theatreValidation(theatre);
         if(theatre.getId() == null || theatre.getId().trim().isEmpty()){
-            throw new IllegalArgumentException("Cannot update theatre without a valid id!");
+            throw BusinessException.getException("Cannot update theatre without a valid id!");
         }
         setTheatreAvailability(theatre.getId(), theatre.isAvailable());
         theatreRepository.update(theatre);
@@ -97,29 +98,29 @@ public class CinemaService {
 
     private void hallValidation(Hall hall, boolean isUpdate){
         if(hall == null){
-            throw new IllegalArgumentException("Hall cannot be null!");
+            throw BusinessException.getException("Hall cannot be null!");
         }
 
         if (hall.getTheatreId() == null || hall.getTheatreId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Hall must have a theatreId!");
+            throw BusinessException.getException("theatreId", "Hall must have a theatreId!");
         }
 
         Theatre theatre = theatreRepository.findById(hall.getTheatreId());
         if (theatre == null) {
-            throw new IllegalArgumentException("Theatre does not exist!");
+            throw BusinessException.getException("theatreId", "Theatre does not exist!");
         }
 
         if ((!isUpdate || hall.isAvailable()) && !theatre.isAvailable()) {
-            throw new IllegalArgumentException("Hall cannot be available because theatre with id " + hall.getTheatreId() + " is not available!");
+            throw BusinessException.getException("theatreId", "Hall cannot be available because theatre with id " + hall.getTheatreId() + " is not available!");
         }
 
         if(hall.getName()==null || hall.getName().trim().isEmpty()){
-            throw new IllegalArgumentException("Hall must have a name!");
+            throw BusinessException.getException("name", "Hall must have a name!");
         }
 
         int hallCapacity = hall.getCapacity();
         if (hallCapacity<= 0 || hallCapacity > maxHallCapacity()){  //we need to see if the capacity of the hall we want to add is > than the max capacity
-            throw new IllegalArgumentException("Hall can't have a capacity <= 0 or greater than the maximum one!");
+            throw BusinessException.getException("capacity", "Hall can't have a capacity <= 0 or greater than the maximum one!");
         }
     }
 
@@ -131,10 +132,10 @@ public class CinemaService {
     public void updateHall(Hall hall){
         hallValidation(hall, true);
         if (hall.getId() == null || hall.getId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Cannot update hall without a valid id!");
+            throw BusinessException.getException("Cannot update hall without a valid id!");
         }
         if (findHallById(hall.getId()) == null) {
-            throw new IllegalArgumentException("Hall with id " + hall.getId() + " does not exist!");
+            throw BusinessException.getException("Hall with id " + hall.getId() + " does not exist!");
         }
         setHallAvailability(hall.getId(), hall.isAvailable());
         hallRepository.update(hall);
@@ -142,31 +143,31 @@ public class CinemaService {
 
     private void seatValidation(Seat seat, boolean isUpdate){
         if(seat == null){
-            throw new IllegalArgumentException("Seat cannot be null!");
+            throw BusinessException.getException("Seat cannot be null!");
         }
         if (seat.getHallId() == null || seat.getHallId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Seat must have a hallId!");
+            throw BusinessException.getException("hallId", "Seat must have a hallId!");
         }
 
         Hall hall = hallRepository.findById(seat.getHallId());
         if(hall == null){
-            throw new IllegalArgumentException("Seat cannot be added because the hall with id "+seat.getHallId()+" does not exist!");
+            throw BusinessException.getException("hallId", "Seat cannot be added because the hall with id "+seat.getHallId()+" does not exist!");
         }
 
         Theatre theatre = hall.getTheatreId() != null ? theatreRepository.findById(hall.getTheatreId()) : null;
         if (theatre == null) {
-            throw new IllegalArgumentException("Theatre for hall with id " + seat.getHallId() + " does not exist!");
+            throw BusinessException.getException("hallId", "Theatre for hall with id " + seat.getHallId() + " does not exist!");
         }
 
         if ((!isUpdate || seat.isAvailable()) && (!hall.isAvailable() || !theatre.isAvailable())) {
-            throw new IllegalArgumentException("Seat cannot be available because hall or theatre is not available!");
+            throw BusinessException.getException("Seat cannot be available because hall or theatre is not available!");
         }
 
         if(seat.getRow() == null || !seatRows.contains(seat.getRow().trim().toUpperCase())){
-            throw new IllegalArgumentException("Row of the seat must be a letter between A and T!");
+            throw BusinessException.getException("row", "Row of the seat must be a letter between A and T!");
         }
         if(seat.getColumn() == null || !seatColumns.contains(seat.getColumn().trim())){
-            throw new IllegalArgumentException("Column of the seat must be a number between 1 and 20");
+            throw BusinessException.getException("column", "Column of the seat must be a number between 1 and 20");
         }
         seat.setRow(seat.getRow().trim().toUpperCase());
         seat.setColumn(seat.getColumn().trim());
@@ -174,7 +175,7 @@ public class CinemaService {
         List<Seat> seats = findSeatsByHallId(seat.getHallId());   //seeing if the seat we want to add already exists (the row and column)
         for(Seat otherSeat: seats){
             if(!otherSeat.getId().equals(seat.getId()) && otherSeat.getRow().equals(seat.getRow())&& otherSeat.getColumn().equals(seat.getColumn())){
-                throw new IllegalArgumentException("The seat with row and column "+seat.getRow()+" "+seat.getColumn()+" already exists in the hall!");
+                throw BusinessException.getException("row", "The seat with row and column "+seat.getRow()+" "+seat.getColumn()+" already exists in the hall!");
             }
         }
     }
@@ -184,7 +185,7 @@ public class CinemaService {
         Hall hall = hallRepository.findById(seat.getHallId());
         List<Seat> seats = findSeatsByHallId(seat.getHallId());
         if (seats.size() >= hall.getCapacity()) {
-            throw new IllegalArgumentException("Hall is already full!");
+            throw BusinessException.getException("Hall is already full!");
         }
       //  System.out.println("AM TRECUT PE AICI");
         seatRepository.save(seat);
@@ -195,23 +196,23 @@ public class CinemaService {
     public void updateSeat(Seat seat){
         seatValidation(seat, true);
         if (seat == null || seat.getId() == null || seat.getId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Cannot update seat without a valid id!");
+            throw BusinessException.getException("Cannot update seat without a valid id!");
         }
         if (findSeatById(seat.getId()) == null) {
-            throw new IllegalArgumentException("Seat with id " + seat.getId() + " does not exist!");
+            throw BusinessException.getException("Seat with id " + seat.getId() + " does not exist!");
         }
         seatRepository.update(seat);
     }
 
     private void movieValidation(Movie movie){
         if (movie == null) {
-            throw new IllegalArgumentException("Movie cannot be null!");
+            throw BusinessException.getException("Movie cannot be null!");
         }
         if (movie.getTitle() == null || movie.getTitle().trim().isEmpty()){
-            throw new IllegalArgumentException("Movie must have a name!");
+            throw BusinessException.getException("title", "Movie must have a name!");
         }
         if (movie.getDurationMin() <= 0){
-            throw new IllegalArgumentException("Duration can't be negative or zero!");
+            throw BusinessException.getException("durationMin", "Duration can't be negative or zero!");
         }
     }
 
@@ -223,39 +224,39 @@ public class CinemaService {
     public void updateMovie(Movie movie){
         movieValidation(movie);
         if (movie.getId() == null || movie.getId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Cannot update movie without a valid id!");
+            throw BusinessException.getException("Cannot update movie without a valid id!");
         }
         if (findMovieById(movie.getId()) == null) {
-            throw new IllegalArgumentException("Movie with id " + movie.getId() + " does not exist!");
+            throw BusinessException.getException("Movie with id " + movie.getId() + " does not exist!");
         }
         movieRepository.update(movie);
     }
 
     private void screeningValidation(Screening screening){
         if (screening == null) {
-            throw new IllegalArgumentException("Screening cannot be null!");
+            throw BusinessException.getException("Screening cannot be null!");
         }
         if (screening.getMovieId() == null || screening.getMovieId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Screening must have a movieId!");
+            throw BusinessException.getException("movieId", "Screening must have a movieId!");
         }
         if(movieRepository.findById(screening.getMovieId()) ==null) {
-            throw new IllegalArgumentException("The movie with id "+ screening.getMovieId()+" does not exist!");
+            throw BusinessException.getException("movieId", "The movie with id "+ screening.getMovieId()+" does not exist!");
         }
         if (screening.getHallId() == null || screening.getHallId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Screening must have a hallId!");
+            throw BusinessException.getException("hallId", "Screening must have a hallId!");
         }
         Hall screeningHall = hallRepository.findById(screening.getHallId());
         if(screeningHall == null ||  screeningHall.isAvailable() == false) {
-            throw new IllegalArgumentException("The hall with id "+ screening.getHallId()+" does not exist or is unavailable!");
+            throw BusinessException.getException("hallId", "The hall with id "+ screening.getHallId()+" does not exist or is unavailable!");
         }
 
         if (screening.getDate() == null) {
-            throw new IllegalArgumentException("Screening must have a date!");
+            throw BusinessException.getException("date", "Screening must have a date!");
         }
 
         for(Screening object: findScreeningsByHallId(screening.getHallId())){
             if(!object.getId().equals(screening.getId()) && datesOverlap(object, screening)){
-                throw new IllegalArgumentException("Screening date overlaps with the other screenings");
+                throw BusinessException.getException("date", "Screening date overlaps with the other screenings");
             }
         }
     }
@@ -268,10 +269,10 @@ public class CinemaService {
     public void updateScreening(Screening screening){
         screeningValidation(screening);
         if (screening.getId() == null || screening.getId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Cannot update screening without a valid id!");
+            throw BusinessException.getException("Cannot update screening without a valid id!");
         }
         if (findScreeningById(screening.getId()) == null) {
-            throw new IllegalArgumentException("Screening with id " + screening.getId() + " does not exist!");
+            throw BusinessException.getException("Screening with id " + screening.getId() + " does not exist!");
         }
         screeningRepository.update(screening);
     }
@@ -358,10 +359,10 @@ public class CinemaService {
 
     public void deleteScreening(String screeningId){
         if(screeningRepository.findById(screeningId) == null){
-            throw new IllegalArgumentException("You can't delete a screening that doesn't exist!");
+            throw BusinessException.getException("You can't delete a screening that doesn't exist!");
         }
         if (screeningHasTickets(screeningId)){
-            throw new IllegalArgumentException("You can't delete this screening because it has tickets!");
+            throw BusinessException.getException("You can't delete this screening because it has tickets!");
         }
         List<String> assignmentIds = new ArrayList<>();
         for(StaffAssignment assignment : staffAssignmentRepository.findAll()){
@@ -386,10 +387,10 @@ public class CinemaService {
 
     public void deleteMovie(String id){
         if(movieRepository.findById(id) == null){
-            throw new IllegalArgumentException("You can't delete a movie that doesn't exist!");
+            throw BusinessException.getException("You can't delete a movie that doesn't exist!");
         }
         if (!findScreeningsByMovieId(id).isEmpty()) {
-            throw new IllegalArgumentException("Movie with id " + id + " cannot be deleted because it has screenings!");
+            throw BusinessException.getException("Movie with id " + id + " cannot be deleted because it has screenings!");
         }
         movieRepository.delete(id);
     }
@@ -398,7 +399,7 @@ public class CinemaService {
         Theatre theatre = theatreRepository.findById(id);
 
         if(theatre == null){
-            throw new IllegalArgumentException("Theatre with id "+id+" doesn't exist!");
+            throw BusinessException.getException("Theatre with id "+id+" doesn't exist!");
         }
 
         List<Hall> halls = findHallsByTheatreId(id);
@@ -415,7 +416,7 @@ public class CinemaService {
     public void deleteHall(String id){
         Hall hall = hallRepository.findById(id);
         if(hall == null){
-            throw new IllegalArgumentException("Hall with id "+id+" doesn't exist!");
+            throw BusinessException.getException("Hall with id "+id+" doesn't exist!");
         }
 
         List<Seat> seats = findSeatsByHallId(hall.getId());
@@ -428,7 +429,7 @@ public class CinemaService {
     public void deleteSeat(String id){
         Seat seat = seatRepository.findById(id);
         if(seat == null){
-            throw new IllegalArgumentException("Seat with id "+id+" doesn't exist!");
+            throw BusinessException.getException("Seat with id "+id+" doesn't exist!");
         }
         seatRepository.delete(seat.getId());
     }
@@ -436,7 +437,7 @@ public class CinemaService {
     public void setSeatAvailability(String seatId, boolean availability){
         Seat seat = seatRepository.findById(seatId);
         if(seat == null){
-            throw new IllegalArgumentException("Seat with id "+seatId+" doesn't exist!");
+            throw BusinessException.getException("Seat with id "+seatId+" doesn't exist!");
         }
         seat.setAvailable(availability);
         seatRepository.update(seat);
@@ -445,7 +446,7 @@ public class CinemaService {
     public void setHallAvailability(String hallId, boolean availability){
         Hall hall = hallRepository.findById(hallId);
         if(hall == null){
-            throw new IllegalArgumentException("Hall with id "+hallId+" doesn't exist!");
+            throw BusinessException.getException("Hall with id "+hallId+" doesn't exist!");
         }
 
         if(!availability) {
@@ -461,7 +462,7 @@ public class CinemaService {
     public void setTheatreAvailability(String theatreId, boolean availability){
         Theatre theatre = theatreRepository.findById(theatreId);
         if(theatre == null){
-            throw new IllegalArgumentException("Theatre with id "+theatreId+" doesn't exist!");
+            throw BusinessException.getException("Theatre with id "+theatreId+" doesn't exist!");
         }
 
         if(!availability) {
@@ -476,21 +477,21 @@ public class CinemaService {
 
     public int numberOfHallsInTheatre(String theatreId){
         if(theatreRepository.findById(theatreId) == null){
-            throw new IllegalArgumentException("Theatre with id "+theatreId+" does not exist!");
+            throw BusinessException.getException("Theatre with id "+theatreId+" does not exist!");
         }
         return findHallsByTheatreId(theatreId).size();
     }
 
     public int numberOfSeatsInHall(String hallId){
         if(hallRepository.findById(hallId) == null){
-            throw new IllegalArgumentException("Hall with id "+hallId+" does not exist!");
+            throw BusinessException.getException("Hall with id "+hallId+" does not exist!");
         }
         return findSeatsByHallId(hallId).size();
     }
 
     public int numberOfScreeningsOfMovie(String movieId){
         if(movieRepository.findById(movieId) == null){
-            throw new IllegalArgumentException("Movie with id "+movieId+" does not exist!");
+            throw BusinessException.getException("Movie with id "+movieId+" does not exist!");
         }
         return findScreeningsByMovieId(movieId).size();
     }

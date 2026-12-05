@@ -1,4 +1,5 @@
 package com.example.moviemanagement.service;
+import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.Customer;
 import com.example.moviemanagement.model.Ticket;
 import com.example.moviemanagement.repository.BaseRepository;
@@ -19,13 +20,13 @@ public class CustomerService {
 
     private void customerValidation(Customer customer){
         if (customer == null) {
-            throw new IllegalArgumentException("Customer cannot be null!");
+            throw BusinessException.getException("Customer cannot be null!");
         }
         if(customer.getName() == null || customer.getName().trim().isEmpty()){
-            throw new IllegalArgumentException("Customer's name cannot be empty!");
+            throw BusinessException.getException("name", "Customer's name cannot be empty!");
         }
         if (customer.getBirthDate() == null){
-            throw new IllegalArgumentException("Customer has to insert a date!");
+            throw BusinessException.getException("birthDate", "Customer has to insert a date!");
         }
     }
 
@@ -37,10 +38,10 @@ public class CustomerService {
     public void updateCustomer(Customer customer){
         customerValidation(customer);
         if (customer.getId() == null || customer.getId().trim().isEmpty()) {
-            throw new IllegalArgumentException("Cannot update customer without a valid id!");
+            throw BusinessException.getException("Cannot update customer without a valid id!");
         }
         if (findCustomerById(customer.getId()) == null) {
-            throw new IllegalArgumentException("Customer with id " + customer.getId() + " does not exist!");
+            throw BusinessException.getException("Customer with id " + customer.getId() + " does not exist!");
         }
         customerRepository.update(customer);
     }
@@ -65,10 +66,10 @@ public class CustomerService {
 
     public void deleteCustomer(String id){
         if(findCustomerById(id) == null){
-            throw new IllegalArgumentException("You can't delete a customer that does not exist!");
+            throw BusinessException.getException("You can't delete a customer that does not exist!");
         }
         if(!findTicketsByCustomerId(id).isEmpty()){
-            throw new IllegalArgumentException("You can't delete customer with id "+id+" because it has tickets");
+            throw BusinessException.getException("You can't delete customer with id "+id+" because it has tickets");
         }
         customerRepository.delete(id);
     }
@@ -79,7 +80,7 @@ public class CustomerService {
 
     public List<Customer> findCustomersWithMinTickets(int minimum){
         if (minimum < 0) {
-            throw new IllegalArgumentException("Minimum number of tickets cannot be negative!");
+            throw BusinessException.getException("Minimum number of tickets cannot be negative!");
         }
         List<Customer> result = new ArrayList<>();
         for(Customer customer: customerRepository.findAll()){
