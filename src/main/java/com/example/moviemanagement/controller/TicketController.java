@@ -1,7 +1,12 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
+import com.example.moviemanagement.model.Customer;
 import com.example.moviemanagement.model.Ticket;
 import com.example.moviemanagement.service.BookingService;
+import com.example.moviemanagement.service.CinemaService;
+import com.example.moviemanagement.service.CustomerService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,9 +17,13 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/tickets")
 public class TicketController {
     private final BookingService bookingService;
+    private final CinemaService cinemaService;
+    private final CustomerService customerService;
 
-    public TicketController(BookingService bookingService) {
+    public TicketController(BookingService bookingService, CinemaService cinemaService, CustomerService customerService) {
         this.bookingService = bookingService;
+        this.cinemaService = cinemaService;
+        this.customerService = customerService;
     }
 
     @GetMapping
@@ -36,8 +45,8 @@ public class TicketController {
         }
         try {
             bookingService.saveTicket(ticket);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "ticket/form";
         }
         return "redirect:/tickets";
@@ -51,7 +60,11 @@ public class TicketController {
 
     @GetMapping("/{id}")
     public String details(Model model, @PathVariable String id){
-        model.addAttribute("ticket", bookingService.findTicketById(id));
+        Ticket ticket = bookingService.findTicketById(id);
+        model.addAttribute("ticket",ticket);
+        model.addAttribute("screening",cinemaService.findScreeningById(ticket.getScreeningId()));
+        model.addAttribute("seat", cinemaService.findSeatById(ticket.getSeatId()));
+        model.addAttribute("customer", customerService.findCustomerById(ticket.getCustomerId()));
         return "ticket/details";
     }
 
@@ -69,8 +82,8 @@ public class TicketController {
         }
         try {
             bookingService.updateTicket(ticket);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "ticket/edit";
         }
         return "redirect:/tickets";

@@ -1,6 +1,9 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.model.Screening;
+import com.example.moviemanagement.model.Staff;
 import com.example.moviemanagement.model.StaffAssignment;
+import com.example.moviemanagement.service.CinemaService;
 import com.example.moviemanagement.service.StaffService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -12,9 +15,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/staffassignments")
 public class StaffAssignmentController {
     private final StaffService staffService;
+    private final CinemaService cinemaService;
 
-    public StaffAssignmentController(StaffService staffService) {
+    public StaffAssignmentController(StaffService staffService, CinemaService cinemaService) {
         this.staffService = staffService;
+        this.cinemaService = cinemaService;
     }
 
     @GetMapping
@@ -51,7 +56,12 @@ public class StaffAssignmentController {
 
     @GetMapping("/{id}")
     public String details(Model model, @PathVariable String id){
+        StaffAssignment staffAssignment = staffService.findStaffAssignmentById(id);
+        Screening screening = cinemaService.findScreeningById(staffAssignment.getScreeningId());
         model.addAttribute("staffAssignment", staffService.findStaffAssignmentById(id));
+        model.addAttribute("screening", screening);
+        model.addAttribute("supportStaffList", staffService.findAllSupportStaff()); // verifică numele metodei tale
+        model.addAttribute("technicalStaffList", staffService.findAllTechnicalOperators()); // verifică numele metodei tale
         return "staffassignment/details";
     }
 

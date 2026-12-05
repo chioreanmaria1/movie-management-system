@@ -3,16 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <title>Seat details</title>
+    <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Seat details</h1>
-<p>id: <span th:text="${seat.id}"></span></p>
-<p>hallId: <span th:text="${seat.hallId}"></span></p>
-<p>row: <span th:text="${seat.row}"></span></p>
-<p>column: <span th:text="${seat.column}"></span></p>
-<p>available: <span th:text="${seat.available}"></span></p>
+<h1>Seat details:</h1>
+<dl>
+    <dt>Id:</dt>
+    <dd th:text="${seat.id}"></dd>
+    <dt>Hall:</dt>
+    <dd>
+         <span th:if="${hall != null}">
+            <span th:text="${hall.name}"></span> -
+            <a th:href="@{'/halls/' + ${hall.id}}">View details</a>
+        </span>
+    </dd>
+    <dt>Row:</dt>
+    <dd th:text="${seat.row}"></dd>
+    <dt>Column:</dt>
+    <dd th:text="${seat.column}"></dd>
+    <dt>Status:</dt>
+    <dd th:text="${seat.available} ? 'Available' : 'Unavailable'"></dd>
+</dl>
 
 </body>
 </html>

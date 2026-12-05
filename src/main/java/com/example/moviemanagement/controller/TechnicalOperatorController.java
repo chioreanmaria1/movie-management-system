@@ -20,7 +20,7 @@ public class TechnicalOperatorController {
 
     @GetMapping
     public String findAllTechnicalOperators(Model model){
-        model.addAttribute("technicalOperators", staffService.findAllTechnicalOperator());
+        model.addAttribute("technicalOperators", staffService.findAllTechnicalOperators());
         return "technicaloperator/index";
     }
 

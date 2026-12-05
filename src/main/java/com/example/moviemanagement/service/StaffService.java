@@ -104,11 +104,8 @@ public class StaffService {
     public List<Staff> findAllSupportStaff(){
         return new ArrayList<>(supportStaffRepository.findAll());
     }
-    public List<Staff> findAllTechnicalOperator(){
-        return new ArrayList<>(technicalOperatorRepository.findAll());
-    }
     public List<Staff> findAllTechnicalOperators(){
-        return findAllTechnicalOperator();
+        return new ArrayList<>(technicalOperatorRepository.findAll());
     }
 
     public void deleteStaff(String staffId){

@@ -3,15 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <title>Ticket details</title>
+    <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Ticket details</h1>
-<p>id: <span th:text="${ticket.id}"></span></p>
-<p>screeningId: <span th:text="${ticket.screeningId}"></span></p>
-<p>customerId: <span th:text="${ticket.customerId}"></span></p>
-<p>seatId: <span th:text="${ticket.seatId}"></span></p>
-<p>price: <span th:text="${ticket.price}"></span></p>
+<h1>Ticket details:</h1>
+<dl th:if="${ticket != null}">
+    <dt>Id:</dt>
+    <dd th:text="${ticket.id}"></dd>
+
+    <dt>Screening:</dt>
+    <dd>
+        <span th:if="${screening != null}">
+            <span th:text="${screening.date}"></span> -
+            <a th:href="@{'/screenings/' + ${screening.id}}">View details</a>
+        </span>
+        <span th:if="${screening == null}" th:text="${ticket.screeningId}"></span>
+    </dd>
+
+    <dt>Customer:</dt>
+    <dd>
+        <span th:if="${customer != null}">
+            <span th:text="${customer.name}"></span> -
+            <a th:href="@{'/customers/' + ${customer.id}}">View details</a>
+        </span>
+        <span th:if="${customer == null}" th:text="${ticket.customerId}"></span>
+    </dd>
+
+    <dt>Seat:</dt>
+    <dd>
+           <span th:if="${customer != null}">
+                <span th:text="'Row ' + ${seat.row} + ', Col ' + ${seat.column}"></span> -
+                <a th:href="@{'/seats/' + ${seat.id}}">View details</a>
+            </span>
+        <span th:if="${seat == null}" th:text="${ticket.seatId}"></span>
+    </dd>
+
+    <dt>Price:</dt>
+    <dd th:text="${ticket.price}"></dd>
+</dl>
 </body>
 </html>

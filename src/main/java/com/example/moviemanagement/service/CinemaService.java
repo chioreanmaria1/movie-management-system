@@ -186,8 +186,10 @@ public class CinemaService {
         if (seats.size() >= hall.getCapacity()) {
             throw new IllegalArgumentException("Hall is already full!");
         }
-        setSeatAvailability(seat.getId(), seat.isAvailable());
+      //  System.out.println("AM TRECUT PE AICI");
         seatRepository.save(seat);
+        setSeatAvailability(seat.getId(), seat.isAvailable());
+        //seatRepository.save(seat);
     }
 
     public void updateSeat(Seat seat){
