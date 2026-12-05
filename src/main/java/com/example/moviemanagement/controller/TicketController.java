@@ -1,5 +1,7 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Customer;
 import com.example.moviemanagement.model.Ticket;
 import com.example.moviemanagement.service.BookingService;
@@ -43,8 +45,8 @@ public class TicketController {
         }
         try {
             bookingService.saveTicket(ticket);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "ticket/form";
         }
         return "redirect:/tickets";
@@ -80,8 +82,8 @@ public class TicketController {
         }
         try {
             bookingService.updateTicket(ticket);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "ticket/edit";
         }
         return "redirect:/tickets";
