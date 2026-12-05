@@ -16,6 +16,7 @@ src/main/java/com/example/moviemanagement/
 |-- repository/   
 |-- service/      # Business logic (CinemaService, CustomerService, StaffService, BookingService)
 |-- controller/   # Web controllers for handling requests
+|--exception/ #BusinessException, ErrorLogic
 
 src/main/resources/
 |
@@ -24,13 +25,11 @@ src/main/resources/
 |-- application.properties
 ```
 
-The interface `BaseRepository` defines the four operations common to all repositories: `findAll`, `findById`, `save`, and `delete`. There are two implementations:
+The interface `BaseRepository` defines the four operations common to all repositories: `findAll`, `findById`, `save`, and `delete`. Instead of separate repository classes per entity for every backend, repository beans are wired through profile-based configuration classes in `repository.config`:
 
-**`InMemoryRepository` (abstract, `repository/memory/`)**
-Stores objects in a `LinkedHashMap<String, T>`, which gives O(1) lookup by id. Each concrete subclass (e.g. `MovieRepository`) extends it. This was the original storage layer.
-
-**`InFileRepository` (abstract, `repository/file/`)**
-The active storage layer. Persists objects as a JSON array in a flat file using Jackson's `ObjectMapper`. Every `save` and `delete` reads the whole file, mutates the list in memory, and writes it back. `findAll` deserialises the file on each call; `findById` iterates the result. If the file does not exist or is empty, `findAll` returns an empty list. New objects without an id get a random UUID assigned on save. Each concrete subclass (e.g. `MovieInFileRepository`) is a `@Repository` bean that reads its file path from `application.properties` via `@Value`.
+- **`InMemoryRepository`** (`repository/memory/`, profile `memory`): stores entities in memory for fast, non-persistent runs.
+- **`InFileRepository`** (`repository/file/`, profile `file`): persists entities as JSON arrays using Jackson's `ObjectMapper`, reading/writing files configured via `@Value` properties (`repository.*.file`) and generating UUIDs when saving new entities without an `id`.
+- **`InDataBaseRepository`** (`repository/database/`, profile `mysql`): uses JPA's `EntityManager` inside `@Transactional` methods to persist, merge, query via JPQL, find, and remove entities in a relational database (such as MySQL).
 
 When objects are saved, the internal lists inside entities (for example the list of halls inside a theatre) stay empty. This avoids data redundancy and keeps the repositories as the single source of truth, while still matching the UML structure. Relations are therefore resolved through ids and repository lookups, not through these lists.
 
@@ -43,7 +42,7 @@ When objects are saved, the internal lists inside entities (for example the list
 | BookingService | Ticket creation, lookup and deletion |
 | StaffService | Staff and staff assignments |
 
-Services validate foreign keys before saving. For example, a hall can only be saved if its theatreId refers to an existing theatre.
+Services validate business rules and foreign keys before persisting or updating records. For example, a hall can only be saved if its theatreId refers to an existing theatre.
 
 ## Domain Model
 
@@ -62,9 +61,8 @@ Seats use a grid of rows **A–T** and columns **1–20** (max hall capacity: 40
 
 ### Availability
 
-Theatres, halls and seats have an available flag that can be changed with `setTheatreAvailability`, `setHallAvailability` and `setSeatAvailability`. Trying to change the availability of an entity that does not exist throws an IllegalArgumentException.
-
-- Changing a theatre changes all its halls and their seats, and changing a hall changes all its seats.
+Theatres, halls and seats have an `available` flag that can be changed with `setTheatreAvailability`, `setHallAvailability` and `setSeatAvailability`.
+- Marking a theatre as unavailable cascades `unavailable` down to its halls and seats; making a parent available does not automatically re-enable children so halls and seats can be managed individually.
 - An unavailable theatre cannot receive new halls.
 - An unavailable hall cannot receive new seats or new screenings.
 - An unavailable seat cannot be booked.
@@ -83,13 +81,13 @@ Theatres, halls and seats have an available flag that can be changed with `setTh
 
 - A staff member must have a name.
 - Support staff must have a role, and technical operators must have a specialization.
-- A staff member must be either SupportStaff or TechnicalOperator.
+- A staff member must be either `SupportStaff` or `TechnicalOperator`.
 - The id of a staff member must be unique across both types.
 - A staff assignment requires an existing staff member and an existing screening.
 
 ## Booking
 
-When a ticket is saved, the checks run in this order. The first failing check throws an IllegalArgumentException.
+When a ticket is saved, the checks run in this order. The first failing check throws a `BusinessException`.
 
 1. The customer must exist.
 2. The screening must exist.
@@ -98,44 +96,37 @@ When a ticket is saved, the checks run in this order. The first failing check th
 5. The seat must not already be booked for the same screening.
 6. The seat must belong to the hall of the screening.
 
-All lookups are validated before any of their values are used, so a missing customer, screening or seat always produces a clear error message instead of a NullPointerException.
+All lookups are validated before any of their values are used, so missing entities produce clear errors rather than `NullPointerException`s.
 
 ## Web Interface
 
-The application has a simple server-rendered web interface built with Spring MVC and Thymeleaf. Each entity has its own controller and its own folder under `src/main/resources/templates/`, containing two pages:
+The application has a simple server-rendered web interface built with Spring MVC and Thymeleaf. Each entity has its own controller and its own folder under `src/main/resources/templates/`, containing:
 - **`index.html`:** a list of all records, with a delete button for each. The controller puts the list of entities in the model (for movies, under the name `movies`). The template goes through it with `th:each` and builds one table row per record. Each row has a small form with a Delete button that posts to `/movies/{id}/delete`.
 - **`form.html`:** a form for adding a new record. The controller puts an empty object in the model (`movie`). The `<form>` is bound to it with `th:object`, and each input is bound to a field with `th:field="*{fieldName}"`. When the form is submitted, Spring fills the object with the entered values and passes it to the controller, which calls the service to save it.
+- **`details.html`**: displays entity attributes in a definition list (`<dl>`) along with tables of related records (such as halls in a theatre, screenings for a movie, assignments and tickets for a screening, or tickets for a customer) using links to related details pages, with null-safe Thymeleaf checks.
+- **`edit.html`:** a pre-filled form for updating an existing record. The id is shown as plain text (not editable). All other fields work the same way as in `form.html`. On submit, the controller calls the service to overwrite the record and redirects back to the index.
 
 Special field types:
 
 - **Enum fields:** shown as a `<select>`. The controller puts all the enum values in the model (for example `Genre.values()` under the name `genres`), and the template creates one `<option>` for each value.
 - **Boolean fields:** shown as a checkbox (for example `ageRestricted`).
 
-Each entity also has two additional pages:
-- **`details.html`:** shows all fields of a single record. Where the entity has dependents (for example a movie has screenings, a theatre has halls), the page also lists them in a table with a link to each one's own details page. The controller fetches the dependents by id and puts them in the model alongside the main entity.
-- **`edit.html`:** a pre-filled form for updating an existing record. The id is shown as plain text (not editable). All other fields work the same way as in `form.html`. On submit, the controller calls the service to overwrite the record and redirects back to the index.
-
 ### Error Handling
 
-Errors are handled centrally by `GlobalExceptionHandler`, a `@ControllerAdvice` class that intercepts exceptions thrown anywhere in the application and renders `error.html` instead of letting the app crash.
-
-| Exception type | `errorTitle` shown |
-|---|---|
-| `IllegalArgumentException` | "Invalid data or action is not allowed!" |
-| Any other `Exception` | "Unexpected Error!" |
-
-In both cases the original exception message is passed to the template as `errorMessage` and displayed on the page. A **Back to the previous page** link (using `javascript:history.back()`) lets the user return to whatever they were doing without losing context.
+- **`BusinessException` & `ErrorLogic`**: Domain/business errors are created via `BusinessException.getException(field, message)` or `BusinessException.getException(message)`. Controllers catch `BusinessException` and pass it to `ErrorLogic.addError(bindingResult, exception)`, which attaches field errors via `BindingResult.rejectValue(...)` when a target field is present or global errors via `BindingResult.reject(...)` otherwise.
+- **Thymeleaf Form Errors (`th:errors`)**: Forms display field-level errors next to inputs using `#fields.hasErrors('fieldName')` and `th:errors="*{fieldName}"`, as well as global errors using `#fields.globalErrors()`.
+- **`GlobalExceptionHandler`**: A `@ControllerAdvice` catches uncaught exceptions and renders `error.html` with an error title, message, and a link back to the previous page.
 
 ## Deletion Rules
 
-The system uses three kinds of deletion, depending on how much the entity matters to the rest of the data. In every case, trying to delete an entity that does not exist throws an IllegalArgumentException.
+The system uses three kinds of deletion, depending on how much the entity matters to the rest of the data. In every case, trying to delete an entity that does not exist throws a `BusinessException`.
 
 1. **Hard delete with cascade:**
    The record is removed permanently, together with the dependent records that would otherwise point at nothing.
     - Entities: Theatre, Hall, Staff
 
 2. **Hard delete with restriction:**
-   The record is removed permanently, but only if nothing depends on it. Otherwise, the deletion is rejected with an IllegalArgumentException.
+   The record is removed permanently, but only if nothing depends on it. Otherwise, the deletion is rejected with a `BusinessException`.
     - Entities: Movie, Customer, Screening
 
 3. **Simple hard delete:**
@@ -148,8 +139,9 @@ The system uses three kinds of deletion, depending on how much the entity matter
 - Making a hall or a seat available again does not check whether its parent (theatre or hall) is available.
 
 ## Data Storage
+The application supports three storage backends selected via Spring profiles:
 
-All data is persisted as JSON files under `src/main/resources/data/`. Paths are configured in `application.properties`. No database setup is required — the app reads and writes these files directly on startup and on each save.
+1. **JSON File Storage (`file`)**: All data is persisted as JSON files under `src/main/resources/data/`. Paths are configured in `application.properties`. No database setup is required — the app reads and writes these files directly on startup and on each save.
 
 | File | Entity |
 |---|---|
@@ -163,6 +155,9 @@ All data is persisted as JSON files under `src/main/resources/data/`. Paths are 
 | `support-staff.json` | SupportStaff |
 | `technical-operator.json` | TechnicalOperator |
 | `staff-assignment.json` | StaffAssignment |
+
+2. **Database Storage (`mysql`)**: Persists data in a relational database via JPA (`EntityManager` and `InDataBaseRepository`), configured in `application.properties` and IDE data sources.
+3. **Memory Storage (`memory`)**: Keeps data in memory via `InMemoryRepository` for the lifetime of the running process without persisting to disk.
 
 ## Running the Application
 
