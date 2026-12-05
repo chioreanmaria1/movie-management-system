@@ -13,10 +13,12 @@
     <dt>Id:</dt>
     <dd th:text="${seat.id}"></dd>
     <dt>Hall:</dt>
-    <a th:if="${hall != null}"
-       th:href="@{'/halls/' + ${seat.hallId}}"
-       th:text="${hall.name}"></a>
-    <span th:if="${hall == null}" th:text="${seat.hallId}"></span>
+    <dd>
+         <span th:if="${hall != null}">
+            <span th:text="${hall.name}"></span> -
+            <a th:href="@{'/halls/' + ${hall.id}}">View details</a>
+        </span>
+    </dd>
     <dt>Row:</dt>
     <dd th:text="${seat.row}"></dd>
     <dt>Column:</dt>

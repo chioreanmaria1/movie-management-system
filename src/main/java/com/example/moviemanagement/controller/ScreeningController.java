@@ -99,8 +99,8 @@ public class ScreeningController {
         model.addAttribute("tickets", bookingService.getTicketsByScreening(id));
         model.addAttribute("customers", customerService.findAllCustomers());
         model.addAttribute("assignments", staffService.findStaffAssignmentsForScreening(id));
-        model.addAttribute("supportStaff", staffService.findAllSupportStaff());
-        model.addAttribute("technicalOperators", staffService.findAllTechnicalOperators());
+        model.addAttribute("supportStaffList", staffService.findAllSupportStaff());
+        model.addAttribute("technicalStaffList", staffService.findAllTechnicalOperators());
 
         return "screening/details";
     }

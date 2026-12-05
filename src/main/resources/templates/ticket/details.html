@@ -8,31 +8,35 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
+<h1>Ticket details:</h1>
 <dl th:if="${ticket != null}">
     <dt>Id:</dt>
     <dd th:text="${ticket.id}"></dd>
 
     <dt>Screening:</dt>
     <dd>
-        <a th:if="${screening != null and ticket.screeningId != null}"
-           th:href="@{'/screenings/' + ${ticket.screeningId}}"
-           th:text="${screening.date}"></a>
+        <span th:if="${screening != null}">
+            <span th:text="${screening.date}"></span> -
+            <a th:href="@{'/screenings/' + ${screening.id}}">View details</a>
+        </span>
         <span th:if="${screening == null}" th:text="${ticket.screeningId}"></span>
     </dd>
 
     <dt>Customer:</dt>
     <dd>
-        <a th:if="${customer != null and ticket.customerId != null}"
-           th:href="@{'/customers/' + ${ticket.customerId}}"
-           th:text="${customer.name}"></a>
+        <span th:if="${customer != null}">
+            <span th:text="${customer.name}"></span> -
+            <a th:href="@{'/customers/' + ${customer.id}}">View details</a>
+        </span>
         <span th:if="${customer == null}" th:text="${ticket.customerId}"></span>
     </dd>
 
     <dt>Seat:</dt>
     <dd>
-        <a th:if="${seat != null and ticket.seatId != null}"
-           th:href="@{'/seats/' + ${ticket.seatId}}"
-           th:text="'Row ' + ${seat.row} + ', Col ' + ${seat.column}"></a>
+           <span th:if="${customer != null}">
+                <span th:text="'Row ' + ${seat.row} + ', Col ' + ${seat.column}"></span> -
+                <a th:href="@{'/seats/' + ${seat.id}}">View details</a>
+            </span>
         <span th:if="${seat == null}" th:text="${ticket.seatId}"></span>
     </dd>
 

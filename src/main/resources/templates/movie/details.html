@@ -5,6 +5,7 @@
     <title>Movie details</title>
     <link rel="stylesheet" th:href="@{/details.css}">
 </head>
+<div th:replace="~{fragments/nav :: nav}"></div>
 <h1>Movie details:</h1>
 
 <dl th:if="${movie != null}">
@@ -20,7 +21,7 @@
     <dd th:text="${movie.durationMin} + ' minutes'"></dd>
 </dl>
 
-<h2>Screenings</h2>
+<h2>Screenings of this movie</h2>
 <body>
 <table th:if="${screenings != null and !screenings.isEmpty()}">
     <thead>

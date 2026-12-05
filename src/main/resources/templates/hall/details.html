@@ -8,19 +8,22 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1 th:text="${hall.name}"></h1>
+<h1>Hall details</h1>
 <dl>
     <dt>Id:</dt>
     <dd th:text="${hall.id}"></dd>
+    <dt>Name:</dt>
+    <dd th:text="${hall.name}"></dd>
     <dt>Capacity:</dt>
     <dd th:text="${hall.capacity}"></dd>
     <dt>Status:</dt>
     <dd th:text="${hall.available} ? 'Available' : 'Unavailable'"></dd>
     <dt>Theatre:</dt>
     <dd>
-        <a th:if="${theatre != null}"
-           th:href="@{'/theatres/' + ${hall.theatreId}}"
-           th:text="${theatre.name}"></a>
+        <span th:if="${theatre!=null}">
+            <span th:text="${theatre.name}"></span> -
+            <a th:href="@{'/theatres/' + ${theatre.id}}">View details</a>
+        </span>
         <span th:if="${theatre == null}" th:text="${hall.theatreId}"></span>
     </dd>
 </dl>
