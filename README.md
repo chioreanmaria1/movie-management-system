@@ -159,6 +159,8 @@ The application supports three storage backends selected via Spring profiles:
 2. **Database Storage (`mysql`)**: Persists data in a relational database via JPA (`EntityManager` and `InDataBaseRepository`), configured in `application.properties` and IDE data sources.
 3. **Memory Storage (`memory`)**: Keeps data in memory via `InMemoryRepository` for the lifetime of the running process without persisting to disk.
 
+On startup, `DataInitializer` seeds each empty entity repository with 10 valid sample records through the existing services. The `memory` profile is populated on every application run because its repositories are new each time. The `file` and `mysql` profiles seed only empty repositories/tables; existing data is not overwritten, so UI edits and deletions are preserved. The `file` and `memory` profiles exclude database auto-configuration and do not require a running MySQL server.
+
 ## Running the Application
 
 ```bash
