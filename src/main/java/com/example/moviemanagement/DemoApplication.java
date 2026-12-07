@@ -15,7 +15,7 @@ public class DemoApplication {
 		SpringApplication app = new SpringApplication(DemoApplication.class);
 		if (profile != null && !profile.isEmpty()) {
 			app.setAdditionalProfiles(profile);
-			System.out.println(">>> Aplicația pornește cu profilul de stocare: " + profile.toUpperCase());
+			System.out.println(">>> The application starts with the storage profile: " + profile.toUpperCase());
 		}
 		app.run(args);
 	}
@@ -33,12 +33,12 @@ public class DemoApplication {
 		}
 
 		System.out.println("==================================================");
-		System.out.println("    SELECTAȚI MODUL DE STOCARE A DATELOR         ");
+		System.out.println("          SELECT DATA STORAGE MODE                ");
 		System.out.println("==================================================");
-		System.out.println("1. În Memorie (memory)");
-		System.out.println("2. În Fișiere JSON (file)");
-		System.out.println("3. Bază de Date MySQL (mysql)");
-		System.out.print("Introduceți opțiunea dorită [1, 2 sau 3] (implicit: 2 - file): ");
+		System.out.println("1. In Memory (memory)");
+		System.out.println("2. JSON Files (file)");
+		System.out.println("3. MySQL Database (mysql)");
+		System.out.print("Enter desired option [1, 2 or 3] (default: 2 - file): ");
 
 		try {
 			Scanner scanner = new Scanner(System.in);
@@ -53,13 +53,13 @@ public class DemoApplication {
 						return "mysql";
 					default:
 						if (!input.isEmpty()) {
-							System.out.println("Opțiune nerecunoscută ('" + input + "'). Se folosește modul implicit: file.");
+							System.out.println("Unrecognized option ('\" + input + \"'). Using the default mode: file.");
 						}
 						return "file";
 				}
 			}
 		} catch (Exception e) {
-			System.out.println("Nu s-a putut citi opțiunea din consolă. Se folosește modul implicit: file.");
+			System.out.println("Could not read the option from the console. Using the default mode: file.");
 		}
 		return "file";
 	}

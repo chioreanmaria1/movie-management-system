@@ -1,5 +1,7 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Theatre;
 import jakarta.validation.Valid;
 import org.springframework.ui.Model;
@@ -36,8 +38,8 @@ public class TheatreController {
         }
         try {
             service.saveTheatre(theatre);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "theatre/form";
         }
         return "redirect:/theatres";
@@ -64,8 +66,8 @@ public class TheatreController {
         }
         try {
             service.updateTheatre(theatre);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "theatre/edit";
         }
         return "redirect:/theatres";

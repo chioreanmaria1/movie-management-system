@@ -64,4 +64,10 @@
   "customerId" : "362940a7-562e-47d4-b2a6-afbae00a3d50",
   "seatId" : "d461f6b5-9ed4-426c-8341-88f7601b3307",
   "price" : 23.0
+}, {
+  "id" : "724b047a-2a8f-4106-83f2-d633423a0de2",
+  "screeningId" : "47ab3891-65ec-44f7-81f1-433a298a4dca",
+  "customerId" : "362940a7-562e-47d4-b2a6-afbae00a3d50",
+  "seatId" : "0a775a72-2031-4e2d-ac3c-d991601c7532",
+  "price" : 200.0
 } ]

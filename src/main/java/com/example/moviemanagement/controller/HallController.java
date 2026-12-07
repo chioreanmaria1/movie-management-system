@@ -1,6 +1,7 @@
 package com.example.moviemanagement.controller;
 
-
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Hall;
 import com.example.moviemanagement.model.Theatre;
 import com.example.moviemanagement.service.CinemaService;
@@ -38,8 +39,8 @@ public class HallController {
         }
         try {
             service.saveHall(hall);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "hall/form";
         }
         return "redirect:/halls";
@@ -67,12 +68,12 @@ public class HallController {
         try {
             Hall originalHall = service.findHallById(id);
             if (originalHall == null) {
-                throw new IllegalArgumentException("Hall with id " + id + " does not exist!");
+                throw BusinessException.getException("Hall with id " + id + " does not exist!");
             }
             hall.setTheatreId(originalHall.getTheatreId());
             service.updateHall(hall);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
+        } catch (BusinessException e) {
+            ErrorLogic.addError(bindingResult, e);
             return "hall/edit";
         }
         return "redirect:/halls";

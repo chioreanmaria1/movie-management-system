@@ -1,5 +1,7 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Role;
 import com.example.moviemanagement.model.SupportStaff;
 import com.example.moviemanagement.service.StaffService;
@@ -39,9 +41,9 @@ public class SupportStaffController {
         }
         try {
             staffService.saveStaff(supportStaff);
-        } catch (IllegalArgumentException e) {
+        } catch (BusinessException e) {
             model.addAttribute("roles", Role.values());
-            bindingResult.reject("businessError", e.getMessage());
+            ErrorLogic.addError(bindingResult, e);
             return "supportstaff/form";
         }
         return "redirect:/supportstaff";
@@ -75,9 +77,9 @@ public class SupportStaffController {
         }
         try {
             staffService.updateStaff(supportStaff);
-        } catch (IllegalArgumentException e) {
+        } catch (BusinessException e) {
             model.addAttribute("roles", Role.values());
-            bindingResult.reject("businessError", e.getMessage());
+            ErrorLogic.addError(bindingResult, e);
             return "supportstaff/edit";
         }
         return "redirect:/supportstaff";

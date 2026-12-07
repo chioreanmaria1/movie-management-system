@@ -1,5 +1,7 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Genre;
 import com.example.moviemanagement.model.Movie;
 import com.example.moviemanagement.service.CinemaService;
@@ -39,9 +41,9 @@ public class MovieController {
         }
         try {
             service.saveMovie(movie);
-        } catch (IllegalArgumentException e) {
+        } catch (BusinessException e) {
             model.addAttribute("genres", Genre.values());
-            bindingResult.reject("businessError", e.getMessage());
+            ErrorLogic.addError(bindingResult, e);
             return "movie/form";
         }
         return "redirect:/movies";
@@ -71,9 +73,9 @@ public class MovieController {
         }
         try {
             service.updateMovie(movie);
-        } catch (IllegalArgumentException e) {
+        } catch (BusinessException e) {
             model.addAttribute("genres", Genre.values());
-            bindingResult.reject("businessError", e.getMessage());
+            ErrorLogic.addError(bindingResult, e);
             return "movie/edit";
         }
         return "redirect:/movies";

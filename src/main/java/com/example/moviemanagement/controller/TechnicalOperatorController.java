@@ -1,5 +1,7 @@
 package com.example.moviemanagement.controller;
 
+import com.example.moviemanagement.exception.BusinessException;
+import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Specialization;
 import com.example.moviemanagement.model.TechnicalOperator;
 import com.example.moviemanagement.service.StaffService;
@@ -39,9 +41,9 @@ public class TechnicalOperatorController {
         }
         try {
             staffService.saveStaff(technicalOperator);
-        } catch (IllegalArgumentException e) {
+        } catch (BusinessException e) {
             model.addAttribute("specializations", Specialization.values());
-            bindingResult.reject("businessError", e.getMessage());
+            ErrorLogic.addError(bindingResult, e);
             return "technicaloperator/form";
         }
         return "redirect:/technicaloperators";
@@ -75,9 +77,9 @@ public class TechnicalOperatorController {
         }
         try {
             staffService.updateStaff(technicalOperator);
-        } catch (IllegalArgumentException e) {
+        } catch (BusinessException e) {
             model.addAttribute("specializations", Specialization.values());
-            bindingResult.reject("businessError", e.getMessage());
+            ErrorLogic.addError(bindingResult, e);
             return "technicaloperator/edit";
         }
         return "redirect:/technicaloperators";
