@@ -6,7 +6,9 @@ import com.example.moviemanagement.repository.BaseRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class BookingService {
@@ -117,6 +119,32 @@ public class BookingService {
         return ticketRepository.findAll();
     }
 
+    public List<Seat> findAvailableSeatsForScreening(String screeningId) {
+        if (screeningId == null || screeningId.trim().isEmpty()) {
+            return List.of();
+        }
+        Screening screening = screeningRepository.findById(screeningId);
+        if (screening == null || screening.getHallId() == null) {
+            return List.of();
+        }
 
+        Set<String> takenSeatIds = new HashSet<>();
+        for (Ticket ticket : getTicketsByScreening(screeningId)) {
+            if (ticket != null && ticket.getSeatId() != null) {
+                takenSeatIds.add(ticket.getSeatId());
+            }
+        }
+
+        List<Seat> availableSeats = new ArrayList<>();
+        for (Seat seat : seatRepository.findAll()) {
+            if (seat != null
+                    && screening.getHallId().equals(seat.getHallId())
+                    && seat.isAvailable()
+                    && !takenSeatIds.contains(seat.getId())) {
+                availableSeats.add(seat);
+            }
+        }
+        return availableSeats;
+    }
 
 }

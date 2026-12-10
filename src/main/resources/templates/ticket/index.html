@@ -12,21 +12,23 @@
 <a href="/tickets/new">Add new ticket</a>
 <table border="2">
     <tr>
-        <th>id</th>
-        <th>screeningId</th>
-        <th>customerId</th>
-        <th>seatId</th>
+        <th>movie</th>
+        <th>screening date</th>
+        <th>hall</th>
+        <th>customer</th>
+        <th>seat</th>
         <th>price</th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
     </tr>
     <tr th:each="item: ${tickets}">
-        <td th:text="${item.id}"> </td>
-        <td th:text="${item.screeningId}"> </td>
-        <td th:text="${item.customerId}">  </td>
-        <td th:text="${item.seatId}">  </td>
-        <td th:text="${item.price}">  </td>
+        <td th:text="${moviesByTicketId[item.id] != null ? moviesByTicketId[item.id].title : 'N/A'}"></td>
+        <td th:text="${screeningsByTicketId[item.id] != null ? screeningsByTicketId[item.id].date : 'N/A'}"></td>
+        <td th:text="${hallsByTicketId[item.id] != null ? hallsByTicketId[item.id].name : 'N/A'}"></td>
+        <td th:text="${customersByTicketId[item.id] != null ? customersByTicketId[item.id].name : 'N/A'}"></td>
+        <td th:text="${seatsByTicketId[item.id] != null ? 'Row ' + seatsByTicketId[item.id].row + ', Col ' + seatsByTicketId[item.id].column : 'N/A'}"></td>
+        <td th:text="${item.price}"></td>
         <td>
             <form th:action="@{'/tickets/'+${item.id}+'/delete'}" method="post">
                 <button type="submit">Delete</button>

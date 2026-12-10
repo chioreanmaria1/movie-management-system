@@ -10,16 +10,31 @@
 
 <h1>Ticket details:</h1>
 <dl th:if="${ticket != null}">
-    <dt>Id:</dt>
-    <dd th:text="${ticket.id}"></dd>
+    <dt>Movie:</dt>
+    <dd>
+        <span th:if="${movie != null}">
+            <span th:text="${movie.title}"></span> -
+            <a th:href="@{'/movies/' + ${movie.id}}">View details</a>
+        </span>
+        <span th:if="${movie == null}">N/A</span>
+    </dd>
 
-    <dt>Screening:</dt>
+    <dt>Screening date:</dt>
     <dd>
         <span th:if="${screening != null}">
             <span th:text="${screening.date}"></span> -
             <a th:href="@{'/screenings/' + ${screening.id}}">View details</a>
         </span>
-        <span th:if="${screening == null}" th:text="${ticket.screeningId}"></span>
+        <span th:if="${screening == null}">N/A</span>
+    </dd>
+
+    <dt>Hall:</dt>
+    <dd>
+        <span th:if="${hall != null}">
+            <span th:text="${hall.name}"></span> -
+            <a th:href="@{'/halls/' + ${hall.id}}">View details</a>
+        </span>
+        <span th:if="${hall == null}">N/A</span>
     </dd>
 
     <dt>Customer:</dt>
@@ -28,16 +43,16 @@
             <span th:text="${customer.name}"></span> -
             <a th:href="@{'/customers/' + ${customer.id}}">View details</a>
         </span>
-        <span th:if="${customer == null}" th:text="${ticket.customerId}"></span>
+        <span th:if="${customer == null}">N/A</span>
     </dd>
 
     <dt>Seat:</dt>
     <dd>
-           <span th:if="${customer != null}">
-                <span th:text="'Row ' + ${seat.row} + ', Col ' + ${seat.column}"></span> -
-                <a th:href="@{'/seats/' + ${seat.id}}">View details</a>
-            </span>
-        <span th:if="${seat == null}" th:text="${ticket.seatId}"></span>
+        <span th:if="${seat != null}">
+            <span th:text="'Row ' + ${seat.row} + ', Col ' + ${seat.column}"></span> -
+            <a th:href="@{'/seats/' + ${seat.id}}">View details</a>
+        </span>
+        <span th:if="${seat == null}">N/A</span>
     </dd>
 
     <dt>Price:</dt>
