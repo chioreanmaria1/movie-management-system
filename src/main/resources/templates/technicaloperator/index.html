@@ -12,7 +12,6 @@
 <a href="/technicaloperators/new">Add new technical operator</a>
 <table border="2">
     <tr>
-        <th>id</th>
         <th>name</th>
         <th>specialization</th>
         <th>delete item</th>
@@ -20,7 +19,6 @@
         <th>details</th>
     </tr>
     <tr th:each="item: ${technicalOperators}">
-        <td th:text="${item.id}"> </td>
         <td th:text="${item.name}"> </td>
         <td th:text="${item.specialization}">  </td>
         <td>

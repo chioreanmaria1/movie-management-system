@@ -12,17 +12,17 @@
 <a href="/customers/new">Add new Customer</a>
 <table border="2">
     <tr>
-        <th>id</th>
         <th>name</th>
         <th>birthDate</th>
+        <th>tickets</th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
     </tr>
     <tr th:each="item: ${customers}">
-        <td th:text="${item.id}"> </td>
         <td th:text="${item.name}"> </td>
         <td th:text="${item.birthDate}"> </td>
+        <td th:text="${ticketCounts[item.id]}"> </td>
         <td>
             <form th:action="@{'/customers/'+${item.id}+'/delete'}" method="post">
                 <button type="submit">Delete</button>
