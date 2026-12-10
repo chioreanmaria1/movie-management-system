@@ -12,7 +12,6 @@
 <a href="/supportstaff/new">Add new support staff</a>
 <table border="2">
     <tr>
-        <th>id</th>
         <th>name</th>
         <th>role</th>
         <th>delete item</th>
@@ -20,7 +19,6 @@
         <th>details</th>
     </tr>
     <tr th:each="item: ${supportStaff}">
-        <td th:text="${item.id}"> </td>
         <td th:text="${item.name}"> </td>
         <td th:text="${item.role}">  </td>
         <td>
