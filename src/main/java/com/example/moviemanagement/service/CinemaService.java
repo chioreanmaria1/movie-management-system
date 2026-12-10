@@ -102,7 +102,7 @@ public class CinemaService {
         }
 
         if (hall.getTheatreId() == null || hall.getTheatreId().trim().isEmpty()) {
-            throw BusinessException.getException("theatreId", "Hall must have a theatreId!");
+            throw BusinessException.getException("theatreId", "Hall must have a theatre!");
         }
 
         Theatre theatre = theatreRepository.findById(hall.getTheatreId());
@@ -146,7 +146,7 @@ public class CinemaService {
             throw BusinessException.getException("Seat cannot be null!");
         }
         if (seat.getHallId() == null || seat.getHallId().trim().isEmpty()) {
-            throw BusinessException.getException("hallId", "Seat must have a hallId!");
+            throw BusinessException.getException("hallId", "Seat must have a hall!");
         }
 
         Hall hall = hallRepository.findById(seat.getHallId());

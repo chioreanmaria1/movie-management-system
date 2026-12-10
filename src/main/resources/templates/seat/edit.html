@@ -11,8 +11,14 @@
     <div th:if="${#fields.hasGlobalErrors()}">
         <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
-    id: <input type="text" th:field="*{id}" readonly> <br>
-    hallId: <input type="text" th:field="*{hallId}">
+    hall:
+    <select th:field="*{hallId}">
+        <option value="">-- Select hall --</option>
+        <option th:each="hall : ${halls}"
+                th:value="${hall.id}"
+                th:text="${hall.name}"
+        ></option>
+    </select>
     <span th:if="${#fields.hasErrors('hallId')}" th:errors="*{hallId}"></span> <br>
     row:
     <select th:field="*{row}">

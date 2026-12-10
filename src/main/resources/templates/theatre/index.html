@@ -15,7 +15,6 @@
 
 <table border="2">
     <tr>
-        <th>id</th>
         <th>name</th>
         <th>city</th>
         <th>available</th>
@@ -24,10 +23,9 @@
         <th>details</th>
     </tr>
     <tr th:each="item: ${theatres}">
-        <td th:text="${item.id}">T1</td>
-        <td th:text="${item.name}">CinemaCity</td>
-        <td th:text="${item.city}">Cluj-Napoca</td>
-        <td th:text="${item.available}">true</td>
+        <td th:text="${item.name}"></td>
+        <td th:text="${item.city}"></td>
+        <td th:text="${item.available}"></td>
         <td>
             <form th:action="@{'/theatres/' +${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>

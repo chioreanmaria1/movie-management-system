@@ -11,6 +11,10 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 @Controller
 @RequestMapping("/seats")
 public class SeatController {
@@ -22,31 +26,47 @@ public class SeatController {
 
     @GetMapping
     public String findAllSeats(Model model){
-        model.addAttribute("seats", service.findAllSeats());
+        List<Seat> seats = service.findAllSeats();
+        Map<String, Hall> hallsBySeatId = new HashMap<>();
+        for(Seat seat: seats){
+            if(seat == null){
+                continue;
+            }
+            Hall hall = service.findHallById(seat.getHallId());
+            if(hall!=null){
+                hallsBySeatId.put(seat.getId(), hall);
+            }
+        }
+        model.addAttribute("seats", seats);
+        model.addAttribute("hallsBySeatId", hallsBySeatId);
         return "seat/index";
+    }
+
+    private void populateFormModel(Model model, Seat seat){
+        List<Hall> halls = service.findAllHalls();
+        model.addAttribute("seat", seat);
+        model.addAttribute("rows", service.getSeatRows());
+        model.addAttribute("columns", service.getSeatColumns());
+        model.addAttribute("halls", halls);
     }
 
     @GetMapping("/new")
     public String createSeat(Model model){
-        model.addAttribute("seat", new Seat());
-        model.addAttribute("rows", service.getSeatRows());
-        model.addAttribute("columns", service.getSeatColumns());
+        populateFormModel(model, new Seat());
         return "seat/form";
     }
 
     @PostMapping
     public String save(@Valid @ModelAttribute Seat seat, BindingResult bindingResult, Model model){
         if (bindingResult.hasErrors()){
-            model.addAttribute("rows", service.getSeatRows());
-            model.addAttribute("columns", service.getSeatColumns());
+            populateFormModel(model, seat);
             return "seat/form";
         }
         try {
             service.saveSeat(seat);
         } catch (BusinessException e) {
-            model.addAttribute("rows", service.getSeatRows());
-            model.addAttribute("columns", service.getSeatColumns());
             ErrorLogic.addError(bindingResult, e);
+            populateFormModel(model, seat);
             return "seat/form";
         }
         return "redirect:/seats";
@@ -61,9 +81,7 @@ public class SeatController {
     @GetMapping("/{id}/edit")
     public String edit(@PathVariable String id, Model model){
         Seat seat = service.findSeatById(id);
-        model.addAttribute("seat", seat);
-        model.addAttribute("rows", service.getSeatRows());
-        model.addAttribute("columns", service.getSeatColumns());
+        populateFormModel(model, seat);
         return "seat/edit";
     }
 
@@ -71,8 +89,7 @@ public class SeatController {
     public String updateSeats(@PathVariable String id, @Valid @ModelAttribute Seat seat, BindingResult bindingResult, Model model){
         seat.setId(id);
         if (bindingResult.hasErrors()){
-            model.addAttribute("rows", service.getSeatRows());
-            model.addAttribute("columns", service.getSeatColumns());
+            populateFormModel(model, seat);
             return "seat/edit";
         }
         try {
@@ -83,9 +100,8 @@ public class SeatController {
             seat.setHallId(originalSeat.getHallId());
             service.updateSeat(seat);
         } catch (BusinessException e) {
-            model.addAttribute("rows", service.getSeatRows());
-            model.addAttribute("columns", service.getSeatColumns());
             ErrorLogic.addError(bindingResult, e);
+            populateFormModel(model,seat);
             return "seat/edit";
         }
         return "redirect:/seats";
