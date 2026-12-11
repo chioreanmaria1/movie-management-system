@@ -82,6 +82,7 @@ public class StaffAssignmentController {
         model.addAttribute("staffTypesByAssignmentId", staffTypesByAssignmentId);
         return "staffassignment/index";
     }
+    //adding all objects to the model for the create form
     private void populateFormModel(Model model) {
         List<Screening> screenings = cinemaService.findAllScreenings();
         Map<String, Movie> moviesByScreeningId = new HashMap<>();
@@ -103,16 +104,14 @@ public class StaffAssignmentController {
 
         List<Staff> staffList = new ArrayList<>();
         Map<String, String> staffTypesById = new HashMap<>();
-        for (Staff s : staffService.findAllSupportStaff()) {
+        for (Staff s: staffService.findAllStaff()){
             if (s != null) {
                 staffList.add(s);
-                staffTypesById.put(s.getId(), "Support Staff");
-            }
-        }
-        for (Staff s : staffService.findAllTechnicalOperators()) {
-            if (s != null) {
-                staffList.add(s);
-                staffTypesById.put(s.getId(), "Technical Operator");
+                if (s instanceof SupportStaff) {
+                    staffTypesById.put(s.getId(), "Support Staff");
+                } else if (s instanceof TechnicalOperator) {
+                    staffTypesById.put(s.getId(), "Technical Operator");
+                }
             }
         }
 
@@ -165,24 +164,30 @@ public class StaffAssignmentController {
         return "staffassignment/details";
     }
 
+    //adding all objects to the model for the edit form
     @GetMapping("/{id}/edit")
     public String edit(Model model, @PathVariable String id){
-        model.addAttribute("staffAssignment", staffService.findStaffAssignmentById(id));
+        StaffAssignment staffAssignment = staffService.findStaffAssignmentById(id);
+        model.addAttribute("staffAssignment", staffAssignment);
+        populateFormModel(model);
         return "staffassignment/edit";
     }
 
     @PostMapping("/{id}/edit")
-    public String updateStaffAssignment(@PathVariable String id, @Valid @ModelAttribute StaffAssignment staffAssignment, BindingResult bindingResult){
+    public String updateStaffAssignment(@PathVariable String id, @Valid @ModelAttribute StaffAssignment staffAssignment, BindingResult bindingResult, Model model){
         staffAssignment.setId(id);
         if (bindingResult.hasErrors()){
+            populateFormModel(model);
             return "staffassignment/edit";
         }
         try {
             staffService.updateStaffAssignment(staffAssignment);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);
+            populateFormModel(model);
             return "staffassignment/edit";
         }
         return "redirect:/staffassignments";
     }
+
 }

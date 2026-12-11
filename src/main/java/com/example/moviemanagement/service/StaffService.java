@@ -109,6 +109,12 @@ public class StaffService {
         return new ArrayList<>(technicalOperatorRepository.findAll());
     }
 
+    public List<Staff>findAllStaff(){
+        List<Staff> allStaff = new ArrayList<>();
+        allStaff.addAll(findAllSupportStaff());
+        allStaff.addAll(findAllTechnicalOperators());
+        return allStaff;
+    }
     public void deleteStaff(String staffId){
         Staff staff = findStaffById(staffId);
         List<String> assignmentIds = new ArrayList<>();

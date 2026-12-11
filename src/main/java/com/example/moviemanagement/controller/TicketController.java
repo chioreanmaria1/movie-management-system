@@ -12,6 +12,7 @@ import com.example.moviemanagement.service.BookingService;
 import com.example.moviemanagement.service.CinemaService;
 import com.example.moviemanagement.service.CustomerService;
 import jakarta.validation.Valid;
+import org.springframework.boot.Banner;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -208,19 +209,20 @@ public class TicketController {
     @GetMapping("/{id}/edit")
     public String edit(Model model, @PathVariable String id){
         model.addAttribute("ticket", bookingService.findTicketById(id));
+        populateFormModel(model, bookingService.findTicketById(id));
         return "ticket/edit";
     }
 
     @PostMapping("/{id}/edit")
-    public String updateTicket(@PathVariable String id, @Valid @ModelAttribute Ticket ticket, BindingResult bindingResult){
+    public String updateTicket(@PathVariable String id, @Valid @ModelAttribute Ticket ticket, BindingResult bindingResult, Model model){
         ticket.setId(id);
-        if (bindingResult.hasErrors()){
-            return "ticket/edit";
-        }
+        if (bindingResult.hasErrors())
+            populateFormModel(model, ticket);
         try {
             bookingService.updateTicket(ticket);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);
+            populateFormModel(model, ticket);
             return "ticket/edit";
         }
         return "redirect:/tickets";

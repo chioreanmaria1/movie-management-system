@@ -7,14 +7,26 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 <h1>Edit Staff Assignment</h1>
-<form th:action="@{'/staffassignments/'+${staffAssignment.id}+'/edit'}" th:object="${staffAssignment}" method="post">
+<form th:action="@{'/staffassignments/' + ${staffAssignment.id} + '/edit'}" th:object="${staffAssignment}" method="post">
     <div th:if="${#fields.hasGlobalErrors()}">
         <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
     id: <input type="text" th:field="*{id}" readonly> <br>
-    screeningId: <input type="text" th:field="*{screeningId}">
+    screening:
+    <select th:field="*{screeningId}">
+        <option value="">-- Select screening --</option>
+        <option th:each="screening : ${screenings}"
+                th:value="${screening.id}"
+                th:text="${(moviesByScreeningId[screening.id] != null ? moviesByScreeningId[screening.id].title : 'N/A') + ' | ' + (screening.date != null ? #temporals.format(screening.date, 'dd.MM.yyyy, HH:mm') : 'N/A') + (hallsByScreeningId[screening.id] != null ? ' (' + hallsByScreeningId[screening.id].name + ')' : '')}"></option>
+    </select>
     <span th:if="${#fields.hasErrors('screeningId')}" th:errors="*{screeningId}"></span> <br>
-    staffId: <input type="text" th:field="*{staffId}">
+    staff:
+    <select th:field="*{staffId}">
+        <option value="">-- Select staff --</option>
+        <option th:each="staff : ${staffList}"
+                th:value="${staff.id}"
+                th:text="${staff.name + ' (' + staffTypesById[staff.id] + ')'}"></option>
+    </select>
     <span th:if="${#fields.hasErrors('staffId')}" th:errors="*{staffId}"></span> <br>
     <button type="submit">Save changes</button>
 </form>
