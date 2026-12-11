@@ -9,6 +9,8 @@
 <div th:replace="~{fragments/nav :: nav}"></div>
 
 <h1>Screenings</h1>
+<p th:if="${successMessage}" th:text="${successMessage}" style="color: green; font-weight: bold;"></p>
+<p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red; font-weight: bold;"></p>
 <p>
     <a href="/screenings/new"> Add new screening</a>
 </p>
@@ -19,6 +21,7 @@
         <th>hallId</th>
         <th>movieId</th>
         <th>date</th>
+        <th>duplicate</th>
         <th>delete</th>
         <th>edit item</th>
         <th>details</th>
@@ -28,6 +31,15 @@
         <td th:text="${screening.hallId}"></td>
         <td th:text="${screening.movieId}"></td>
         <td th:text="${screening.date}"></td>
+        <td>
+            <form th:action="@{/screenings/{id}/duplicate-next-week(id=${screening.id})}"
+                  method="post"
+                  style="display: inline;">
+                <button type="submit" class="btn btn-sm btn-outline-primary">
+                    +1 Week
+                </button>
+            </form>
+        </td>
         <td>
             <form th:action="@{'/screenings/'+${screening.id}+'/delete'}" method="post">
                 <button type="submit">Delete</button>

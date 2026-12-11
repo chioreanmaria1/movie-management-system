@@ -1,71 +1,56 @@
 [ {
-  "id" : "47ab3891-65ec-44f7-81f1-433a298a4dca",
-  "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
+  "id" : "cbfe2361-64a2-4bbc-a177-ac409ac44bcf",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
   "movieId" : "02af0062-38fe-41a8-a6bc-7a8a5b6a4d7c",
-  "date" : "2026-11-17T19:26:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
+  "date" : "2026-12-12T11:25:35.3860025"
 }, {
-  "id" : "33d419e6-d343-4c7e-8700-636ee3f03e37",
-  "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
+  "id" : "247c3dd0-b4f2-4a45-889d-795f11c88e4a",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
   "movieId" : "cee2b1a1-c36f-4648-b685-d180213a5ccb",
-  "date" : "2026-11-20T19:48:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
+  "date" : "2026-12-12T15:25:35.3860025"
 }, {
-  "id" : "2c9a89cd-44e1-4faf-88aa-f947aa1360b3",
-  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
-  "movieId" : "cee2b1a1-c36f-4648-b685-d180213a5ccb",
-  "date" : "2026-11-17T19:49:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
+  "id" : "66da23ba-b1b4-4e12-b3b7-419f178d8f0e",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "movieId" : "5590b99b-b248-468a-b127-72ebcff2ff72",
+  "date" : "2026-12-12T19:25:35.3860025"
 }, {
-  "id" : "cddbb219-56cb-42c6-a3f0-a5fa6c84751d",
-  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "id" : "ca4e9093-64ac-459a-80db-cc5717a59050",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
   "movieId" : "ebe625ff-901b-4cf0-8a8c-ea4740950680",
-  "date" : "2026-11-24T19:49:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
+  "date" : "2026-12-12T23:25:35.3860025"
 }, {
-  "id" : "44f8bba9-8e3c-45fe-9f78-cbaeea8d993a",
-  "hallId" : "f8d8f45a-b3d1-4ae4-8cc1-68d6d32f3709",
-  "movieId" : "ebe625ff-901b-4cf0-8a8c-ea4740950680",
-  "date" : "2026-11-16T23:50:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
+  "id" : "4bc695fb-1061-47bd-a07b-c4c5ede97a77",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "movieId" : "c573ebb8-7dc3-4c20-9b35-5d6f8eb41664",
+  "date" : "2026-12-13T03:25:35.3860025"
 }, {
-  "id" : "c4e456e6-b917-4813-ba0c-0d69339eea8c",
-  "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
-  "movieId" : "57293cae-4067-4d98-aedf-7c02b039c334",
-  "date" : "2026-11-27T19:50:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
+  "id" : "37ba61f5-5bd4-4221-a873-9d65b4cf80f0",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "movieId" : "6e1c7170-d789-4a7f-b6bf-fc1592853831",
+  "date" : "2026-12-13T07:25:35.3860025"
 }, {
-  "id" : "19980c4f-0d3d-4d4e-82d2-a35393cb8df6",
-  "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
-  "movieId" : "4444b237-9042-42a8-9ea0-27f9bee15158",
-  "date" : "2026-11-23T19:50:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
-}, {
-  "id" : "46c4aa28-6c29-404b-9c49-a8999296b6d5",
+  "id" : "fde2c563-874c-4474-a2d1-683763934a73",
   "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
   "movieId" : "4444b237-9042-42a8-9ea0-27f9bee15158",
-  "date" : "2026-11-19T19:51:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
+  "date" : "2026-12-13T11:25:35.3860025"
 }, {
-  "id" : "30609539-0b8c-40da-b5a0-807f4f61c64a",
-  "hallId" : "7e1f0c1f-cbc2-492a-882c-42cee89edc64",
+  "id" : "872d4166-e2d3-4488-a732-1df6e9c3a4df",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "movieId" : "67e67c6f-16db-46d6-8ee1-bd715d0498c8",
+  "date" : "2026-12-13T15:25:35.3860025"
+}, {
+  "id" : "9d802483-ce84-40a2-940e-f5c4f7d003ac",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "movieId" : "57293cae-4067-4d98-aedf-7c02b039c334",
+  "date" : "2026-12-13T19:25:35.3860025"
+}, {
+  "id" : "a463d867-122e-425e-bd4e-3b01dce2f4f2",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "movieId" : "a17ef16c-652c-455c-9829-71c7f7306e7b",
+  "date" : "2026-12-13T23:25:35.3860025"
+}, {
+  "id" : "7a1a5f31-5455-46f9-9cc4-bb2743eb4afb",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
   "movieId" : "02af0062-38fe-41a8-a6bc-7a8a5b6a4d7c",
-  "date" : "2026-11-25T19:51:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
-}, {
-  "id" : "682f6db0-8f05-4834-ada1-56c4202d4fe5",
-  "hallId" : "7e1f0c1f-cbc2-492a-882c-42cee89edc64",
-  "movieId" : "4444b237-9042-42a8-9ea0-27f9bee15158",
-  "date" : "2026-11-18T19:52:00",
-  "tickets" : [ ],
-  "assignments" : [ ]
+  "date" : "2026-12-19T11:25:35.3860025"
 } ]
