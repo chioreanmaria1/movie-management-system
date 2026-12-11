@@ -10,6 +10,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/theatres")
 public class TheatreController {
@@ -20,8 +22,25 @@ public class TheatreController {
     }
 
     @GetMapping
-    public String findAllTheatres(Model model){
-        model.addAttribute("theatres", service.findAllTheatres());
+    public String findAllTheatres(Model model,
+                                  @RequestParam(value = "sortField", required = false) String sortField,
+                                  @RequestParam(value = "sortType", required = false) String sortType){
+        List<Theatre> theatres;
+        String usedField = null;
+        String usedSortType = null;
+
+        if (sortField != null && !sortField.isBlank()) {
+            usedField = "city".equalsIgnoreCase(sortField) ? "city" : "name";
+            usedSortType = "desc".equalsIgnoreCase(sortType) ? "desc" : "asc";
+
+            theatres = service.findAllTheatresSorted(usedField, usedSortType);
+        } else {
+            theatres = service.findAllTheatres();
+        }
+
+        model.addAttribute("theatres", theatres);
+        model.addAttribute("sortField", usedField);
+        model.addAttribute("sortType", usedSortType);
         return "theatre/index";
     }
 

@@ -10,9 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 
 @Service
@@ -382,8 +380,11 @@ public class CinemaService {
     }
 
     public boolean screeningHasTickets(String screeningId){
+        if (screeningId == null) {
+            return false;
+        }
         for (Ticket ticket: ticketRepository.findAll()){
-            if (ticket.getScreeningId().equals(screeningId)){
+            if (ticket != null && screeningId.equals(ticket.getScreeningId())){
                 return true;
             }
         }
@@ -509,9 +510,10 @@ public class CinemaService {
             return;
         }
         ticketRepository.findAll().stream()
-                .filter(ticket -> ticket != null && screeningId.equals(ticket.getScreeningId()) && ticket.isAvailable())
+                .filter(ticket -> ticket != null && screeningId.equals(ticket.getScreeningId()))
                 .forEach(ticket -> {
                     ticket.setAvailable(false);
+                    ticket.setScreeningId(null);
                     ticketRepository.update(ticket);
                 });
     }
@@ -566,6 +568,21 @@ public class CinemaService {
                 null);
         saveScreening(newScreening);
         return newScreening;
+    }
+
+    public List<Theatre> findAllTheatresSorted(String sortField, String sortType){
+        Comparator<String> order = Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER);
+        Comparator<Theatre> comparator = "city".equalsIgnoreCase(sortField)
+                ? Comparator.comparing(Theatre::getCity, order)
+                : Comparator.comparing(Theatre::getName, order);
+
+        if ("desc".equalsIgnoreCase(sortType)) {
+            comparator = comparator.reversed();
+        }
+        return theatreRepository.findAll().stream()
+                .filter(Objects::nonNull)
+                .sorted(comparator)
+                .toList();
     }
 
     public int numberOfHallsInTheatre(String theatreId){

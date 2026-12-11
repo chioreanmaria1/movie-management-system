@@ -18,8 +18,7 @@ public class Ticket implements HasId {
     @JoinColumn(name = "screening_id", insertable = false, updatable = false)
     @JsonIgnore
     private Screening screening;
-    @NotBlank(message = "Ticket must have a screeningId!")
-    @Column(name = "screening_id", nullable = false)
+    @Column(name = "screening_id")
     private String screeningId;
 
     @ManyToOne(fetch = FetchType.LAZY)

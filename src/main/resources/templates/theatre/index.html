@@ -11,12 +11,31 @@
 <h1>Theatres</h1>
 <p>
     <a href="/theatres/new"> Add new theatre</a>
+    <span th:if="${sortField != null}">
+        | <a th:href="@{/theatres}">Reset sort</a>
+    </span>
 </p>
 
-<table border="2">
+<table>
     <tr>
-        <th>name</th>
-        <th>city</th>
+        <th>
+            <span>name</span>
+            <a th:href="@{/theatres(sortField='name', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'name' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/theatres(sortField='name', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'name' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
+        <th>
+            <span>city</span>
+            <a th:href="@{/theatres(sortField='city', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'city' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/theatres(sortField='city', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'city' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
         <th>available</th>
         <th>delete item</th>
         <th>edit item</th>
