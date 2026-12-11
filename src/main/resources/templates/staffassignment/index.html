@@ -12,16 +12,22 @@
 <a href="/staffassignments/new">Add new staff assignment</a>
 <table border="2">
     <tr>
-        <th>screeningId</th>
-        <th>staffId</th>
+        <th>movie</th>
+        <th>screening date</th>
+        <th>hall</th>
+        <th>staff name</th>
+        <th>staff type</th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
+
     </tr>
     <tr th:each="item: ${staffAssignments}">
-
-        <td th:text="${item.screeningId}"> </td>
-        <td th:text="${item.staffId}">  </td>
+        <td th:text="${moviesByAssignmentId[item.id] != null ? moviesByAssignmentId[item.id].title : 'N/A'}"></td>
+        <td th:text="${screeningsByAssignmentId[item.id] != null ? screeningsByAssignmentId[item.id].date : 'N/A'}"></td>
+        <td th:text="${hallsByAssignmentId[item.id] != null ? hallsByAssignmentId[item.id].name : 'N/A'}"></td>
+        <td th:text="${staffByAssignmentId[item.id] != null ? staffByAssignmentId[item.id].name : 'N/A'}"></td>
+        <td th:text="${staffTypesByAssignmentId[item.id] != null ? staffTypesByAssignmentId[item.id] : 'N/A'}"></td>
         <td>
             <form th:action="@{'/staffassignments/'+${item.id}+'/delete'}" method="post">
                 <button type="submit">Delete</button>
@@ -34,6 +40,7 @@
             <a th:href="@{'/staffassignments/' + ${item.id}}">Details</a>
         </td>
     </tr>
+
 </table>
 </body>
 </html>

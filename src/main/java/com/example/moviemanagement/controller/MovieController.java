@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/movies")
@@ -50,8 +51,12 @@ public class MovieController {
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable String id){
-        service.deleteMovie(id);
+    public String delete(@PathVariable String id, RedirectAttributes redirectAttributes){
+        try {
+            service.deleteMovie(id);
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/movies";
     }
 

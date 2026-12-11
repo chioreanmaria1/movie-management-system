@@ -14,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
 import java.util.List;
@@ -65,11 +66,14 @@ public class CustomerController {
     }
 
     @PostMapping("/{id}/delete")
-    public String deleteCustomer(@PathVariable String id){
-        customerService.deleteCustomer(id);
+    public String deleteCustomer(@PathVariable String id, RedirectAttributes redirectAttributes){
+        try {
+            customerService.deleteCustomer(id);
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/customers";
     }
-
     @GetMapping("/{id}")
     public String details(Model model, @PathVariable String id){
         Customer customer = customerService.findCustomerById(id);
