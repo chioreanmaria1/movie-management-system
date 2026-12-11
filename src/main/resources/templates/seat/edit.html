@@ -16,7 +16,9 @@
         <option value="">-- Select hall --</option>
         <option th:each="hall : ${halls}"
                 th:value="${hall.id}"
-                th:text="${hall.name}"
+                th:text="${theatresById != null && theatresById[hall.theatreId] != null
+                     ? hall.name + ' - ' + theatresById[hall.theatreId].name
+                     : hall.name}">
         ></option>
     </select>
     <span th:if="${#fields.hasErrors('hallId')}" th:errors="*{hallId}"></span> <br>
