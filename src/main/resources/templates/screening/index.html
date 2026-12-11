@@ -10,18 +10,16 @@
 
 <h1>Screenings</h1>
 <p th:if="${successMessage}" th:text="${successMessage}" style="color: green; font-weight: bold;"></p>
-<p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red; font-weight: bold;"></p>
 <p>
     <a href="/screenings/new"> Add new screening</a>
 </p>
-<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: rgb(243 7 7 / 0.52); font-weight: bold;"></p>
+<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: red; font-weight: bold;"></p>
 
 
 <table border = "2">
     <tr>
-        <th>id</th>
-        <th>hallId</th>
-        <th>movieId</th>
+        <th>hall</th>
+        <th>movie</th>
         <th>date</th>
         <th>duplicate</th>
         <th>delete</th>
@@ -29,9 +27,8 @@
         <th>details</th>
     </tr>
     <tr th:each="screening: ${screenings}">
-        <td th:text="${screening.id}"></td>
-        <td th:text="${screening.hallId}"></td>
-        <td th:text="${screening.movieId}"></td>
+        <td th:text="${hallsByScreeningId[screening.id] != null ? hallsByScreeningId[screening.id].name + (theatresByScreeningId[screening.id] != null ? ' (' + theatresByScreeningId[screening.id].name + ')' : '') : 'N/A'}"></td>
+        <td th:text="${moviesByScreeningId[screening.id] != null ? moviesByScreeningId[screening.id].title : 'N/A'}"></td>
         <td th:text="${screening.date}"></td>
         <td>
             <form th:action="@{/screenings/{id}/duplicate-next-week(id=${screening.id})}"

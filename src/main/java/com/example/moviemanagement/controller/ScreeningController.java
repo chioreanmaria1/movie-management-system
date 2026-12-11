@@ -5,6 +5,7 @@ import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Hall;
 import com.example.moviemanagement.model.Movie;
 import com.example.moviemanagement.model.Screening;
+import com.example.moviemanagement.model.Theatre;
 import com.example.moviemanagement.service.BookingService;
 import com.example.moviemanagement.service.CinemaService;
 import com.example.moviemanagement.service.CustomerService;
@@ -15,6 +16,10 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/screenings")
@@ -33,25 +38,71 @@ public class ScreeningController {
 
     @GetMapping
     public String findAllScreenings(Model model){
-        model.addAttribute("screenings", service.findAllScreenings());
+        List<Screening> screenings = service.findAllScreenings();
+        Map<String, Hall> hallsByScreeningId = new HashMap<>();
+        Map<String, Theatre> theatresByScreeningId = new HashMap<>();
+        Map<String, Movie> moviesByScreeningId = new HashMap<>();
+
+        for (Screening screening : screenings) {
+            if (screening == null) {
+                continue;
+            }
+            Hall hall = service.findHallById(screening.getHallId());
+            if (hall != null) {
+                hallsByScreeningId.put(screening.getId(), hall);
+                Theatre theatre = service.findTheatreById(hall.getTheatreId());
+                if (theatre != null) {
+                    theatresByScreeningId.put(screening.getId(), theatre);
+                }
+            }
+            Movie movie = service.findMovieById(screening.getMovieId());
+            if (movie != null) {
+                moviesByScreeningId.put(screening.getId(), movie);
+            }
+        }
+
+        model.addAttribute("screenings", screenings);
+        model.addAttribute("hallsByScreeningId", hallsByScreeningId);
+        model.addAttribute("theatresByScreeningId", theatresByScreeningId);
+        model.addAttribute("moviesByScreeningId", moviesByScreeningId);
         return "screening/index";
+    }
+
+    private void populateFormModel(Model model, Screening screening) {
+        List<Hall> halls = service.findAllHalls();
+        Map<String, Theatre> theatresByHallId = new HashMap<>();
+        for (Hall hall : halls) {
+            if (hall == null) {
+                continue;
+            }
+            Theatre theatre = service.findTheatreById(hall.getTheatreId());
+            if (theatre != null) {
+                theatresByHallId.put(hall.getId(), theatre);
+            }
+        }
+        model.addAttribute("screening", screening);
+        model.addAttribute("halls", halls);
+        model.addAttribute("theatresByHallId", theatresByHallId);
+        model.addAttribute("movies", service.findAllMovies());
     }
 
     @GetMapping("/new")
     public String createScreening(Model model){
-        model.addAttribute("screening", new Screening());
+        populateFormModel(model, new Screening());
         return "screening/form";
     }
 
     @PostMapping
-    public String save(@Valid @ModelAttribute Screening screening, BindingResult bindingResult){
+    public String save(@Valid @ModelAttribute Screening screening, BindingResult bindingResult, Model model){
         if (bindingResult.hasErrors()){
+            populateFormModel(model, screening);
             return "screening/form";
         }
         try {
             service.saveScreening(screening);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);
+            populateFormModel(model, screening);
             return "screening/form";
         }
         return "redirect:/screenings";
@@ -71,14 +122,15 @@ public class ScreeningController {
     @GetMapping("/{id}/edit")
     public String edit(@PathVariable String id, Model model){
         Screening screening  = service.findScreeningById(id);
-        model.addAttribute("screening", screening);
+        populateFormModel(model, screening);
         return "screening/edit";
     }
 
     @PostMapping("/{id}/edit")
-    public String updateScreenings(@PathVariable String id, @Valid @ModelAttribute Screening screening, BindingResult bindingResult){
+    public String updateScreenings(@PathVariable String id, @Valid @ModelAttribute Screening screening, BindingResult bindingResult, Model model){
         screening.setId(id);
         if (bindingResult.hasErrors()){
+            populateFormModel(model, screening);
             return "screening/edit";
         }
         try {
@@ -91,6 +143,7 @@ public class ScreeningController {
             service.updateScreening(screening);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);
+            populateFormModel(model, screening);
             return "screening/edit";
         }
         return "redirect:/screenings";

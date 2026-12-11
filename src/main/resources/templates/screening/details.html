@@ -11,15 +11,13 @@
 <h1>Screening details</h1>
 
 <dl th:if="${screening != null}">
-    <dt>Id:</dt>
-    <dd th:text="${screening.id}"></dd>
     <dt>Hall:</dt>
     <dd>
         <span th:if="${hall != null}">
             <span th:text="${hall.name}"></span> -
             <a th:href="@{'/halls/' + ${hall.id}}">View details</a>
         </span>
-        <span th:if="${hall == null}" th:text="${screening.hallId}"></span>
+        <span th:if="${hall == null}">N/A</span>
     </dd>
     <dt>Movie:</dt>
     <dd>
@@ -27,7 +25,7 @@
             <span th:text="${movie.title}"></span> -
             <a th:href="@{'/movies/' + ${movie.id}}">View details</a>
         </span>
-        <span th:if="${movie == null}" th:text="${screening.movieId}"></span>
+        <span th:if="${movie == null}">N/A</span>
     </dd>
     <dt>Date:</dt>
     <dd th:text="${screening.date}"></dd>
