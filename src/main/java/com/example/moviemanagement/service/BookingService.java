@@ -5,10 +5,8 @@ import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.BaseRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class BookingService {
@@ -189,4 +187,45 @@ public class BookingService {
         return availableSeats;
     }
 
+    //customer sorted by name or birthDate, ascending or descending
+    public List<Customer> findCustomersSorted(String sortBy, boolean ascending) {
+        Comparator<Customer> comparator;
+        switch (sortBy) {
+            case "name":
+                comparator = Comparator.comparing(Customer::getName, String.CASE_INSENSITIVE_ORDER);
+                break;
+            case "birthDate":
+                comparator = Comparator.comparing(Customer::getBirthDate);
+                break;
+            default:
+                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
+        }
+        if (ascending) {
+            return customerRepository.findAll().stream().sorted(comparator).collect(Collectors.toList());
+        } else {
+            return customerRepository.findAll().stream().sorted(comparator.reversed()).collect(Collectors.toList());
+        }
+    }
+
+    //ticket sorted by price or screeningDate, ascending or descending
+    public List<Ticket> findTicketsSorted(String sortBy, boolean ascending) {
+        Comparator<Ticket> comparator;
+        switch (sortBy) {
+            case "price":
+                comparator = Comparator.comparingDouble(Ticket::getPrice);
+                break;
+            case "screeningDate":
+                comparator = Comparator.comparing(Ticket::getScreeningDate);
+                break;
+            default:
+                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
+        }
+        if (ascending) {
+            return ticketRepository.findAll().stream().sorted(comparator).collect(Collectors.toList());
+        } else {
+            return ticketRepository.findAll().stream().sorted(comparator.reversed()).collect(Collectors.toList());
+        }
+    }
 }
+
+
