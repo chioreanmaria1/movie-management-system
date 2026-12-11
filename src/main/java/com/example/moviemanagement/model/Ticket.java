@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "tickets")
 public class Ticket implements HasId {
@@ -39,15 +41,30 @@ public class Ticket implements HasId {
     @Positive(message = "Ticket price must be positive!")
     private double price;
 
+    @Column(name="is_available")
+    private boolean isAvailable;
+
+    @Column(name = "movie_title")
+    private String movieTitle;
+
+    @Column(name = "screening_date")
+    private LocalDateTime screeningDate;
+
+    @Column(name = "hall_name")
+    private String hallName;
+
     public Ticket(String id, String screeningId, String customerId, String seatId, double price) {
         this.id = id;
         this.screeningId = screeningId;
         this.customerId = customerId;
         this.seatId = seatId;
         this.price = price;
+        this.isAvailable = true;
     }
 
-    public Ticket() {}
+    public Ticket() {
+        this.isAvailable = true;
+    }
 
     public String getId() {
         return id;
@@ -87,5 +104,37 @@ public class Ticket implements HasId {
 
     public void setPrice(double price) {
         this.price = price;
+    }
+
+    public boolean isAvailable() {
+        return isAvailable;
+    }
+
+    public void setAvailable(boolean available) {
+        isAvailable = available;
+    }
+
+    public String getMovieTitle() {
+        return movieTitle;
+    }
+
+    public void setMovieTitle(String movieTitle) {
+        this.movieTitle = movieTitle;
+    }
+
+    public LocalDateTime getScreeningDate() {
+        return screeningDate;
+    }
+
+    public void setScreeningDate(LocalDateTime screeningDate) {
+        this.screeningDate = screeningDate;
+    }
+
+    public String getHallName() {
+        return hallName;
+    }
+
+    public void setHallName(String hallName) {
+        this.hallName = hallName;
     }
 }

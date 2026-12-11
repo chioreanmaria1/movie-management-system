@@ -12,9 +12,23 @@
     <div th:if="${#fields.hasGlobalErrors()}">
         <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
-    hallId: <input type="text" th:field="*{hallId}">
+    hall:
+    <select th:field="*{hallId}">
+        <option value="">-- Select hall --</option>
+        <option th:each="hall : ${halls}"
+                th:value="${hall.id}"
+                th:text="${hall.name + (theatresByHallId[hall.id] != null ? ' (' + theatresByHallId[hall.id].name + ')' : '')}">
+        </option>
+    </select>
     <span th:if="${#fields.hasErrors('hallId')}" th:errors="*{hallId}"></span><br>
-    movieId: <input type="text" th:field="*{movieId}">
+    movie:
+    <select th:field="*{movieId}">
+        <option value="">-- Select movie --</option>
+        <option th:each="movie : ${movies}"
+                th:value="${movie.id}"
+                th:text="${movie.title}">
+        </option>
+    </select>
     <span th:if="${#fields.hasErrors('movieId')}" th:errors="*{movieId}"></span><br>
     date: <input type="datetime-local" th:field="*{date}">
     <span th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></span><br>

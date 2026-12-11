@@ -18,24 +18,29 @@
         <th>customer</th>
         <th>seat</th>
         <th>price</th>
+        <th>available</th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
     </tr>
     <tr th:each="item: ${tickets}">
-        <td th:text="${moviesByTicketId[item.id] != null ? moviesByTicketId[item.id].title : 'N/A'}"></td>
-        <td th:text="${screeningsByTicketId[item.id] != null ? screeningsByTicketId[item.id].date : 'N/A'}"></td>
-        <td th:text="${hallsByTicketId[item.id] != null ? hallsByTicketId[item.id].name : 'N/A'}"></td>
+        <td th:text="${moviesByTicketId[item.id] != null ? moviesByTicketId[item.id].title : (item.movieTitle != null ? item.movieTitle : 'N/A')}"></td>
+        <td th:text="${screeningsByTicketId[item.id] != null && screeningsByTicketId[item.id].date != null ? #temporals.format(screeningsByTicketId[item.id].date, 'yyyy-MM-dd HH:mm') : (item.screeningDate != null ? #temporals.format(item.screeningDate, 'yyyy-MM-dd HH:mm') : 'N/A')}"></td>
+        <td th:text="${hallsByTicketId[item.id] != null ? hallsByTicketId[item.id].name : (item.hallName != null ? item.hallName : 'N/A')}"></td>
         <td th:text="${customersByTicketId[item.id] != null ? customersByTicketId[item.id].name : 'N/A'}"></td>
         <td th:text="${seatsByTicketId[item.id] != null ? 'Row ' + seatsByTicketId[item.id].row + ', Col ' + seatsByTicketId[item.id].column : 'N/A'}"></td>
         <td th:text="${item.price}"></td>
+        <td th:text="${item.available}"></td>
         <td>
             <form th:action="@{'/tickets/'+${item.id}+'/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>
         <td>
-            <a th:href="@{'/tickets/' + ${item.id} + '/edit'}">Edit</a>
+            <a th:if = "${item.available}" th:href="@{'/tickets/' + ${item.id} + '/edit'}">Edit</a>
+            <span th:if="${!item.available}" style="color: gray;">
+                Unavailable
+            </span>
         </td>
         <td>
             <a th:href="@{'/tickets/' + ${item.id}}">Details</a>

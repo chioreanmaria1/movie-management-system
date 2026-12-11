@@ -57,6 +57,9 @@
 
     <dt>Price:</dt>
     <dd th:text="${ticket.price}"></dd>
+
+    <dt>Status:</dt>
+    <dd th:text="${ticket.available} ? 'Available' : 'Unavailable'"></dd>
 </dl>
 </body>
 </html>
