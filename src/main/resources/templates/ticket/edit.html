@@ -20,6 +20,9 @@
     <span th:if="${#fields.hasErrors('seatId')}" th:errors="*{seatId}"></span> <br>
     price: <input type="text" th:field="*{price}">
     <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span> <br>
+    <input type="hidden" th:field="*{available}">
+    status: <span th:text="${ticket.available} ? 'Available' : 'Unavailable'"></span>
+    <span th:if="${#fields.hasErrors('available')}" th:errors="*{available}"></span> <br>
     <button type="submit">Save changes</button>
 </form>
 </body>

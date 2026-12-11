@@ -17,14 +17,16 @@ public class BookingService {
     private final BaseRepository<Screening> screeningRepository;
     private final BaseRepository<Seat> seatRepository;
     private final BaseRepository<Movie> movieRepository;
+    private final BaseRepository<Hall> hallRepository;
 
 
-    public BookingService(BaseRepository<Customer> customerRepository, BaseRepository<Ticket> ticketRepository, BaseRepository<Screening> screeningRepository, BaseRepository<Seat> seatRepository, BaseRepository<Movie> movieRepository) {
+    public BookingService(BaseRepository<Customer> customerRepository, BaseRepository<Ticket> ticketRepository, BaseRepository<Screening> screeningRepository, BaseRepository<Seat> seatRepository, BaseRepository<Movie> movieRepository, BaseRepository<Hall> hallRepository) {
         this.customerRepository = customerRepository;
         this.ticketRepository = ticketRepository;
         this.screeningRepository = screeningRepository;
         this.seatRepository = seatRepository;
         this.movieRepository = movieRepository;
+        this.hallRepository = hallRepository;
     }
 
     private void ticketValidation(Ticket ticket){
@@ -76,19 +78,59 @@ public class BookingService {
         }
     }
 
+    private void populateScreeningSnapshots(Ticket ticket){
+        if (ticket == null || ticket.getScreeningId() == null) {
+            return;
+        }
+        Screening screening = screeningRepository.findById(ticket.getScreeningId());
+        if (screening == null) {
+            return;
+        }
+
+        ticket.setScreeningDate(screening.getDate());
+
+        if (screening.getMovieId() != null) {
+            Movie movie = movieRepository.findById(screening.getMovieId());
+            if (movie != null) {
+                ticket.setMovieTitle(movie.getTitle());
+            }
+        }
+
+        if (screening.getHallId() != null) {
+            Hall hall = hallRepository.findById(screening.getHallId());
+            if (hall != null) {
+                ticket.setHallName(hall.getName());
+            }
+        }
+    }
+
     public void saveTicket(Ticket ticket){
+        if (ticket != null) {
+            ticket.setAvailable(true);
+        }
         ticketValidation(ticket);
+        populateScreeningSnapshots(ticket);
         ticketRepository.save(ticket);
     }
 
     public void updateTicket(Ticket ticket){
-        ticketValidation(ticket);
+        if (ticket == null) {
+            throw BusinessException.getException("Ticket cannot be null!");
+        }
         if (ticket.getId() == null || ticket.getId().trim().isEmpty()) {
             throw BusinessException.getException("Cannot update ticket without a valid id!");
         }
-        if (findTicketById(ticket.getId()) == null) {
+        Ticket existingTicket = ticketRepository.findById(ticket.getId());
+        if (existingTicket == null) {
             throw BusinessException.getException("Ticket doesn't exist!");
         }
+        ticket.setAvailable(existingTicket.isAvailable());
+        if (!existingTicket.isAvailable()) {
+            throw BusinessException.getException("available", "Cannot modify an unavailable (expired) ticket!");
+        }
+        ticket.setAvailable(existingTicket.isAvailable());
+        ticketValidation(ticket);
+        populateScreeningSnapshots(ticket);
         ticketRepository.update(ticket);
     }
 

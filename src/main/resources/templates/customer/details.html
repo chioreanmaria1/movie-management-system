@@ -23,6 +23,7 @@
         <th>Movie</th>
         <th>Screening date</th>
         <th>Price</th>
+        <th>Available</th>
         <th>Details</th>
         <th>Delete</th>
     </tr>
@@ -32,6 +33,7 @@
         <td th:text="${moviesByTicketId[ticket.id] != null ? moviesByTicketId[ticket.id].title : 'N/A'}"></td>
         <td th:text="${screeningsByTicketId[ticket.id] != null ? screeningsByTicketId[ticket.id].date : 'N/A'}"></td>
         <td th:text="${ticket.price}"></td>
+        <td th:text="${ticket.available}"></td>
         <td><a th:if="${ticket.id != null}" th:href="@{'/tickets/' + ${ticket.id}}">Details</a></td>
         <td>
             <form th:if="${ticket.id != null and customer != null}"

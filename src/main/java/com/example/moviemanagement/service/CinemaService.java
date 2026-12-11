@@ -504,6 +504,18 @@ public class CinemaService {
         theatreRepository.update(theatre);
     }
 
+    private void makeTicketUnavailable(String screeningId){
+        if(screeningId == null){
+            return;
+        }
+        ticketRepository.findAll().stream()
+                .filter(ticket -> ticket != null && screeningId.equals(ticket.getScreeningId()) && ticket.isAvailable())
+                .forEach(ticket -> {
+                    ticket.setAvailable(false);
+                    ticketRepository.update(ticket);
+                });
+    }
+
     private void deleteAssignmentsForScreening(String screeningId){
         if(screeningId == null){
             return;
@@ -529,6 +541,7 @@ public class CinemaService {
             }
             if (isScreeningExpired(screening)) {
                 deleteAssignmentsForScreening(screening.getId());
+                makeTicketUnavailable(screening.getId());
                 screeningRepository.delete(screening.getId());
                 deletedCount++;
             }
