@@ -2,9 +2,7 @@ package com.example.moviemanagement.controller;
 
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.exception.ErrorLogic;
-import com.example.moviemanagement.model.Screening;
-import com.example.moviemanagement.model.Staff;
-import com.example.moviemanagement.model.StaffAssignment;
+import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.service.CinemaService;
 import com.example.moviemanagement.service.StaffService;
 import jakarta.validation.Valid;
@@ -12,6 +10,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/staffassignments")
@@ -26,25 +29,120 @@ public class StaffAssignmentController {
 
     @GetMapping
     public String findAllStaffAssignments(Model model){
-        model.addAttribute("staffAssignments", staffService.findAllStaffAssignments());
+        List<StaffAssignment> staffAssignments = staffService.findAllStaffAssignments();
+        Map<String, Screening> screeningsByAssignmentId = new HashMap<>();
+        Map<String, Movie> moviesByAssignmentId = new HashMap<>();
+        Map<String, Hall> hallsByAssignmentId = new HashMap<>();
+        Map<String, Staff> staffByAssignmentId = new HashMap<>();
+        Map<String, String> staffTypesByAssignmentId = new HashMap<>();
+
+        Map<String, Staff> allStaffById = new HashMap<>();
+        Map<String, String> allStaffTypesById = new HashMap<>();
+        for (Staff s : staffService.findAllSupportStaff()) {
+            if (s != null && s.getId() != null) {
+                allStaffById.put(s.getId(), s);
+                allStaffTypesById.put(s.getId(), "Support Staff");
+            }
+        }
+        for (Staff s : staffService.findAllTechnicalOperators()) {
+            if (s != null && s.getId() != null) {
+                allStaffById.put(s.getId(), s);
+                allStaffTypesById.put(s.getId(), "Technical Operator");
+            }
+        }
+
+        for (StaffAssignment assignment : staffAssignments) {
+            if (assignment == null) {
+                continue;
+            }
+            Screening screening = cinemaService.findScreeningById(assignment.getScreeningId());
+            if (screening != null) {
+                screeningsByAssignmentId.put(assignment.getId(), screening);
+                Movie movie = cinemaService.findMovieById(screening.getMovieId());
+                if (movie != null) {
+                    moviesByAssignmentId.put(assignment.getId(), movie);
+                }
+                Hall hall = cinemaService.findHallById(screening.getHallId());
+                if (hall != null) {
+                    hallsByAssignmentId.put(assignment.getId(), hall);
+                }
+            }
+            Staff staff = allStaffById.get(assignment.getStaffId());
+            if (staff != null) {
+                staffByAssignmentId.put(assignment.getId(), staff);
+                staffTypesByAssignmentId.put(assignment.getId(), allStaffTypesById.get(staff.getId()));
+            }
+        }
+
+        model.addAttribute("staffAssignments", staffAssignments);
+        model.addAttribute("screeningsByAssignmentId", screeningsByAssignmentId);
+        model.addAttribute("moviesByAssignmentId", moviesByAssignmentId);
+        model.addAttribute("hallsByAssignmentId", hallsByAssignmentId);
+        model.addAttribute("staffByAssignmentId", staffByAssignmentId);
+        model.addAttribute("staffTypesByAssignmentId", staffTypesByAssignmentId);
         return "staffassignment/index";
     }
+    private void populateFormModel(Model model) {
+        List<Screening> screenings = cinemaService.findAllScreenings();
+        Map<String, Movie> moviesByScreeningId = new HashMap<>();
+        Map<String, Hall> hallsByScreeningId = new HashMap<>();
+
+        for (Screening screening : screenings) {
+            if (screening == null) {
+                continue;
+            }
+            Movie movie = cinemaService.findMovieById(screening.getMovieId());
+            if (movie != null) {
+                moviesByScreeningId.put(screening.getId(), movie);
+            }
+            Hall hall = cinemaService.findHallById(screening.getHallId());
+            if (hall != null) {
+                hallsByScreeningId.put(screening.getId(), hall);
+            }
+        }
+
+        List<Staff> staffList = new ArrayList<>();
+        Map<String, String> staffTypesById = new HashMap<>();
+        for (Staff s : staffService.findAllSupportStaff()) {
+            if (s != null) {
+                staffList.add(s);
+                staffTypesById.put(s.getId(), "Support Staff");
+            }
+        }
+        for (Staff s : staffService.findAllTechnicalOperators()) {
+            if (s != null) {
+                staffList.add(s);
+                staffTypesById.put(s.getId(), "Technical Operator");
+            }
+        }
+
+        model.addAttribute("screenings", screenings);
+        model.addAttribute("moviesByScreeningId", moviesByScreeningId);
+        model.addAttribute("hallsByScreeningId", hallsByScreeningId);
+        model.addAttribute("staffList", staffList);
+        model.addAttribute("staffTypesById", staffTypesById);
+    }
+
+
 
     @GetMapping("/new")
     public String createStaffAssignment(Model model){
         model.addAttribute("staffAssignment", new StaffAssignment());
+        populateFormModel(model);
         return "staffassignment/form";
     }
 
     @PostMapping
-    public String saveStaffAssignment(@Valid @ModelAttribute StaffAssignment staffAssignment, BindingResult bindingResult){
+    public String saveStaffAssignment(@Valid @ModelAttribute StaffAssignment staffAssignment, BindingResult bindingResult, Model model){
         if (bindingResult.hasErrors()){
+            populateFormModel(model);
             return "staffassignment/form";
         }
         try {
             staffService.saveStaffAssignment(staffAssignment);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);
+            populateFormModel(model);
             return "staffassignment/form";
         }
         return "redirect:/staffassignments";
