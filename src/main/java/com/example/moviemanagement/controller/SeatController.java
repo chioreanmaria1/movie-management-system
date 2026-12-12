@@ -26,8 +26,12 @@ public class SeatController {
     }
 
     @GetMapping
-    public String findAllSeats(Model model){
-        List<Seat> seats = service.findAllSeats();
+    public String findAllSeats(Model model, @RequestParam(required = false) String hallId,
+                               @RequestParam(required = false) String row,
+                               @RequestParam(required = false) String column,
+                               @RequestParam(required = false) String sortField,
+                               @RequestParam(required = false) String sortType){
+        List<Seat> seats = service.findAllFilteredSortedSeats(hallId, row, column, sortField, sortType);
         Map<String, Hall> hallsBySeatId = new HashMap<>();
         for(Seat seat: seats){
             if(seat == null){
@@ -40,6 +44,12 @@ public class SeatController {
         }
         model.addAttribute("seats", seats);
         model.addAttribute("hallsBySeatId", hallsBySeatId);
+        model.addAttribute("halls", service.findAllHalls());
+        model.addAttribute("hallId", hallId);
+        model.addAttribute("row", row);
+        model.addAttribute("column", column);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortType", sortType);
         return "seat/index";
     }
 

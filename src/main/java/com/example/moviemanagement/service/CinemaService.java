@@ -582,6 +582,31 @@ public class CinemaService {
             "capacity", Comparator.comparingInt(Hall::getCapacity)
     );
 
+    private static Comparator<Seat> columnComparator() {  //pentru ca column e un String
+        return Comparator.comparing(
+                (Seat seat) -> {
+                    String col = seat.getColumn();
+                    if (col == null || col.isBlank()) {
+                        return null;
+                    }
+                    try {
+                        return Integer.parseInt(col.trim());
+                    } catch (NumberFormatException e) {
+                        return null;
+                    }
+                },
+                Comparator.nullsFirst(Comparator.naturalOrder())
+        );
+    }
+
+    private static final Map<String, Comparator<Seat>> seatComparators = Map.of(
+            "row", Comparator.comparing(
+                    Seat::getRow,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            ),
+            "column", columnComparator()
+    );
+
     //pentru a nu duplica cod, am facut o metoda generica care returneaza un comparator
     public <T> Comparator<T> getComparator(String sortField, String sortType, Map<String, Comparator<T>> comparatorsByField) {
         if (sortField == null || sortField.isBlank()) {
@@ -619,6 +644,10 @@ public class CinemaService {
 
     public List<Hall> findAllHallsSorted(String sortField, String sortType){
         return sortEntities(findAllHalls(), sortField, sortType, hallComparators);
+    }
+
+    public List<Seat> findAllSeatsSorted(String sortField, String sortType){
+        return sortEntities(findAllSeats(), sortField, sortType, seatComparators);
     }
 
     public <T> Predicate<T> combinePredicates(List<Predicate<T>> predicates){
@@ -695,5 +724,23 @@ public class CinemaService {
 
     public List<Hall> findAllFilteredSortedHalls(String name, Integer minCapacity, Integer maxCapacity, String sortBy, String sortType) {
         return sortEntities(findFilteredHalls(name, minCapacity, maxCapacity), sortBy, sortType, hallComparators);
+    }
+
+    private Predicate<Seat> getSeatFilterPredicate(String hallId, String row, String column) {
+        List<Predicate<Seat>> predicates = new ArrayList<>();
+        addEqualsFilter(predicates, Seat::getHallId, hallId);
+        addContainsIgnoreCase(predicates, Seat::getRow, row);
+        addContainsIgnoreCase(predicates, Seat::getColumn, column);
+        return combinePredicates(predicates);
+    }
+
+    public List<Seat> findFilteredSeats(String hallId, String row, String column) {
+        return findAllSeats().stream()
+                .filter(getSeatFilterPredicate(hallId, row, column))
+                .toList();
+    }
+
+    public List<Seat> findAllFilteredSortedSeats(String hallId, String row, String column, String sortField, String sortType) {
+        return sortEntities(findFilteredSeats(hallId, row, column), sortField, sortType,seatComparators);
     }
 }
