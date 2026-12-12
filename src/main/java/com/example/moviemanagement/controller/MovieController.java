@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/movies")
 public class MovieController {
@@ -22,8 +24,17 @@ public class MovieController {
     }
 
     @GetMapping
-    public String findAllMovies(Model model){
-        model.addAttribute("movies", service.findAllMovies());
+    public String findAllMovies(Model model, @RequestParam(required = false) String title,
+                                @RequestParam(required = false) Genre genre,
+                                @RequestParam(required = false) String sortField,
+                                @RequestParam(required = false) String sortType){
+        List<Movie> movies = service.findAllFilteredSortedMovies(title, genre, sortField, sortType);
+        model.addAttribute("movies", movies);
+        model.addAttribute("title", title);
+        model.addAttribute("genre", genre);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortType", sortType);
+        model.addAttribute("genres", Genre.values());
         return "movie/index";
     }
 

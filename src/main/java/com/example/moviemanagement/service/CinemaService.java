@@ -809,4 +809,21 @@ public class CinemaService {
     public List<Screening> findAllFilteredSortedScreenings(String movie, String theatreId, String sortField, String sortType) {
         return sortEntities(findFilteredScreenings(movie, theatreId), sortField, sortType, screeningComparators);
     }
+
+    private Predicate<Movie> getMovieFilterPredicate(String title, Genre genre) {
+        List<Predicate<Movie>> predicates = new ArrayList<>();
+        addContainsIgnoreCase(predicates, Movie::getTitle, title);
+        addEqualsFilter(predicates, Movie::getGenre, genre);
+        return combinePredicates(predicates);
+    }
+
+    public List<Movie> findFilteredMovies(String title, Genre genre) {
+        return findAllMovies().stream()
+                .filter(getMovieFilterPredicate(title, genre))
+                .toList();
+    }
+
+    public List<Movie> findAllFilteredSortedMovies(String title, Genre genre, String sortField, String sortType) {
+        return sortEntities(findFilteredMovies(title, genre), sortField, sortType, movieComparators);
+    }
 }
