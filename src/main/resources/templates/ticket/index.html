@@ -8,16 +8,44 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1> Tickets </h1>
-<a href="/tickets/new">Add new ticket</a>
+<h1>Tickets</h1>
+<a th:href="@{/tickets/new}">Add new ticket</a>
+<span th:if="${sortBy != null}">
+    | <a th:href="@{/tickets}">Reset sort</a>
+</span>
+
+<p th:if="${sortError != null}" th:text="${sortError}" style="color: red;"></p>
+
 <table border="2">
     <tr>
         <th>movie</th>
-        <th>screening date</th>
+        <th>
+            screening date
+            <span th:if="${sortBy == 'screeningDate' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'screeningDate' and ascending}"
+               th:href="@{/tickets(sortBy='screeningDate', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'screeningDate' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'screeningDate' and !ascending}"
+               th:href="@{/tickets(sortBy='screeningDate', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
         <th>hall</th>
         <th>customer</th>
         <th>seat</th>
-        <th>price</th>
+        <th>
+            price
+            <span th:if="${sortBy == 'price' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'price' and ascending}"
+               th:href="@{/tickets(sortBy='price', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'price' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'price' and !ascending}"
+               th:href="@{/tickets(sortBy='price', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
         <th>available</th>
         <th>delete item</th>
         <th>edit item</th>
@@ -32,12 +60,12 @@
         <td th:text="${item.price}"></td>
         <td th:text="${item.available}"></td>
         <td>
-            <form th:action="@{'/tickets/'+${item.id}+'/delete'}" method="post">
+            <form th:action="@{'/tickets/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>
         <td>
-            <a th:if = "${item.available}" th:href="@{'/tickets/' + ${item.id} + '/edit'}">Edit</a>
+            <a th:if="${item.available}" th:href="@{'/tickets/' + ${item.id} + '/edit'}">Edit</a>
             <span th:if="${!item.available}" style="color: gray;">
                 Unavailable
             </span>

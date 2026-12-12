@@ -21,8 +21,20 @@ public class TechnicalOperatorController {
     }
 
     @GetMapping
-    public String findAllTechnicalOperators(Model model){
-        model.addAttribute("technicalOperators", staffService.findAllTechnicalOperators());
+    public String findAllTechnicalOperators(@RequestParam(required = false) String sortBy,
+                                           @RequestParam(defaultValue = "true") boolean ascending, Model model){
+        if (sortBy != null && !sortBy.isBlank()) {
+            try {
+                model.addAttribute("technicalOperators", staffService.findTechnicalOperatorsSorted(sortBy, ascending));
+            } catch (BusinessException e) {
+                model.addAttribute("technicalOperators", staffService.findAllTechnicalOperators());
+                model.addAttribute("sortError", e.getMessage());
+            }
+        } else {
+            model.addAttribute("technicalOperators", staffService.findAllTechnicalOperators());
+        }
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("ascending", ascending);
         return "technicaloperator/index";
     }
 

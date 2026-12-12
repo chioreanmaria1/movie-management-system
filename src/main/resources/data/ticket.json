@@ -169,16 +169,6 @@
   "movieTitle" : null,
   "screeningDate" : null
 }, {
-  "id" : "614e039e-19d5-445c-a0b0-ea31a9264358",
-  "screeningId" : "33d419e6-d343-4c7e-8700-636ee3f03e37",
-  "customerId" : "362940a7-562e-47d4-b2a6-afbae00a3d50",
-  "seatId" : "75655477-145b-4966-b139-575f8bb9a4dc",
-  "price" : 0.02,
-  "available" : true,
-  "hallName" : null,
-  "movieTitle" : null,
-  "screeningDate" : null
-}, {
   "id" : "e2538d29-11e5-44f7-8005-40aca8df9154",
   "screeningId" : null,
   "customerId" : "0e185d27-a7e5-494f-8f67-5b5176c02db0",

@@ -8,25 +8,52 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1> Customers </h1>
-<a href="/customers/new">Add new Customer</a>
+<h1>Customers</h1>
+<a th:href="@{/customers/new}">Add new Customer</a>
+<span th:if="${sortBy != null}">
+    | <a th:href="@{/customers}">Reset sort</a>
+</span>
+
 <p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: rgb(243 7 7 / 0.52); font-weight: bold;"></p>
+<p th:if="${sortError != null}" th:text="${sortError}" style="color: red;"></p>
 
 <table border="2">
     <tr>
-        <th>name</th>
-        <th>birthDate</th>
+        <th>
+            name
+            <span th:if="${sortBy == 'name' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'name' and ascending}"
+               th:href="@{/customers(sortBy='name', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'name' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'name' and !ascending}"
+               th:href="@{/customers(sortBy='name', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
+        <th>
+            birthDate
+            <span th:if="${sortBy == 'birthDate' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'birthDate' and ascending}"
+               th:href="@{/customers(sortBy='birthDate', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'birthDate' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'birthDate' and !ascending}"
+               th:href="@{/customers(sortBy='birthDate', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
         <th>tickets</th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
     </tr>
     <tr th:each="item: ${customers}">
-        <td th:text="${item.name}"> </td>
-        <td th:text="${item.birthDate}"> </td>
-        <td th:text="${ticketCounts[item.id]}"> </td>
+        <td th:text="${item.name}"></td>
+        <td th:text="${item.birthDate}"></td>
+        <td th:text="${ticketCounts[item.id]}"></td>
         <td>
-            <form th:action="@{'/customers/'+${item.id}+'/delete'}" method="post">
+            <form th:action="@{'/customers/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>

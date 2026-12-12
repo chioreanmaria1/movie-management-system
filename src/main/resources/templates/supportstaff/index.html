@@ -8,21 +8,49 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1> Support Staff </h1>
-<a href="/supportstaff/new">Add new support staff</a>
+<h1>Support Staff</h1>
+<a th:href="@{/supportstaff/new}">Add new support staff</a>
+<span th:if="${sortBy != null}">
+    | <a th:href="@{/supportstaff}">Reset sort</a>
+</span>
+
+<p th:if="${sortError != null}" th:text="${sortError}" style="color: red;"></p>
+
 <table border="2">
     <tr>
-        <th>name</th>
-        <th>role</th>
+        <th>
+            name
+            <span th:if="${sortBy == 'name' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'name' and ascending}"
+               th:href="@{/supportstaff(sortBy='name', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'name' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'name' and !ascending}"
+               th:href="@{/supportstaff(sortBy='name', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
+        <th>
+            role
+            <span th:if="${sortBy == 'role' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'role' and ascending}"
+               th:href="@{/supportstaff(sortBy='role', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'role' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'role' and !ascending}"
+               th:href="@{/supportstaff(sortBy='role', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
     </tr>
     <tr th:each="item: ${supportStaff}">
-        <td th:text="${item.name}"> </td>
-        <td th:text="${item.role}">  </td>
+        <td th:text="${item.name}"></td>
+        <td th:text="${item.role}"></td>
         <td>
-            <form th:action="@{'/supportstaff/'+${item.id}+'/delete'}" method="post">
+            <form th:action="@{'/supportstaff/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>
