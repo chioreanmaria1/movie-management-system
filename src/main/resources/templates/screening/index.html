@@ -19,6 +19,7 @@
 <table border = "2">
     <tr>
         <th>hall</th>
+        <th>theatre</th>
         <th>movie</th>
         <th>date</th>
         <th>duplicate</th>
@@ -27,7 +28,8 @@
         <th>details</th>
     </tr>
     <tr th:each="screening: ${screenings}">
-        <td th:text="${hallsByScreeningId[screening.id] != null ? hallsByScreeningId[screening.id].name + (theatresByScreeningId[screening.id] != null ? ' (' + theatresByScreeningId[screening.id].name + ')' : '') : 'N/A'}"></td>
+        <td th:text="${hallsByScreeningId[screening.id] != null ? hallsByScreeningId[screening.id].name : 'N/A'}"></td>
+        <td th:text="${theatresByScreeningId[screening.id] != null ? theatresByScreeningId[screening.id].name : 'N/A'}"></td>
         <td th:text="${moviesByScreeningId[screening.id] != null ? moviesByScreeningId[screening.id].title : 'N/A'}"></td>
         <td th:text="${screening.date}"></td>
         <td>

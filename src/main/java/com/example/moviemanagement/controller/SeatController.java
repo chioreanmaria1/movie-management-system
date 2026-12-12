@@ -4,6 +4,7 @@ import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Hall;
 import com.example.moviemanagement.model.Seat;
+import com.example.moviemanagement.model.Theatre;
 import com.example.moviemanagement.service.CinemaService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -44,15 +45,25 @@ public class SeatController {
 
     private void populateFormModel(Model model, Seat seat){
         List<Hall> halls = service.findAllHalls();
+        List<Theatre> theatres = service.findAllTheatres();
+        Map<String, Theatre> theatresById = new HashMap<>();
+        for(Theatre theatre: theatres){
+            if (theatre != null && theatre.getId() != null) {
+                theatresById.put(theatre.getId(), theatre);
+            }
+        }
         model.addAttribute("seat", seat);
         model.addAttribute("rows", service.getSeatRows());
         model.addAttribute("columns", service.getSeatColumns());
         model.addAttribute("halls", halls);
+        model.addAttribute("theatres", theatres);
+        model.addAttribute("theatresById", theatresById);
     }
 
     @GetMapping("/new")
     public String createSeat(Model model){
         populateFormModel(model, new Seat());
+
         return "seat/form";
     }
 

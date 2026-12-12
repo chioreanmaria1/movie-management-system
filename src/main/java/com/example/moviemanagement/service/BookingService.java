@@ -139,9 +139,12 @@ public class BookingService {
         ticketRepository.delete(id);
     }
     public List<Ticket> getTicketsByScreening(String screeningId){
-        List <Ticket> screeningTickets = new ArrayList<>();
+        List<Ticket> screeningTickets = new ArrayList<>();
+        if (screeningId == null) {
+            return screeningTickets;
+        }
         for (Ticket ticket: ticketRepository.findAll()){
-            if (ticket.getScreeningId().equals(screeningId)){
+            if (ticket != null && screeningId.equals(ticket.getScreeningId())){
                 screeningTickets.add(ticket);
             }
         }
