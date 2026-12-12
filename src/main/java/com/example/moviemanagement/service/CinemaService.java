@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
 import java.util.*;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 
 @Service
@@ -570,49 +572,97 @@ public class CinemaService {
         return newScreening;
     }
 
-    public List<Theatre> findAllTheatresSorted(String sortField, String sortType){
-        Comparator<String> order = Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER);
-        Comparator<Theatre> comparator = "city".equalsIgnoreCase(sortField)
-                ? Comparator.comparing(Theatre::getCity, order)
-                : Comparator.comparing(Theatre::getName, order);
+    private static final Map<String, Function<Theatre, String>> sortingFields = Map.of("name", Theatre::getName, "city", Theatre::getCity);
 
-        if ("desc".equalsIgnoreCase(sortType)) {
-            comparator = comparator.reversed();
+    private Comparator<Theatre> getComparator(String sortField, String sortType){
+        if (sortField == null || sortField.isBlank()) {
+            return null;
         }
-        return theatreRepository.findAll().stream()
+
+        Function<Theatre, String> usedField = sortingFields.get(sortField);
+        if(usedField == null){
+            throw BusinessException.getException("Invalid sortBy parameter: " + sortType);
+        }
+
+        Comparator<Theatre> comparator = Comparator.comparing(usedField, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER));
+
+        return "desc".equalsIgnoreCase(sortType) ? comparator.reversed() : comparator;
+    }
+
+    public List<Theatre> sortTheatres(List<Theatre> theatres, String sortField, String sortType){
+        if (theatres == null || theatres.isEmpty()) {
+            return List.of();
+        }
+
+        Comparator<Theatre> comparator = getComparator(sortField, sortType);
+        if (comparator == null) {
+            return theatres.stream()
+                    .filter(Objects::nonNull)
+                    .toList();
+        }
+
+        return theatres.stream()
                 .filter(Objects::nonNull)
                 .sorted(comparator)
                 .toList();
     }
 
-    public int numberOfHallsInTheatre(String theatreId){
-        if(theatreRepository.findById(theatreId) == null){
-            throw BusinessException.getException("Theatre with id "+theatreId+" does not exist!");
-        }
-        return findHallsByTheatreId(theatreId).size();
+    public List<Theatre> findAllTheatresSorted(String sortField, String sortType){
+        return sortTheatres(findAllTheatres(), sortField, sortType);
     }
 
-    public int numberOfSeatsInHall(String hallId){
-        if(hallRepository.findById(hallId) == null){
-            throw BusinessException.getException("Hall with id "+hallId+" does not exist!");
+    private Predicate<Theatre> getFilterPredicate(String name, String city){
+        List<Predicate<Theatre>> predicates = new ArrayList<>();
+        if(name!= null && !name.isBlank()){
+            String searchTerm = name.trim().toLowerCase();
+            predicates.add(theatre -> theatre.getName() != null && theatre.getName().toLowerCase().contains(searchTerm));
         }
-        return findSeatsByHallId(hallId).size();
+
+        if(city!= null && !city.isBlank()){
+            String searchTerm = city.trim().toLowerCase();
+            predicates.add(theatre-> theatre.getCity() !=null && theatre.getCity().toLowerCase().contains(searchTerm));
+        }
+        return predicates.stream().reduce(theatre -> true, Predicate::and);
     }
 
-    public int numberOfScreeningsOfMovie(String movieId){
-        if(movieRepository.findById(movieId) == null){
-            throw BusinessException.getException("Movie with id "+movieId+" does not exist!");
-        }
-        return findScreeningsByMovieId(movieId).size();
+    public List<Theatre> findFilteredTheatres(String name, String city){
+        Predicate<Theatre> predicate = getFilterPredicate(name, city);
+        return findAllTheatres().stream().filter(predicate).toList();
     }
 
-    public List<Movie> moviesByGenre(Genre genre){
-        List<Movie> movies = new ArrayList<>();
-        for(Movie movie: movieRepository.findAll()){
-            if(movie.getGenre() == genre){
-                movies.add(movie);
-            }
-        }
-        return movies;
+    public List<Theatre> findAllFilterdSortedTheatres(String name, String city, String sortBy, String sortType) {
+        List<Theatre> filtered = findFilteredTheatres(name, city);
+        return sortTheatres(filtered, sortBy, sortType);
     }
+
+//    public int numberOfHallsInTheatre(String theatreId){
+//        if(theatreRepository.findById(theatreId) == null){
+//            throw BusinessException.getException("Theatre with id "+theatreId+" does not exist!");
+//        }
+//        return findHallsByTheatreId(theatreId).size();
+//    }
+//
+//    public int numberOfSeatsInHall(String hallId){
+//        if(hallRepository.findById(hallId) == null){
+//            throw BusinessException.getException("Hall with id "+hallId+" does not exist!");
+//        }
+//        return findSeatsByHallId(hallId).size();
+//    }
+//
+//    public int numberOfScreeningsOfMovie(String movieId){
+//        if(movieRepository.findById(movieId) == null){
+//            throw BusinessException.getException("Movie with id "+movieId+" does not exist!");
+//        }
+//        return findScreeningsByMovieId(movieId).size();
+//    }
+//
+//    public List<Movie> moviesByGenre(Genre genre){
+//        List<Movie> movies = new ArrayList<>();
+//        for(Movie movie: movieRepository.findAll()){
+//            if(movie.getGenre() == genre){
+//                movies.add(movie);
+//            }
+//        }
+//        return movies;
+//    }
 }

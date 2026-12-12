@@ -6,6 +6,7 @@ import com.example.moviemanagement.repository.BaseRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
@@ -215,19 +216,18 @@ public class BookingService {
         Comparator<Ticket> comparator;
         switch (sortBy) {
             case "price":
-                comparator = (t1, t2) -> Double.compare(t1.getPrice(), t2.getPrice());
+                comparator = Comparator.comparingDouble(Ticket::getPrice);
                 break;
             case "screeningDate":
-                comparator = (t1, t2) -> t1.getScreeningDate().compareTo(t2.getScreeningDate());
+                comparator = Comparator.comparing(Ticket::getScreeningDate, Comparator.nullsFirst(Comparator.naturalOrder()));
                 break;
             default:
                 throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
         }
         if (ascending) {
-            return ticketRepository.findAll().stream().sorted(comparator).collect(Collectors.toList());
-        } else {
-            return ticketRepository.findAll().stream().sorted(comparator.reversed()).collect(Collectors.toList());
+            comparator = comparator.reversed();
         }
+        return ticketRepository.findAll().stream().sorted(comparator.reversed()).collect(Collectors.toList());
     }
 }
 

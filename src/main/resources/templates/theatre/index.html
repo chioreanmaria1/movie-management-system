@@ -15,24 +15,43 @@
         | <a th:href="@{/theatres}">Reset sort</a>
     </span>
 </p>
+<br>
+<!-- Formular de filtrare: păstrează sortarea curentă -->
+<form th:action="@{/theatres}" method="get">
+    <label>
+        Name:
+        <input type="text" name="name" th:value="${name}" placeholder="Search name...">
+    </label>
 
+    <label>
+        City:
+        <input type="text" name="city" th:value="${city}" placeholder="Search city...">
+    </label>
+
+    <input type="hidden" name="sortField" th:value="${sortField}">
+    <input type="hidden" name="sortType" th:value="${sortType}">
+
+    <button type="submit">Filter</button>
+    <a th:href="@{/theatres(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+</form>
+<br>
 <table>
     <tr>
         <th>
             <span>name</span>
-            <a th:href="@{/theatres(sortField='name', sortType='asc')}"
+            <a th:href="@{/theatres(name=${name}, city=${city}, available=${available}, sortField='name', sortType='asc')}"
                title="Sort ascending"
                th:style="${sortField == 'name' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/theatres(sortField='name', sortType='desc')}"
+            <a th:href="@{/theatres(name=${name}, city=${city}, available=${available}, sortField='name', sortType='desc')}"
                title="Sort descending"
                th:style="${sortField == 'name' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
         </th>
         <th>
             <span>city</span>
-            <a th:href="@{/theatres(sortField='city', sortType='asc')}"
+            <a th:href="@{/theatres(name=${name}, city=${city}, available=${available}, sortField='city', sortType='asc')}"
                title="Sort ascending"
                th:style="${sortField == 'city' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/theatres(sortField='city', sortType='desc')}"
+            <a th:href="@{/theatres(name=${name}, city=${city}, available=${available}, sortField='city', sortType='desc')}"
                title="Sort descending"
                th:style="${sortField == 'city' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
         </th>

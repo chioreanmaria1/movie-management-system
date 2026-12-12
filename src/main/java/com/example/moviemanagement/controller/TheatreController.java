@@ -24,23 +24,31 @@ public class TheatreController {
     @GetMapping
     public String findAllTheatres(Model model,
                                   @RequestParam(value = "sortField", required = false) String sortField,
-                                  @RequestParam(value = "sortType", required = false) String sortType){
+                                  @RequestParam(value = "sortType", required = false) String sortType,
+                                  @RequestParam(required = false) String name,
+                                  @RequestParam(required = false) String city){
         List<Theatre> theatres;
         String usedField = null;
         String usedSortType = null;
+        boolean hasFilter = (name != null && !name.isBlank())
+                || (city != null && !city.isBlank());
+        boolean hasSort = sortField != null && !sortField.isBlank();
 
-        if (sortField != null && !sortField.isBlank()) {
-            usedField = "city".equalsIgnoreCase(sortField) ? "city" : "name";
-            usedSortType = "desc".equalsIgnoreCase(sortType) ? "desc" : "asc";
-
-            theatres = service.findAllTheatresSorted(usedField, usedSortType);
+        if (hasFilter && hasSort) {
+            theatres = service.findAllFilterdSortedTheatres(name,city,sortField,sortType);
+        } else if (hasFilter) {
+            theatres = service.findFilteredTheatres(name, city);
+        } else if (hasSort) {
+            theatres = service.findAllTheatresSorted(sortField, sortType);
         } else {
             theatres = service.findAllTheatres();
         }
 
         model.addAttribute("theatres", theatres);
-        model.addAttribute("sortField", usedField);
-        model.addAttribute("sortType", usedSortType);
+        model.addAttribute("name", name);
+        model.addAttribute("city", city);
+        model.addAttribute("sortBy", sortField);
+        model.addAttribute("sortType", sortType);
         return "theatre/index";
     }
 

@@ -207,7 +207,7 @@ public class TicketController {
     @GetMapping("/{id}")
     public String details(Model model, @PathVariable String id){
         Ticket ticket = bookingService.findTicketById(id);
-        Screening screening = cinemaService.findScreeningById(ticket.getScreeningId());
+        Screening screening = (ticket.getScreeningId() != null && !ticket.getScreeningId().isBlank())? cinemaService.findScreeningById(ticket.getScreeningId()): null;
         Movie movie = screening != null ? cinemaService.findMovieById(screening.getMovieId()) : null;
         Hall hall = screening != null ? cinemaService.findHallById(screening.getHallId()) : null;
         model.addAttribute("ticket", ticket);
