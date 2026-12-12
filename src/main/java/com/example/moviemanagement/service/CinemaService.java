@@ -607,6 +607,28 @@ public class CinemaService {
             "column", columnComparator()
     );
 
+    private final Map<String, Comparator<Screening>> screeningComparators = Map.of(
+            "date", Comparator.comparing(
+                    Screening::getDate,
+                    Comparator.nullsFirst(Comparator.naturalOrder())
+            ),
+            "movie", Comparator.comparing(
+                    (Screening screening) -> {
+                        Movie movie = findMovieById(screening.getMovieId());
+                        return movie != null ? movie.getTitle() : null;
+                    },
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            )
+    );
+
+    private static final Map<String, Comparator<Movie>> movieComparators = Map.of(
+            "title", Comparator.comparing(
+                    Movie::getTitle,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            ),
+            "durationMin", Comparator.comparingInt(Movie::getDurationMin)
+    );
+
     //pentru a nu duplica cod, am facut o metoda generica care returneaza un comparator
     public <T> Comparator<T> getComparator(String sortField, String sortType, Map<String, Comparator<T>> comparatorsByField) {
         if (sortField == null || sortField.isBlank()) {
@@ -648,6 +670,14 @@ public class CinemaService {
 
     public List<Seat> findAllSeatsSorted(String sortField, String sortType){
         return sortEntities(findAllSeats(), sortField, sortType, seatComparators);
+    }
+
+    public List<Screening> findAllScreeningsSorted(String sortField, String sortType){
+        return sortEntities(findAllScreenings(), sortField, sortType, screeningComparators);
+    }
+
+    public List<Movie> findAllMoviesSorted(String sortField, String sortType){
+        return sortEntities(findAllMovies(), sortField, sortType, movieComparators);
     }
 
     public <T> Predicate<T> combinePredicates(List<Predicate<T>> predicates){
@@ -742,5 +772,41 @@ public class CinemaService {
 
     public List<Seat> findAllFilteredSortedSeats(String hallId, String row, String column, String sortField, String sortType) {
         return sortEntities(findFilteredSeats(hallId, row, column), sortField, sortType,seatComparators);
+    }
+
+    private Predicate<Screening> getScreeningFilterPredicate(String movie, String theatreId) {
+        List<Predicate<Screening>> predicates = new ArrayList<>();
+        if (theatreId != null && !theatreId.isBlank()) {
+            String targetTheatreId = theatreId.trim();
+            predicates.add(screening -> {
+                if (screening == null || screening.getHallId() == null) {
+                    return false;
+                }
+                Hall hall = findHallById(screening.getHallId());
+                return hall != null && Objects.equals(hall.getTheatreId(), targetTheatreId);
+            });
+        }
+
+        if (movie != null && !movie.isBlank()) {
+            String searchedTerm = movie.trim().toLowerCase();
+            predicates.add(screening -> {
+                Movie foundMovie = findMovieById(screening.getMovieId());
+                return foundMovie != null
+                        && foundMovie.getTitle() != null
+                        && foundMovie.getTitle().toLowerCase().contains(searchedTerm);
+            });
+        }
+
+        return combinePredicates(predicates);
+    }
+
+    public List<Screening> findFilteredScreenings(String movie, String theatreId) {
+        return findAllScreenings().stream()
+                .filter(getScreeningFilterPredicate(movie, theatreId))
+                .toList();
+    }
+
+    public List<Screening> findAllFilteredSortedScreenings(String movie, String theatreId, String sortField, String sortType) {
+        return sortEntities(findFilteredScreenings(movie, theatreId), sortField, sortType, screeningComparators);
     }
 }
