@@ -565,97 +565,135 @@ public class CinemaService {
         return newScreening;
     }
 
-    private static final Map<String, Function<Theatre, String>> sortingFields = Map.of("name", Theatre::getName, "city", Theatre::getCity);
+//se creeaza map uri in care numele field ului e asociat cu un Comparator<EntityType (de ex Theatre)>
+    private static final Map<String, Comparator<Theatre>> theatreComparators = Map.of(
+            "name", Comparator.comparing(  //compara doua theatres dupa valoarea intoarsa de getName()
+                    Theatre::getName,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)  //daca un nume e null, il pune primul, daca nu se sorteaza alfabetic INCASESENSITIVE (nu tine cont de litere mari/mici)
+            ),
+            "city", Comparator.comparing(Theatre::getCity, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
+    );
 
-    private Comparator<Theatre> getComparator(String sortField, String sortType){
+    private static final Map<String, Comparator<Hall>> hallComparators = Map.of(
+            "name", Comparator.comparing(
+                    Hall::getName,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            ),
+            "capacity", Comparator.comparingInt(Hall::getCapacity)
+    );
+
+    //pentru a nu duplica cod, am facut o metoda generica care returneaza un comparator
+    public <T> Comparator<T> getComparator(String sortField, String sortType, Map<String, Comparator<T>> comparatorsByField) {
         if (sortField == null || sortField.isBlank()) {
             return null;
         }
 
-        Function<Theatre, String> usedField = sortingFields.get(sortField);
-        if(usedField == null){
-            throw BusinessException.getException("Invalid sortBy parameter: " + sortType);
+        Comparator<T> comparator = comparatorsByField.get(sortField); //returneaza comparator pt field ul dat (get e o metoda a interfetei Map, cauta in map cheia sortField si intoarce valoarea asociata ei, adica un Comparator)
+        if (comparator == null) {
+            throw BusinessException.getException("Invalid sortField parameter: " + sortField);
         }
-
-        Comparator<Theatre> comparator = Comparator.comparing(usedField, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER));
 
         return "desc".equalsIgnoreCase(sortType) ? comparator.reversed() : comparator;
     }
 
-    public List<Theatre> sortTheatres(List<Theatre> theatres, String sortField, String sortType){
-        if (theatres == null || theatres.isEmpty()) {
+    //pt a nu duplica cod, am facut o functie generica de sortEntity
+    public <T> List<T> sortEntities(List<T> entities, String sortField, String sortType, Map<String, Comparator<T>> comparatorsOfEntity){
+        if (entities == null || entities.isEmpty()) {
             return List.of();
         }
-
-        Comparator<Theatre> comparator = getComparator(sortField, sortType);
+        Comparator<T> comparator = getComparator(sortField, sortType, comparatorsOfEntity);  //apelam functia care ne returneaza comparatorul de care avem nevoie
         if (comparator == null) {
-            return theatres.stream()
-                    .filter(Objects::nonNull)
+            return entities.stream()
+                    .filter(Objects::nonNull)  //elimina elementele = null
                     .toList();
         }
-
-        return theatres.stream()
+        return entities.stream()
                 .filter(Objects::nonNull)
-                .sorted(comparator)
+                .sorted(comparator) //sorteaza dp comparatorul nostru
                 .toList();
     }
 
     public List<Theatre> findAllTheatresSorted(String sortField, String sortType){
-        return sortTheatres(findAllTheatres(), sortField, sortType);
+        return sortEntities(findAllTheatres(), sortField, sortType, theatreComparators);
     }
 
-    private Predicate<Theatre> getFilterPredicate(String name, String city){
+    public List<Hall> findAllHallsSorted(String sortField, String sortType){
+        return sortEntities(findAllHalls(), sortField, sortType, hallComparators);
+    }
+
+    public <T> Predicate<T> combinePredicates(List<Predicate<T>> predicates){
+        if(predicates == null || predicates.isEmpty()){  //nu exista niciun filtru adaugat
+            return item -> true;  //o expresie lambda, item e o instanta a tipului T (de ex "Theatre"); este o regulă de filtrare care spune: „lasă să treacă orice obiect (item)
+        }
+        return predicates.stream()
+                .filter(Objects::nonNull)
+                .reduce(item -> true, Predicate::and);//le combina pe toate pornind de la true
+    }
+
+    public <T> void addContainsIgnoreCase(List<Predicate<T>> predicates, Function<T,String> getter, String searchedTerm){
+        if (searchedTerm == null || searchedTerm.isBlank()) {
+            return;
+        }
+        String modifiedTerm = searchedTerm.trim().toLowerCase();
+        predicates.add(item->{String value = getter.apply(item); return value!=null && value.toLowerCase().contains(modifiedTerm);});
+    }
+
+    public <T, V> void addEqualsFilter(
+            List<Predicate<T>> predicates,
+            Function<T, V> getter,
+            V target
+    ) {
+        if (target == null) {
+            return;
+        }
+        if (target instanceof String str && str.isBlank()) {
+            return;
+        }
+        predicates.add(item -> Objects.equals(getter.apply(item), target));
+    }
+
+    private Predicate<Theatre> getFilterPredicate(String name, String city) {
         List<Predicate<Theatre>> predicates = new ArrayList<>();
-        if(name!= null && !name.isBlank()){
-            String searchTerm = name.trim().toLowerCase();
-            predicates.add(theatre -> theatre.getName() != null && theatre.getName().toLowerCase().contains(searchTerm));
-        }
-
-        if(city!= null && !city.isBlank()){
-            String searchTerm = city.trim().toLowerCase();
-            predicates.add(theatre-> theatre.getCity() !=null && theatre.getCity().toLowerCase().contains(searchTerm));
-        }
-        return predicates.stream().reduce(theatre -> true, Predicate::and);
+        addContainsIgnoreCase(predicates, Theatre::getName, name);
+        addContainsIgnoreCase(predicates, Theatre::getCity, city);
+        return combinePredicates(predicates);
     }
 
-    public List<Theatre> findFilteredTheatres(String name, String city){
-        Predicate<Theatre> predicate = getFilterPredicate(name, city);
-        return findAllTheatres().stream().filter(predicate).toList();
+    public List<Theatre> findFilteredTheatres(String name, String city) {
+        return findAllTheatres().stream()
+                .filter(getFilterPredicate(name, city))
+                .toList();
+    }
+
+    public List<Theatre> findAllFilteredSortedTheatres(String name, String city, String sortBy, String sortType) {
+        return sortEntities(findFilteredTheatres(name, city), sortBy, sortType, theatreComparators);
     }
 
     public List<Theatre> findAllFilterdSortedTheatres(String name, String city, String sortBy, String sortType) {
         List<Theatre> filtered = findFilteredTheatres(name, city);
-        return sortTheatres(filtered, sortBy, sortType);
+        return sortEntities(filtered, sortBy, sortType, theatreComparators);
     }
 
-//    public int numberOfHallsInTheatre(String theatreId){
-//        if(theatreRepository.findById(theatreId) == null){
-//            throw BusinessException.getException("Theatre with id "+theatreId+" does not exist!");
-//        }
-//        return findHallsByTheatreId(theatreId).size();
-//    }
-//
-//    public int numberOfSeatsInHall(String hallId){
-//        if(hallRepository.findById(hallId) == null){
-//            throw BusinessException.getException("Hall with id "+hallId+" does not exist!");
-//        }
-//        return findSeatsByHallId(hallId).size();
-//    }
-//
-//    public int numberOfScreeningsOfMovie(String movieId){
-//        if(movieRepository.findById(movieId) == null){
-//            throw BusinessException.getException("Movie with id "+movieId+" does not exist!");
-//        }
-//        return findScreeningsByMovieId(movieId).size();
-//    }
-//
-//    public List<Movie> moviesByGenre(Genre genre){
-//        List<Movie> movies = new ArrayList<>();
-//        for(Movie movie: movieRepository.findAll()){
-//            if(movie.getGenre() == genre){
-//                movies.add(movie);
-//            }
-//        }
-//        return movies;
-//    }
+
+    private Predicate<Hall> getHallFilterPredicate(String name, Integer minCapacity, Integer maxCapacity) {
+        List<Predicate<Hall>> predicates = new ArrayList<>();
+        addContainsIgnoreCase(predicates, Hall::getName, name);
+        if (minCapacity != null) {
+            predicates.add(hall -> hall.getCapacity() >= minCapacity);
+        }
+        if (maxCapacity != null) {
+            predicates.add(hall -> hall.getCapacity() <= maxCapacity);
+        }
+        return combinePredicates(predicates);
+    }
+
+    public List<Hall> findFilteredHalls(String name, Integer minCapacity, Integer maxCapacity) {
+        return findAllHalls().stream()
+                .filter(getHallFilterPredicate(name, minCapacity, maxCapacity))
+                .toList();
+    }
+
+    public List<Hall> findAllFilteredSortedHalls(String name, Integer minCapacity, Integer maxCapacity, String sortBy, String sortType) {
+        return sortEntities(findFilteredHalls(name, minCapacity, maxCapacity), sortBy, sortType, hallComparators);
+    }
 }

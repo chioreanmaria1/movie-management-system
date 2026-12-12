@@ -25,8 +25,8 @@ public class HallController {
     }
 
     @GetMapping
-    public String findAllHalls(Model model){
-        List<Hall> halls = service.findAllHalls();
+    public String findAllHalls(Model model,@RequestParam(required = false) String name,@RequestParam(required = false) Integer minCapacity,@RequestParam(required = false) Integer maxCapacity, @RequestParam(required = false)String sortField, String sortType){
+        List<Hall> halls = service.findAllFilteredSortedHalls(name, minCapacity, maxCapacity,sortField, sortType);
         Map<String, Theatre> theatresByHallId = new HashMap<>();
 
         for(Hall hall: halls){
@@ -40,6 +40,11 @@ public class HallController {
         }
         model.addAttribute("halls", halls);
         model.addAttribute("theatresByHallId", theatresByHallId);
+        model.addAttribute("name", name);
+        model.addAttribute("minCapacity", minCapacity);
+        model.addAttribute("maxCapacity", maxCapacity);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortType", sortType);
         return "hall/index";
     }
 
