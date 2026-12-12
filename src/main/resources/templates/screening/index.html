@@ -22,6 +22,7 @@
         <th>theatre</th>
         <th>movie</th>
         <th>date</th>
+        <th>available</th>
         <th>duplicate</th>
         <th>delete</th>
         <th>edit item</th>
@@ -32,6 +33,7 @@
         <td th:text="${theatresByScreeningId[screening.id] != null ? theatresByScreeningId[screening.id].name : 'N/A'}"></td>
         <td th:text="${moviesByScreeningId[screening.id] != null ? moviesByScreeningId[screening.id].title : 'N/A'}"></td>
         <td th:text="${screening.date}"></td>
+        <td th:text="${screening.available} ? 'Available' : 'Unavailable'"></td>
         <td>
             <form th:action="@{/screenings/{id}/duplicate-next-week(id=${screening.id})}"
                   method="post"

@@ -95,7 +95,9 @@ public class TicketController {
     public record SeatOption(String id, String label) {}
 
     private void populateFormModel(Model model, Ticket ticket) {
-        List<Screening> screenings = cinemaService.findAllScreenings();
+        List<Screening> screenings = cinemaService.findAllScreenings().stream()
+                .filter(screening -> screening != null && screening.isAvailable())
+                .toList();
         List<Customer> customers = customerService.findAllCustomers();
 
         Map<String, Movie> moviesByScreeningId = new HashMap<>();
@@ -116,7 +118,10 @@ public class TicketController {
 
         Screening selectedScreening = null;
         if (ticket != null && ticket.getScreeningId() != null && !ticket.getScreeningId().isBlank()) {
-            selectedScreening = cinemaService.findScreeningById(ticket.getScreeningId());
+            selectedScreening = screenings.stream()
+                    .filter(screening -> ticket.getScreeningId().equals(screening.getId()))
+                    .findFirst()
+                    .orElse(null);
         }
         if (selectedScreening == null && !screenings.isEmpty()) {
             selectedScreening = screenings.get(0);
@@ -148,13 +153,17 @@ public class TicketController {
     @GetMapping("/new")
     public String createTicket(@RequestParam(required = false) String screeningId, Model model){
         Ticket ticket = new Ticket();
+        List<Screening> screenings = cinemaService.findAllScreenings().stream()
+                .filter(screening -> screening != null && screening.isAvailable())
+                .toList();
         if (screeningId != null && !screeningId.isBlank()) {
-            ticket.setScreeningId(screeningId);
-        } else {
-            List<Screening> screenings = cinemaService.findAllScreenings();
-            if (!screenings.isEmpty() && screenings.get(0) != null) {
-                ticket.setScreeningId(screenings.get(0).getId());
-            }
+            screenings.stream()
+                    .filter(screening -> screeningId.equals(screening.getId()))
+                    .findFirst()
+                    .ifPresent(screening -> ticket.setScreeningId(screening.getId()));
+        }
+        if (ticket.getScreeningId() == null && !screenings.isEmpty()) {
+            ticket.setScreeningId(screenings.get(0).getId());
         }
         model.addAttribute("ticket", ticket);
         populateFormModel(model, ticket);

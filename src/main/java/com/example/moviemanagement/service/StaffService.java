@@ -59,8 +59,12 @@ public class StaffService {
         if (staff == null) {
             throw BusinessException.getException("staffId", "Staff doesn't exist!");
         }
-        if (screeningRepository.findById(staffAssignment.getScreeningId()) == null) {
+        Screening screening = screeningRepository.findById(staffAssignment.getScreeningId());
+        if (screening == null) {
             throw BusinessException.getException("screeningId", "Screening doesn't exist!");
+        }
+        if (!screening.isAvailable()) {
+            throw BusinessException.getException("screeningId", "Screening is unavailable!");
         }
         // Check if the staff member is already assigned to the same screening
         for (StaffAssignment assignment : staffAssignmentRepository.findAll()) {
@@ -69,7 +73,7 @@ public class StaffService {
             }
         }
         // Check if the staff member is already assigned to another screening at the same time
-        Screening newScreening = screeningRepository.findById(staffAssignment.getScreeningId());
+        Screening newScreening = screening;
         for (StaffAssignment assignment : staffAssignmentRepository.findAll()) {
             if (assignment.getStaffId().equals(staffAssignment.getStaffId())) {
                 Screening existingScreening = screeningRepository.findById(assignment.getScreeningId());

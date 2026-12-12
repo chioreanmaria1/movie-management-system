@@ -16,16 +16,14 @@ public class BookingService {
     private final BaseRepository<Screening> screeningRepository;
     private final BaseRepository<Seat> seatRepository;
     private final BaseRepository<Movie> movieRepository;
-    private final BaseRepository<Hall> hallRepository;
 
 
-    public BookingService(BaseRepository<Customer> customerRepository, BaseRepository<Ticket> ticketRepository, BaseRepository<Screening> screeningRepository, BaseRepository<Seat> seatRepository, BaseRepository<Movie> movieRepository, BaseRepository<Hall> hallRepository) {
+    public BookingService(BaseRepository<Customer> customerRepository, BaseRepository<Ticket> ticketRepository, BaseRepository<Screening> screeningRepository, BaseRepository<Seat> seatRepository, BaseRepository<Movie> movieRepository) {
         this.customerRepository = customerRepository;
         this.ticketRepository = ticketRepository;
         this.screeningRepository = screeningRepository;
         this.seatRepository = seatRepository;
         this.movieRepository = movieRepository;
-        this.hallRepository = hallRepository;
     }
 
     private void ticketValidation(Ticket ticket){
@@ -46,8 +44,8 @@ public class BookingService {
         }
 
         Screening screening = screeningRepository.findById(ticket.getScreeningId());
-        if (screening == null){
-            throw BusinessException.getException("screeningId","Screening doesn't exist!");
+        if (screening == null || !screening.isAvailable()){
+            throw BusinessException.getException("screeningId","Screening doesn't exist or is unavailable!");
         }
 
         Customer customer = customerRepository.findById(ticket.getCustomerId());
@@ -77,38 +75,11 @@ public class BookingService {
         }
     }
 
-    private void populateScreeningSnapshots(Ticket ticket){
-        if (ticket == null || ticket.getScreeningId() == null) {
-            return;
-        }
-        Screening screening = screeningRepository.findById(ticket.getScreeningId());
-        if (screening == null) {
-            return;
-        }
-
-        ticket.setScreeningDate(screening.getDate());
-
-        if (screening.getMovieId() != null) {
-            Movie movie = movieRepository.findById(screening.getMovieId());
-            if (movie != null) {
-                ticket.setMovieTitle(movie.getTitle());
-            }
-        }
-
-        if (screening.getHallId() != null) {
-            Hall hall = hallRepository.findById(screening.getHallId());
-            if (hall != null) {
-                ticket.setHallName(hall.getName());
-            }
-        }
-    }
-
     public void saveTicket(Ticket ticket){
         if (ticket != null) {
             ticket.setAvailable(true);
         }
         ticketValidation(ticket);
-        populateScreeningSnapshots(ticket);
         ticketRepository.save(ticket);
     }
 
@@ -129,7 +100,6 @@ public class BookingService {
         }
         ticket.setAvailable(existingTicket.isAvailable());
         ticketValidation(ticket);
-        populateScreeningSnapshots(ticket);
         ticketRepository.update(ticket);
     }
 
@@ -219,7 +189,12 @@ public class BookingService {
                 comparator = Comparator.comparingDouble(Ticket::getPrice);
                 break;
             case "screeningDate":
-                comparator = Comparator.comparing(Ticket::getScreeningDate, Comparator.nullsFirst(Comparator.naturalOrder()));
+                comparator = Comparator.comparing(ticket -> {
+                    Screening screening = ticket.getScreeningId() == null
+                            ? null
+                            : screeningRepository.findById(ticket.getScreeningId());
+                    return screening == null ? null : screening.getDate();
+                }, Comparator.nullsFirst(Comparator.naturalOrder()));
                 break;
             default:
                 throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);

@@ -102,7 +102,9 @@ public class StaffAssignmentController {
 
     //adding all objects to the model for the create form
     private void populateFormModel(Model model) {
-        List<Screening> screenings = cinemaService.findAllScreenings();
+        List<Screening> screenings = cinemaService.findAllScreenings().stream()
+                .filter(screening -> screening != null && screening.isAvailable())
+                .toList();
         Map<String, Movie> moviesByScreeningId = new HashMap<>();
         Map<String, Hall> hallsByScreeningId = new HashMap<>();
 

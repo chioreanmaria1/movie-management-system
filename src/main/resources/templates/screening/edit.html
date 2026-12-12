@@ -31,6 +31,7 @@
     <span th:if="${#fields.hasErrors('movieId')}" th:errors="*{movieId}"></span> <br>
     date: <input type="datetime-local" th:field="*{date}">
     <span th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></span><br>
+    available: <input type="checkbox" th:field="*{available}"><br>
     <button type="submit">Save changes</button>
 </form>
 </body>

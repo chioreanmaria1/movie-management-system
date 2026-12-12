@@ -6,8 +6,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
-import java.time.LocalDateTime;
-
 @Entity
 @Table(name = "tickets")
 public class Ticket implements HasId {
@@ -18,7 +16,8 @@ public class Ticket implements HasId {
     @JoinColumn(name = "screening_id", insertable = false, updatable = false)
     @JsonIgnore
     private Screening screening;
-    @Column(name = "screening_id")
+    @NotBlank(message = "Ticket must have a screeningId!")
+    @Column(name = "screening_id", nullable = false)
     private String screeningId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -42,15 +41,6 @@ public class Ticket implements HasId {
 
     @Column(name="is_available")
     private boolean isAvailable;
-
-    @Column(name = "movie_title")
-    private String movieTitle;
-
-    @Column(name = "screening_date")
-    private LocalDateTime screeningDate;
-
-    @Column(name = "hall_name")
-    private String hallName;
 
     public Ticket(String id, String screeningId, String customerId, String seatId, double price) {
         this.id = id;
@@ -111,29 +101,5 @@ public class Ticket implements HasId {
 
     public void setAvailable(boolean available) {
         isAvailable = available;
-    }
-
-    public String getMovieTitle() {
-        return movieTitle;
-    }
-
-    public void setMovieTitle(String movieTitle) {
-        this.movieTitle = movieTitle;
-    }
-
-    public LocalDateTime getScreeningDate() {
-        return screeningDate;
-    }
-
-    public void setScreeningDate(LocalDateTime screeningDate) {
-        this.screeningDate = screeningDate;
-    }
-
-    public String getHallName() {
-        return hallName;
-    }
-
-    public void setHallName(String hallName) {
-        this.hallName = hallName;
     }
 }

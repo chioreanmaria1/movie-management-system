@@ -40,12 +40,12 @@ public class CinemaService {
 
     @EventListener(ApplicationReadyEvent.class)
     public void onApplicationReady(){
-        deleteExpiredScreenings();
+        deactivateExpiredScreenings();
     }
 
     @Scheduled(fixedRate = 60_000) // rulează la fiecare 60 de secunde (necesită @EnableScheduling pe clasa @SpringBootApplication)
     public void scheduledExpiredScreeningsCleanup() {
-        deleteExpiredScreenings();
+        deactivateExpiredScreenings();
     }
 
     //we create the list of rows and columns
@@ -283,10 +283,14 @@ public class CinemaService {
         if (screening.getId() == null || screening.getId().trim().isEmpty()) {
             throw BusinessException.getException("Cannot update screening without a valid id!");
         }
-        if (findScreeningById(screening.getId()) == null) {
+        Screening existingScreening = findScreeningById(screening.getId());
+        if (existingScreening == null) {
             throw BusinessException.getException("Screening with id " + screening.getId() + " does not exist!");
         }
         screeningRepository.update(screening);
+        if (!screening.isAvailable()) {
+            makeTicketsUnavailable(screening.getId());
+        }
     }
 
     public List<Theatre> findAllTheatres(){
@@ -306,7 +310,7 @@ public class CinemaService {
     }
 
     public List<Screening> findAllScreenings(){
-        deleteExpiredScreenings();
+        deactivateExpiredScreenings();
         return screeningRepository.findAll();
     }
 
@@ -371,14 +375,18 @@ public class CinemaService {
     }
 
     public void deleteScreening(String screeningId){
-        if(screeningRepository.findById(screeningId) == null){
+        Screening screening = screeningRepository.findById(screeningId);
+        if(screening == null){
             throw BusinessException.getException("You can't delete a screening that doesn't exist!");
         }
-        if (screeningHasTickets(screeningId)){
-            throw BusinessException.getException("You can't delete this screening because it has tickets!");
+        screening.setAvailable(false);
+        screeningRepository.update(screening);
+        makeTicketsUnavailable(screeningId);
+        for (StaffAssignment assignment : staffAssignmentRepository.findAll()) {
+            if (assignment != null && screeningId.equals(assignment.getScreeningId())) {
+                staffAssignmentRepository.delete(assignment.getId());
+            }
         }
-        deleteAssignmentsForScreening(screeningId);
-        screeningRepository.delete(screeningId);
     }
 
     public boolean screeningHasTickets(String screeningId){
@@ -483,7 +491,7 @@ public class CinemaService {
                 continue;
             }
             for(Screening screening: findScreeningsByHallId(hall.getId())){
-                if(!isScreeningExpired(screening)){
+                if(screening.isAvailable() && !isScreeningExpired(screening)){
                     throw BusinessException.getException("available", "Cannot set theatre unavailable with active or upcoming screenings!");
                 }
             }
@@ -507,7 +515,7 @@ public class CinemaService {
         theatreRepository.update(theatre);
     }
 
-    private void makeTicketUnavailable(String screeningId){
+    private void makeTicketsUnavailable(String screeningId){
         if(screeningId == null){
             return;
         }
@@ -515,42 +523,26 @@ public class CinemaService {
                 .filter(ticket -> ticket != null && screeningId.equals(ticket.getScreeningId()))
                 .forEach(ticket -> {
                     ticket.setAvailable(false);
-                    ticket.setScreeningId(null);
                     ticketRepository.update(ticket);
                 });
     }
 
-    private void deleteAssignmentsForScreening(String screeningId){
-        if(screeningId == null){
-            return;
-        }
-        List<String> assignments = new ArrayList<>();
-        for(StaffAssignment assignment: staffAssignmentRepository.findAll()){
-            if(assignment!=null && screeningId.equals(assignment.getScreeningId())){
-                assignments.add(assignment.getId());
-            }
-        }
-        for(String assignmentId: assignments){
-            staffAssignmentRepository.delete(assignmentId);
-        }
-    }
-
-    public int deleteExpiredScreenings(){
-        int deletedCount = 0;
+    public int deactivateExpiredScreenings(){
+        int deactivatedCount = 0;
         List<Screening> screenings = new ArrayList<>(screeningRepository.findAll());
 
         for (Screening screening : screenings) {
             if (screening == null || screening.getId() == null) {
                 continue;
             }
-            if (isScreeningExpired(screening)) {
-                deleteAssignmentsForScreening(screening.getId());
-                makeTicketUnavailable(screening.getId());
-                screeningRepository.delete(screening.getId());
-                deletedCount++;
+            if (screening.isAvailable() && isScreeningExpired(screening)) {
+                screening.setAvailable(false);
+                screeningRepository.update(screening);
+                makeTicketsUnavailable(screening.getId());
+                deactivatedCount++;
             }
         }
-        return deletedCount;
+        return deactivatedCount;
     }
 
     public Screening duplicateScreeningForNextWeek(String screeningId){
@@ -568,6 +560,7 @@ public class CinemaService {
                 nextWeekDate,
                 null,
                 null);
+        newScreening.setAvailable(true);
         saveScreening(newScreening);
         return newScreening;
     }

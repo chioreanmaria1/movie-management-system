@@ -29,6 +29,8 @@
     </dd>
     <dt>Date:</dt>
     <dd th:text="${screening.date}"></dd>
+    <dt>Status:</dt>
+    <dd th:text="${screening.available} ? 'Available' : 'Unavailable'"></dd>
 </dl>
 
 <h2>Assignments of this screening</h2>
