@@ -62,6 +62,22 @@ public class StaffService {
         if (screeningRepository.findById(staffAssignment.getScreeningId()) == null) {
             throw BusinessException.getException("screeningId", "Screening doesn't exist!");
         }
+        // Check if the staff member is already assigned to the same screening
+        for (StaffAssignment assignment : staffAssignmentRepository.findAll()) {
+            if (assignment.getStaffId().equals(staffAssignment.getStaffId()) && assignment.getScreeningId().equals(staffAssignment.getScreeningId())) {
+                throw BusinessException.getException("Staff member is already assigned to this screening!");
+            }
+        }
+        // Check if the staff member is already assigned to another screening at the same time
+        Screening newScreening = screeningRepository.findById(staffAssignment.getScreeningId());
+        for (StaffAssignment assignment : staffAssignmentRepository.findAll()) {
+            if (assignment.getStaffId().equals(staffAssignment.getStaffId())) {
+                Screening existingScreening = screeningRepository.findById(assignment.getScreeningId());
+                if (existingScreening.getDate().equals(newScreening.getDate())) {
+                    throw BusinessException.getException("Staff member is already assigned to another screening at the same time!");
+                }
+            }
+        }
     }
 
     public void saveStaff(Staff staff){
@@ -166,7 +182,7 @@ public class StaffService {
     public List<StaffAssignment> findAllStaffAssignments(){
         return staffAssignmentRepository.findAll();
     }
-
+    // Find all staff members assigned to a specific screening
     public List<Staff> findStaffForScreening(String screeningId){
         List<Staff> assignedStaff = new ArrayList<>();
         for (StaffAssignment assignment: staffAssignmentRepository.findAll()){
@@ -186,6 +202,8 @@ public class StaffService {
         }
         return result;
     }
+
+
 
 
 
