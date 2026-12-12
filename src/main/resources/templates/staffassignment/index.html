@@ -8,19 +8,46 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1> Staff Assignments </h1>
-<a href="/staffassignments/new">Add new staff assignment</a>
+<h1>Staff Assignments</h1>
+<a th:href="@{/staffassignments/new}">Add new staff assignment</a>
+<span th:if="${sortBy != null}">
+    | <a th:href="@{/staffassignments}">Reset sort</a>
+</span>
+
+<p th:if="${sortError != null}" th:text="${sortError}" style="color: red;"></p>
+
 <table border="2">
     <tr>
         <th>movie</th>
-        <th>screening date</th>
-        <th>hall</th>
+        <th>
+            screening date
+            <span th:if="${sortBy == 'screeningDate' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'screeningDate' and ascending}"
+               th:href="@{/staffassignments(sortBy='screeningDate', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'screeningDate' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'screeningDate' and !ascending}"
+               th:href="@{/staffassignments(sortBy='screeningDate', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
+        <th>
+            hall
+            <span th:if="${sortBy == 'hallName' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'hallName' and ascending}"
+               th:href="@{/staffassignments(sortBy='hallName', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'hallName' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'hallName' and !ascending}"
+               th:href="@{/staffassignments(sortBy='hallName', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
         <th>staff name</th>
         <th>staff type</th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
-
     </tr>
     <tr th:each="item: ${staffAssignments}">
         <td th:text="${moviesByAssignmentId[item.id] != null ? moviesByAssignmentId[item.id].title : 'N/A'}"></td>
@@ -29,7 +56,7 @@
         <td th:text="${staffByAssignmentId[item.id] != null ? staffByAssignmentId[item.id].name : 'N/A'}"></td>
         <td th:text="${staffTypesByAssignmentId[item.id] != null ? staffTypesByAssignmentId[item.id] : 'N/A'}"></td>
         <td>
-            <form th:action="@{'/staffassignments/'+${item.id}+'/delete'}" method="post">
+            <form th:action="@{'/staffassignments/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>
@@ -40,7 +67,6 @@
             <a th:href="@{'/staffassignments/' + ${item.id}}">Details</a>
         </td>
     </tr>
-
 </table>
 </body>
 </html>

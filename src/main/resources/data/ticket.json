@@ -180,11 +180,11 @@
   "screeningDate" : null
 }, {
   "id" : "e2538d29-11e5-44f7-8005-40aca8df9154",
-  "screeningId" : "cbfe2361-64a2-4bbc-a177-ac409ac44bcf",
+  "screeningId" : null,
   "customerId" : "0e185d27-a7e5-494f-8f67-5b5176c02db0",
   "seatId" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
   "price" : 67.0,
-  "available" : true,
+  "available" : false,
   "hallName" : "Hall2",
   "movieTitle" : "Titanic",
   "screeningDate" : "2026-12-12T11:25:35.3860025"

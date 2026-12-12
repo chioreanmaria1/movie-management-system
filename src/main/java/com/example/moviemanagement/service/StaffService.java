@@ -6,7 +6,9 @@ import com.example.moviemanagement.repository.BaseRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class StaffService {
@@ -14,12 +16,14 @@ public class StaffService {
     public final BaseRepository<TechnicalOperator> technicalOperatorRepository;
     public final BaseRepository<StaffAssignment> staffAssignmentRepository;
     public final BaseRepository<Screening> screeningRepository;
+    public final BaseRepository<Hall> hallRepository;
 
-    public StaffService(BaseRepository<SupportStaff> supportStaffRepository, BaseRepository<TechnicalOperator> technicalOperatorRepository, BaseRepository<StaffAssignment> staffAssignmentRepository, BaseRepository<Screening> screeningRepository) {
+    public StaffService(BaseRepository<SupportStaff> supportStaffRepository, BaseRepository<TechnicalOperator> technicalOperatorRepository, BaseRepository<StaffAssignment> staffAssignmentRepository, BaseRepository<Screening> screeningRepository, BaseRepository<Hall> hallRepository) {
         this.supportStaffRepository = supportStaffRepository;
         this.technicalOperatorRepository = technicalOperatorRepository;
         this.staffAssignmentRepository = staffAssignmentRepository;
         this.screeningRepository = screeningRepository;
+        this.hallRepository = hallRepository;
     }
 
     private void staffValidation(Staff staff){
@@ -181,6 +185,79 @@ public class StaffService {
             }
         }
         return result;
+    }
+
+
+
+    public List<StaffAssignment> findStaffAssignmentsSorted(String sortby, boolean ascending) {
+        List<StaffAssignment> assignments = staffAssignmentRepository.findAll();
+        Comparator<StaffAssignment> comparator;
+
+        switch (sortby) {
+            case "hallName":
+                comparator = (a1, a2) -> String.CASE_INSENSITIVE_ORDER.compare(
+                        hallRepository.findById(screeningRepository.findById(a1.getScreeningId()).getHallId()).getName(),
+                        hallRepository.findById(screeningRepository.findById(a2.getScreeningId()).getHallId()).getName()
+                );
+                break;
+            case "screeningDate":
+                comparator = (a1, a2) -> screeningRepository.findById(a1.getScreeningId()).getDate().compareTo(
+                        screeningRepository.findById(a2.getScreeningId()).getDate()
+                );
+                break;
+            default:
+                throw BusinessException.getException("Invalid sortBy parameter: " + sortby);
+        }
+
+        if (ascending) {
+            return assignments.stream().sorted(comparator).collect(Collectors.toList());
+        } else {
+            return assignments.stream().sorted(comparator.reversed()).collect(Collectors.toList());
+        }
+    }
+
+    public List<SupportStaff> findSupportStaffSorted(String sortBy, boolean ascending) {
+        List<SupportStaff> supportStaffList = supportStaffRepository.findAll();
+        Comparator<SupportStaff> comparator;
+
+        switch (sortBy) {
+            case "name":
+                comparator = (s1,s2) -> String.CASE_INSENSITIVE_ORDER.compare(s1.getName(), s2.getName());
+                break;
+            case "role":
+                comparator = (s1,s2) -> String.CASE_INSENSITIVE_ORDER.compare(s1.getRole().toString(), s2.getRole().toString());
+                break;
+            default:
+                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
+        }
+
+        if (ascending) {
+            return supportStaffList.stream().sorted(comparator).collect(Collectors.toList());
+        } else {
+            return supportStaffList.stream().sorted(comparator.reversed()).collect(Collectors.toList());
+        }
+    }
+
+    public List<TechnicalOperator> findTechnicalOperatorsSorted(String sortBy, boolean ascending) {
+        List<TechnicalOperator> technicalOperators = technicalOperatorRepository.findAll();
+        Comparator<TechnicalOperator> comparator;
+
+        switch (sortBy) {
+            case "name":
+                comparator = (t1, t2) -> String.CASE_INSENSITIVE_ORDER.compare(t1.getName(), t2.getName());
+                break;
+            case "specialization":
+                comparator = (t1, t2) -> String.CASE_INSENSITIVE_ORDER.compare(t1.getSpecialization().toString(), t2.getSpecialization().toString());
+                break;
+            default:
+                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
+        }
+
+        if (ascending) {
+            return technicalOperators.stream().sorted(comparator).collect(Collectors.toList());
+        } else {
+            return technicalOperators.stream().sorted(comparator.reversed()).collect(Collectors.toList());
+        }
     }
 
 }

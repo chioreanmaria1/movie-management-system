@@ -21,8 +21,21 @@ public class SupportStaffController {
     }
 
     @GetMapping
-    public String findAllSupportStaff(Model model){
-        model.addAttribute("supportStaff", staffService.findAllSupportStaff());
+    public String findAllSupportStaff(@RequestParam(required = false) String sortBy,
+                                   @RequestParam(defaultValue = "true") boolean ascending, Model model){
+
+        if (sortBy != null && !sortBy.isBlank()) {
+            try {
+                model.addAttribute("supportStaff", staffService.findSupportStaffSorted(sortBy, ascending));
+            } catch (BusinessException e) {
+                model.addAttribute("supportStaff", staffService.findAllSupportStaff());
+                model.addAttribute("sortError", e.getMessage());
+            }
+        } else {
+            model.addAttribute("supportStaff", staffService.findAllSupportStaff());
+        }
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("ascending", ascending);
         return "supportstaff/index";
     }
 

@@ -34,14 +34,25 @@ public class CustomerController {
     }
 
     @GetMapping
-    public String findAllCustomers(Model model){
+    public String findAllCustomers(@RequestParam(required = false) String sortBy,
+                                   @RequestParam(defaultValue = "true") boolean ascending, Model model){
         List<Customer> customers = customerService.findAllCustomers();
         Map<String, Integer> ticketCounts = new HashMap<>();
         for (Customer customer : customers) {
             ticketCounts.put(customer.getId(), customerService.ticketsOfCustomer(customer.getId()));
         }
+        if (sortBy != null && !sortBy.isBlank()) {
+            try {
+                customers = bookingService.findCustomersSorted(sortBy, ascending);
+            } catch (BusinessException e) {
+                customers = customerService.findAllCustomers();
+                model.addAttribute("sortError", e.getMessage());
+            }
+        }
         model.addAttribute("customers", customers);
         model.addAttribute("ticketCounts", ticketCounts);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("ascending", ascending);
         return "customer/index";
     }
 

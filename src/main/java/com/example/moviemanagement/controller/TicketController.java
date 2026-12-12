@@ -36,13 +36,24 @@ public class TicketController {
     }
 
     @GetMapping
-    public String findAllTickets(Model model){
+    public String findAllTickets(@RequestParam(required = false) String sortBy,
+                                 @RequestParam(defaultValue = "true") boolean ascending ,
+                                 Model model){
         List<Ticket> tickets = bookingService.findAllTickets();
         Map<String, Screening> screeningsByTicketId = new HashMap<>();
         Map<String, Movie> moviesByTicketId = new HashMap<>();
         Map<String, Hall> hallsByTicketId = new HashMap<>();
         Map<String, Customer> customersByTicketId = new HashMap<>();
         Map<String, Seat> seatsByTicketId = new HashMap<>();
+
+        if (sortBy != null && !sortBy.isBlank()) {
+            try {
+                tickets = bookingService.findTicketsSorted(sortBy, ascending);
+            } catch (BusinessException e) {
+                tickets = bookingService.findAllTickets();
+                model.addAttribute("sortError", e.getMessage());
+            }
+        }
 
         for (Ticket ticket : tickets) {
             if (ticket == null) {
@@ -76,6 +87,8 @@ public class TicketController {
         model.addAttribute("hallsByTicketId", hallsByTicketId);
         model.addAttribute("customersByTicketId", customersByTicketId);
         model.addAttribute("seatsByTicketId", seatsByTicketId);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("ascending", ascending);
         return "ticket/index";
     }
 

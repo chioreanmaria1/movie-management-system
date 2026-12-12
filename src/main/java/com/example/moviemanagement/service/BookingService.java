@@ -195,10 +195,10 @@ public class BookingService {
         Comparator<Customer> comparator;
         switch (sortBy) {
             case "name":
-                comparator = Comparator.comparing(Customer::getName, String.CASE_INSENSITIVE_ORDER);
+                comparator = (c1, c2) -> String.CASE_INSENSITIVE_ORDER.compare(c1.getName(), c2.getName());
                 break;
             case "birthDate":
-                comparator = Comparator.comparing(Customer::getBirthDate);
+                comparator = (c1, c2) -> c1.getBirthDate().compareTo(c2.getBirthDate());
                 break;
             default:
                 throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
@@ -215,10 +215,10 @@ public class BookingService {
         Comparator<Ticket> comparator;
         switch (sortBy) {
             case "price":
-                comparator = Comparator.comparingDouble(Ticket::getPrice);
+                comparator = (t1, t2) -> Double.compare(t1.getPrice(), t2.getPrice());
                 break;
             case "screeningDate":
-                comparator = Comparator.comparing(Ticket::getScreeningDate);
+                comparator = (t1, t2) -> t1.getScreeningDate().compareTo(t2.getScreeningDate());
                 break;
             default:
                 throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);

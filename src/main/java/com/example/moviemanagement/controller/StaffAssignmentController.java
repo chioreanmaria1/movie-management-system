@@ -28,8 +28,23 @@ public class StaffAssignmentController {
     }
 
     @GetMapping
-    public String findAllStaffAssignments(Model model){
-        List<StaffAssignment> staffAssignments = staffService.findAllStaffAssignments();
+    public String findAllStaffAssignments(
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(defaultValue = "true") boolean ascending,
+            Model model) {
+
+        List<StaffAssignment> staffAssignments;
+        if (sortBy != null && !sortBy.isBlank()) {
+            try {
+                staffAssignments = staffService.findStaffAssignmentsSorted(sortBy, ascending);
+            } catch (BusinessException e) {
+                staffAssignments = staffService.findAllStaffAssignments();
+                model.addAttribute("sortError", e.getMessage());
+            }
+        } else {
+            staffAssignments = staffService.findAllStaffAssignments();
+        }
+
         Map<String, Screening> screeningsByAssignmentId = new HashMap<>();
         Map<String, Movie> moviesByAssignmentId = new HashMap<>();
         Map<String, Hall> hallsByAssignmentId = new HashMap<>();
@@ -80,8 +95,11 @@ public class StaffAssignmentController {
         model.addAttribute("hallsByAssignmentId", hallsByAssignmentId);
         model.addAttribute("staffByAssignmentId", staffByAssignmentId);
         model.addAttribute("staffTypesByAssignmentId", staffTypesByAssignmentId);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("ascending", ascending);
         return "staffassignment/index";
     }
+
     //adding all objects to the model for the create form
     private void populateFormModel(Model model) {
         List<Screening> screenings = cinemaService.findAllScreenings();
