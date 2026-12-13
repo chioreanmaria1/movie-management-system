@@ -1,13 +1,12 @@
 package com.example.moviemanagement.service;
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.Customer;
+import com.example.moviemanagement.model.Theatre;
 import com.example.moviemanagement.model.Ticket;
 import com.example.moviemanagement.repository.BaseRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -93,23 +92,45 @@ public class CustomerService {
         return result;
     }
 
-    //customer sorted by name or birthDate, ascending or descending
-    public List<Customer> findCustomersSorted(String sortBy, boolean ascending) {
-        Comparator<Customer> comparator;
-        switch (sortBy) {
-            case "name":
-                comparator = (c1, c2) -> String.CASE_INSENSITIVE_ORDER.compare(c1.getName(), c2.getName());
-                break;
-            case "birthDate":
-                comparator = (c1, c2) -> c1.getBirthDate().compareTo(c2.getBirthDate());
-                break;
-            default:
-                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
+    //comparators for sorting customers by name or birthDate
+    private static final Map<String, Comparator<Customer>> customerComparators = Map.of(
+            "name", Comparator.comparing(Customer::getName, String.CASE_INSENSITIVE_ORDER),
+            "birthDate", Comparator.comparing(Customer::getBirthDate)
+    );
+
+    //getComparator takes a sortField, sortType, and a map of comparators. It returns the appropriate comparator based on the sortField and sortType.
+    // If the sortField is invalid, it throws a BusinessException.
+    public <T> Comparator<T> getComparator(String sortField, String sortType, Map<String, Comparator<T>> comparatorsByField) {
+        if (sortField == null || sortField.isBlank()) {
+            return null;
         }
-        if (ascending) {
-            return customerRepository.findAll().stream().sorted(comparator).collect(Collectors.toList());
-        } else {
-            return customerRepository.findAll().stream().sorted(comparator.reversed()).collect(Collectors.toList());
+
+        Comparator<T> comparator = comparatorsByField.get(sortField);
+        if (comparator == null) {
+            throw BusinessException.getException("Invalid sortField parameter: " + sortField);
         }
+
+        return "desc".equalsIgnoreCase(sortType) ? comparator.reversed() : comparator;
     }
-}
+
+    //sortEntities takes a list of entities, a sortField, a sortType, and a map of comparators. It returns the sorted list of entities based on the provided parameters.
+    public <T> List<T> sortEntities(List<T> entities, String sortField, String sortType, Map<String, Comparator<T>> comparatorsOfEntity){
+        if (entities == null || entities.isEmpty()) {
+            return List.of();
+        }
+        Comparator<T> comparator = getComparator(sortField, sortType, comparatorsOfEntity);
+        if (comparator == null) {
+            return entities.stream()
+                    .filter(Objects::nonNull)  //elimina elementele = null
+                    .toList();
+        }
+        return entities.stream()
+                .filter(Objects::nonNull)
+                .sorted(comparator) //sorteaza dp comparatorul nostru
+                .toList();
+    }
+
+
+    //customer sorted by name or birthDate, ascending or descending
+    public List<Customer> findCustomersSorted(String sortField, boolean ascending) { return sortEntities(findAllCustomers(), sortField, ascending ? "asc" : "desc", customerComparators); }
+    }
