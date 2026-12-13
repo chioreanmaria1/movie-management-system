@@ -8,34 +8,39 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Theatres</h1>
-<p>
-    <a href="/theatres/new"> Add new theatre</a>
-    <span th:if="${sortField != null}">
-        | <a th:href="@{/theatres}">Reset sort</a>
-    </span>
-</p>
-<br>
-<!-- Formular de filtrare: păstrează sortarea curentă -->
-<form th:action="@{/theatres}" method="get">
-    <label>
-        Name:
-        <input type="text" name="name" th:value="${name}" placeholder="Search name...">
-    </label>
+<main class="theatre-page">
+    <header class="theatre-page-header">
+        <div>
+            <p class="theatre-breadcrumb">Admin Console &gt; Theatres</p>
+            <h1>Theatres</h1>
+            <p class="theatre-subtitle">Manage your cinema locations and their availability.</p>
+        </div>
+        <a class="theatre-primary-button" href="/theatres/new">+ Add new theatre</a>
+    </header>
 
-    <label>
-        City:
-        <input type="text" name="city" th:value="${city}" placeholder="Search city...">
-    </label>
+    <section class="theatre-card theatre-filter-card">
+        <form class="theatre-filter-form" th:action="@{/theatres}" method="get">
+            <label>
+                Name:
+                <input type="text" name="name" th:value="${name}" placeholder="Search name...">
+            </label>
 
-    <input type="hidden" name="sortField" th:value="${sortField}">
-    <input type="hidden" name="sortType" th:value="${sortType}">
+            <label>
+                City:
+                <input type="text" name="city" th:value="${city}" placeholder="Search city...">
+            </label>
 
-    <button type="submit">Filter</button>
-    <a th:href="@{/theatres(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
-</form>
-<br>
-<table>
+            <input type="hidden" name="sortField" th:value="${sortField}">
+            <input type="hidden" name="sortType" th:value="${sortType}">
+
+            <button type="submit">Filter</button>
+            <a th:href="@{/theatres(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+            <a th:if="${sortField != null}" th:href="@{/theatres}">Reset sort</a>
+        </form>
+    </section>
+
+    <section class="theatre-card theatre-table-card">
+    <table>
     <tr>
         <th>
             <span>name</span>
@@ -63,21 +68,27 @@
     <tr th:each="item: ${theatres}">
         <td th:text="${item.name}"></td>
         <td th:text="${item.city}"></td>
-        <td th:text="${item.available}"></td>
+        <td>
+            <span class="theatre-status"
+                  th:classappend="${item.available} ? ' theatre-status-available' : ' theatre-status-unavailable'"
+                  th:text="${item.available} ? 'Available' : 'Unavailable'"></span>
+        </td>
         <td>
             <form th:action="@{'/theatres/' +${item.id} + '/delete'}" method="post">
-                <button type="submit">Delete</button>
+                <button class="theatre-delete-button" type="submit">Delete</button>
             </form>
 
         </td>
         <td>
-            <a th:href="@{'/theatres/' + ${item.id} + '/edit'}">Edit</a>
+            <a class="theatre-action-button" th:href="@{'/theatres/' + ${item.id} + '/edit'}">Edit</a>
         </td>
         <td>
-            <a th:href="@{'/theatres/' + ${item.id}}">Details</a>
+            <a class="theatre-action-button" th:href="@{'/theatres/' + ${item.id}}">Details</a>
         </td>
     </tr>
 </table>
+    </section>
+</main>
 
 </body>
 </html>

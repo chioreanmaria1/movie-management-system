@@ -8,87 +8,99 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Seats</h1>
-<p>
-    <a href="/seats/new">Add new seat</a>
-    <span th:if="${sortField != null}">
-        | <a th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column})}">Reset sort</a>
-    </span>
-</p>
-<br>
-<form th:action="@{/seats}" method="get">
-    <label>
-        Hall:
-        <select name="hallId">
-            <option value="">All halls</option>
-            <option th:each="h : ${halls}"
-                    th:value="${h.id}"
-                    th:text="${h.name}"
-                    th:selected="${h.id == hallId}">
-            </option>
-        </select>
-    </label>
+<main class="theatre-page">
+    <header class="theatre-page-header">
+        <div>
+            <p class="theatre-breadcrumb">Admin Console &gt; Seats</p>
+            <h1>Seats</h1>
+            <p class="theatre-subtitle">Manage seating locations and availability across your halls.</p>
+        </div>
+        <a class="theatre-primary-button" th:href="@{/seats/new}">+ Add new seat</a>
+    </header>
 
-    <label>
-        Row:
-        <input type="text" name="row" th:value="${row}" placeholder="Search row...">
-    </label>
+    <section class="theatre-card theatre-filter-card">
+        <form class="theatre-filter-form" th:action="@{/seats}" method="get">
+            <label>
+                Hall:
+                <select name="hallId">
+                    <option value="">All halls</option>
+                    <option th:each="h : ${halls}"
+                            th:value="${h.id}"
+                            th:text="${h.name}"
+                            th:selected="${h.id == hallId}">
+                    </option>
+                </select>
+            </label>
 
-    <label>
-        Column:
-        <input type="text" name="column" th:value="${column}" placeholder="Search column...">
-    </label>
+            <label>
+                Row:
+                <input type="text" name="row" th:value="${row}" placeholder="Search row...">
+            </label>
 
-    <input type="hidden" name="sortField" th:value="${sortField}">
-    <input type="hidden" name="sortType" th:value="${sortType}">
+            <label>
+                Column:
+                <input type="text" name="column" th:value="${column}" placeholder="Search column...">
+            </label>
 
-    <button type="submit">Filter</button>
-    <a th:href="@{/seats(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
-</form>
-<br>
-<table border="2">
-    <tr>
-        <th>hall</th>
-        <th>
-            <span>row</span>
-            <a th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column}, sortField='row', sortType='asc')}"
-               title="Sort ascending"
-               th:style="${sortField == 'row' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column}, sortField='row', sortType='desc')}"
-               title="Sort descending"
-               th:style="${sortField == 'row' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
-        </th>
-        <th>
-            <span>column</span>
-            <a th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column}, sortField='column', sortType='asc')}"
-               title="Sort ascending"
-               th:style="${sortField == 'column' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column}, sortField='column', sortType='desc')}"
-               title="Sort descending"
-               th:style="${sortField == 'column' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
-        </th>
-        <th>available</th>
-        <th>delete</th>
-        <th>edit item</th>
-        <th>details</th>
-    </tr>
-    <tr th:each="seat: ${seats}" >
-    <td th:text="${hallsBySeatId[seat.id] != null ? hallsBySeatId[seat.id].name : 'N/A'}"></td>
-    <td th:text="${seat.row}"></td>
-    <td th:text="${seat.column}"></td>
-    <td th:text="${seat.available}"></td>
-    <td>
-        <form th:action="@{'/seats/'+${seat.id}+'/delete'}" method="post">
-            <button type="submit">Delete</button>
+            <input type="hidden" name="sortField" th:value="${sortField}">
+            <input type="hidden" name="sortType" th:value="${sortType}">
+
+            <button type="submit">Filter</button>
+            <a th:href="@{/seats(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+            <a th:if="${sortField != null}" th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column})}">Reset sort</a>
         </form>
-    </td>
-    <td>
-        <a th:href="@{'/seats/'+${seat.id}+'/edit'}">Edit</a>
-    </td>
-    <td>
-        <a th:href="@{'/seats/'+${seat.id}}">Details</a>
-    </td>
-    </tr>
-</table>
+    </section>
+
+    <section class="theatre-card theatre-table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>hall</th>
+                <th>
+                    <span>row</span>
+                    <a th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column}, sortField='row', sortType='asc')}"
+                       title="Sort ascending"
+                       th:style="${sortField == 'row' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+                    <a th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column}, sortField='row', sortType='desc')}"
+                       title="Sort descending"
+                       th:style="${sortField == 'row' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+                </th>
+                <th>
+                    <span>column</span>
+                    <a th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column}, sortField='column', sortType='asc')}"
+                       title="Sort ascending"
+                       th:style="${sortField == 'column' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+                    <a th:href="@{/seats(hallId=${hallId}, row=${row}, column=${column}, sortField='column', sortType='desc')}"
+                       title="Sort descending"
+                       th:style="${sortField == 'column' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+                </th>
+                <th>available</th>
+                <th>delete</th>
+                <th>edit item</th>
+                <th>details</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="seat: ${seats}">
+                <td th:text="${hallsBySeatId[seat.id] != null ? hallsBySeatId[seat.id].name : 'N/A'}"></td>
+                <td th:text="${seat.row}"></td>
+                <td th:text="${seat.column}"></td>
+                <td>
+                    <span class="theatre-status"
+                          th:classappend="${seat.available} ? ' theatre-status-available' : ' theatre-status-unavailable'"
+                          th:text="${seat.available} ? 'Available' : 'Unavailable'"></span>
+                </td>
+                <td>
+                    <form th:action="@{'/seats/'+${seat.id}+'/delete'}" method="post">
+                        <button class="theatre-delete-button" type="submit">Delete</button>
+                    </form>
+                </td>
+                <td><a class="theatre-action-button" th:href="@{'/seats/'+${seat.id}+'/edit'}">Edit</a></td>
+                <td><a class="theatre-action-button" th:href="@{'/seats/'+${seat.id}}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
 </body>
 </html>

@@ -8,82 +8,92 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1> Halls </h1>
-<p>
-    <a href="/halls/new">Add new hall</a>
-    <span th:if="${sortField != null}">
-        | <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity})}">Reset sort</a>
-    </span>
-</p>
+<main class="theatre-page">
+    <header class="theatre-page-header">
+        <div>
+            <p class="theatre-breadcrumb">Admin Console &gt; Halls</p>
+            <h1>Halls</h1>
+            <p class="theatre-subtitle">Manage cinema halls, capacities, and availability.</p>
+        </div>
+        <a class="theatre-primary-button" th:href="@{/halls/new}">+ Add new hall</a>
+    </header>
 
-<br>
+    <section class="theatre-card theatre-filter-card">
+        <form class="theatre-filter-form" th:action="@{/halls}" method="get">
+            <label>
+                Name:
+                <input type="text" name="name" th:value="${name}" placeholder="Search name...">
+            </label>
 
-<form th:action="@{/halls}" method="get">
-    <label>
-        Name:
-        <input type="text" name="name" th:value="${name}" placeholder="Search name...">
-    </label>
+            <label>
+                Min capacity:
+                <input type="number" name="minCapacity" th:value="${minCapacity}" min="0" placeholder="Min capacity...">
+            </label>
 
-    <label>
-        Min capacity:
-        <input type="number" name="minCapacity" th:value="${minCapacity}" min="0" placeholder="Min capacity...">
-    </label>
+            <label>
+                Max capacity:
+                <input type="number" name="maxCapacity" th:value="${maxCapacity}" min="0" placeholder="Max capacity...">
+            </label>
 
-    <label>
-        Max capacity:
-        <input type="number" name="maxCapacity" th:value="${maxCapacity}" min="0" placeholder="Max capacity...">
-    </label>
+            <input type="hidden" name="sortField" th:value="${sortField}">
+            <input type="hidden" name="sortType" th:value="${sortType}">
 
-    <input type="hidden" name="sortField" th:value="${sortField}">
-    <input type="hidden" name="sortType" th:value="${sortType}">
+            <button type="submit">Filter</button>
+            <a th:href="@{/halls(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+            <a th:if="${sortField != null}" th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity})}">Reset sort</a>
+        </form>
+    </section>
 
-    <button type="submit">Filter</button>
-    <a th:href="@{/halls(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
-</form>
-
-<br>
-<table border="2">
-    <tr>
-        <th>
-            <span>name</span>
-            <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='name', sortType='asc')}"
-               title="Sort ascending"
-               th:style="${sortField == 'name' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='name', sortType='desc')}"
-               title="Sort descending"
-               th:style="${sortField == 'name' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
-        </th>
-        <th>theatre</th>
-        <th>
-            <span>capacity</span>
-            <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='capacity', sortType='asc')}"
-               title="Sort ascending"
-               th:style="${sortField == 'capacity' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='capacity', sortType='desc')}"
-               title="Sort descending"
-               th:style="${sortField == 'capacity' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
-        </th>
-        <th>available</th>
-        <th>delete item</th>
-        <th>edit item</th>
-        <th>details</th>
-    </tr>
-    <tr th:each="item: ${halls}">
-        <td th:text="${item.name}"> Hall1 </td>
-        <td th:text="${theatresByHallId[item.id] != null ? theatresByHallId[item.id].name : 'N/A'}"></td>
-        <td th:text="${item.capacity}"> 200 </td>
-        <td th:text="${item.available}"> true </td>
-        <td>
-            <form th:action="@{'/halls/'+${item.id}+'/delete'}" method="post">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-        <td>
-            <a th:href="@{'/halls/'+${item.id}+'/edit'}">Edit</a>
-        </td>
-        <td>
-            <a th:href="@{'/halls/'+${item.id}}">Details</a>
-        </td>
-</table>
+    <section class="theatre-card theatre-table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>
+                    <span>name</span>
+                    <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='name', sortType='asc')}"
+                       title="Sort ascending"
+                       th:style="${sortField == 'name' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+                    <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='name', sortType='desc')}"
+                       title="Sort descending"
+                       th:style="${sortField == 'name' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+                </th>
+                <th>theatre</th>
+                <th>
+                    <span>capacity</span>
+                    <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='capacity', sortType='asc')}"
+                       title="Sort ascending"
+                       th:style="${sortField == 'capacity' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+                    <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='capacity', sortType='desc')}"
+                       title="Sort descending"
+                       th:style="${sortField == 'capacity' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+                </th>
+                <th>available</th>
+                <th>delete item</th>
+                <th>edit item</th>
+                <th>details</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item: ${halls}">
+                <td th:text="${item.name}">Hall1</td>
+                <td th:text="${theatresByHallId[item.id] != null ? theatresByHallId[item.id].name : 'N/A'}"></td>
+                <td th:text="${item.capacity}">200</td>
+                <td>
+                    <span class="theatre-status"
+                          th:classappend="${item.available} ? ' theatre-status-available' : ' theatre-status-unavailable'"
+                          th:text="${item.available} ? 'Available' : 'Unavailable'"></span>
+                </td>
+                <td>
+                    <form th:action="@{'/halls/'+${item.id}+'/delete'}" method="post">
+                        <button class="theatre-delete-button" type="submit">Delete</button>
+                    </form>
+                </td>
+                <td><a class="theatre-action-button" th:href="@{'/halls/'+${item.id}+'/edit'}">Edit</a></td>
+                <td><a class="theatre-action-button" th:href="@{'/halls/'+${item.id}}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
 </body>
 </html>

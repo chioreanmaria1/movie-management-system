@@ -8,83 +8,96 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Movies</h1>
-<p>
-    <a href="/movies/new">Add new movie</a>
-    <span th:if="${sortField != null}">
-        | <a th:href="@{/movies(title=${title}, genre=${genre})}">Reset sort</a>
-    </span>
-</p>
-<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: rgb(243 7 7 / 0.52); font-weight: bold;"></p>
-<br>
-<form th:action="@{/movies}" method="get">
-    <label>
-        Title:
-        <input type="text" name="title" th:value="${title}" placeholder="Search title...">
-    </label>
+<main class="theatre-page">
+    <header class="theatre-page-header">
+        <div>
+            <p class="theatre-breadcrumb">Admin Console &gt; Movies</p>
+            <h1>Movies</h1>
+            <p class="theatre-subtitle">Manage movies, genres, and durations.</p>
+        </div>
+        <a class="theatre-primary-button" th:href="@{/movies/new}">+ Add new movie</a>
+    </header>
 
-    <label>
-        Genre:
-        <select name="genre">
-            <option value="">All genres</option>
-            <option th:each="g : ${genres}"
-                    th:value="${g}"
-                    th:text="${g}"
-                    th:selected="${g == genre}">
-            </option>
-        </select>
-    </label>
+    <div class="theatre-alert alert-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
 
-    <input type="hidden" name="sortField" th:value="${sortField}">
-    <input type="hidden" name="sortType" th:value="${sortType}">
+    <section class="theatre-card theatre-filter-card">
+        <form class="theatre-filter-form" th:action="@{/movies}" method="get">
+            <label>
+                Title:
+                <input type="text" name="title" th:value="${title}" placeholder="Search title...">
+            </label>
 
-    <button type="submit">Filter</button>
-    <a th:href="@{/movies(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
-</form>
-<br>
-<table border="2">
-    <tr>
-        <th>
-            <span>title</span>
-            <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='title', sortType='asc')}"
-               title="Sort ascending"
-               th:style="${sortField == 'title' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='title', sortType='desc')}"
-               title="Sort descending"
-               th:style="${sortField == 'title' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
-        </th>
-        <th>genre</th>
-        <th>ageRestricted</th>
-        <th>
-            <span>durationMin</span>
-            <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='durationMin', sortType='asc')}"
-               title="Sort ascending"
-               th:style="${sortField == 'durationMin' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='durationMin', sortType='desc')}"
-               title="Sort descending"
-               th:style="${sortField == 'durationMin' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
-        </th>
-        <th>Delete</th>
-        <th>edit item</th>
-        <th>details</th>
-    </tr>
-    <tr th:each="movie: ${movies}">
-        <td th:text="${movie.title}"></td>
-        <td th:text="${movie.genre}"></td>
-        <td th:text="${movie.ageRestricted}"></td>
-        <td th:text="${movie.durationMin}"></td>
-        <td>
-            <form th:action="@{'/movies/'+${movie.id}+'/delete'}" method="post">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-        <td>
-            <a th:href="@{'/movies/'+${movie.id}+'/edit'}">Edit</a>
-        </td>
-        <td>
-            <a th:href="@{'/movies/'+${movie.id}}">Details</a>
-        </td>
-    </tr>
-</table>
+            <label>
+                Genre:
+                <select name="genre">
+                    <option value="">All genres</option>
+                    <option th:each="g : ${genres}"
+                            th:value="${g}"
+                            th:text="${g}"
+                            th:selected="${g == genre}">
+                    </option>
+                </select>
+            </label>
+
+            <input type="hidden" name="sortField" th:value="${sortField}">
+            <input type="hidden" name="sortType" th:value="${sortType}">
+
+            <button type="submit">Filter</button>
+            <a th:href="@{/movies(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+            <a th:if="${sortField != null}" th:href="@{/movies(title=${title}, genre=${genre})}">Reset sort</a>
+        </form>
+    </section>
+
+    <section class="theatre-card theatre-table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>
+                    <span>title</span>
+                    <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='title', sortType='asc')}"
+                       title="Sort ascending"
+                       th:style="${sortField == 'title' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+                    <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='title', sortType='desc')}"
+                       title="Sort descending"
+                       th:style="${sortField == 'title' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+                </th>
+                <th>genre</th>
+                <th>ageRestricted</th>
+                <th>
+                    <span>durationMin</span>
+                    <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='durationMin', sortType='asc')}"
+                       title="Sort ascending"
+                       th:style="${sortField == 'durationMin' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+                    <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='durationMin', sortType='desc')}"
+                       title="Sort descending"
+                       th:style="${sortField == 'durationMin' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+                </th>
+                <th>Delete</th>
+                <th>edit item</th>
+                <th>details</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="movie: ${movies}">
+                <td th:text="${movie.title}"></td>
+                <td th:text="${movie.genre}"></td>
+                <td>
+                    <span class="theatre-status"
+                          th:classappend="${movie.ageRestricted} ? ' theatre-status-unavailable' : ' theatre-status-available'"
+                          th:text="${movie.ageRestricted} ? '18+ Restricted' : 'All Ages'"></span>
+                </td>
+                <td th:text="${movie.durationMin}"></td>
+                <td>
+                    <form th:action="@{'/movies/'+${movie.id}+'/delete'}" method="post">
+                        <button class="theatre-delete-button" type="submit">Delete</button>
+                    </form>
+                </td>
+                <td><a class="theatre-action-button" th:href="@{'/movies/'+${movie.id}+'/edit'}">Edit</a></td>
+                <td><a class="theatre-action-button" th:href="@{'/movies/'+${movie.id}}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
 </body>
 </html>

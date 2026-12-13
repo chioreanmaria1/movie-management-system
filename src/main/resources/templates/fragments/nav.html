@@ -1,14 +1,27 @@
-<nav th:fragment="nav">
-    <a th:href="@{/home}">Home</a> |
-    <a th:href="@{/theatres}">Theatres</a> |
-    <a th:href="@{/halls}">Halls</a> |
-    <a th:href="@{/seats}">Seats</a> |
-    <a th:href="@{/movies}">Movies</a> |
-    <a th:href="@{/screenings}">Screenings</a> |
-    <a th:href="@{/customers}">Customers</a> |
-    <a th:href="@{/tickets}">Tickets</a> |
-    <a th:href="@{/supportstaff}">Support Staff</a> |
-    <a th:href="@{/technicaloperators}">Technical Operators</a> |
-    <a th:href="@{/staffassignments}">Staff Assignments</a>
+<nav th:fragment="nav" class="site-nav">
+    <div class="site-brand">
+        <span class="site-brand-name">CineWave</span>
+    </div>
+    <div class="site-nav-links">
+        <a th:href="@{/home}" data-nav-path="/home">Home</a>
+        <a th:href="@{/theatres}" data-nav-path="/theatres">Theatres</a>
+        <a th:href="@{/halls}" data-nav-path="/halls">Halls</a>
+        <a th:href="@{/seats}" data-nav-path="/seats">Seats</a>
+        <a th:href="@{/movies}" data-nav-path="/movies">Movies</a>
+        <a th:href="@{/screenings}" data-nav-path="/screenings">Screenings</a>
+        <a th:href="@{/customers}" data-nav-path="/customers">Customers</a>
+        <a th:href="@{/tickets}" data-nav-path="/tickets">Tickets</a>
+        <a th:href="@{/supportstaff}" data-nav-path="/supportstaff">Support Staff</a>
+        <a th:href="@{/technicaloperators}" data-nav-path="/technicaloperators">Technical Operators</a>
+        <a th:href="@{/staffassignments}" data-nav-path="/staffassignments">Staff Assignments</a>
+    </div>
+    <script>
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        document.querySelectorAll('.site-nav-links a[data-nav-path]').forEach((link) => {
+            if (currentPath === link.dataset.navPath || currentPath.startsWith(`${link.dataset.navPath}/`)) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+            }
+        });
+    </script>
 </nav>
-
