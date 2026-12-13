@@ -362,6 +362,162 @@ a:hover {
     white-space: nowrap;
 }
 
+.theatre-form-page {
+    padding: 28px 20px;
+}
+
+.theatre-form-title {
+    margin: 0;
+    color: var(--color-heading);
+    font-size: 30px;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.theatre-form-card {
+    max-width: 680px;
+    margin: 28px auto;
+    overflow: hidden;
+    border: 3px solid var(--color-primary);
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: var(--color-card-shadow);
+}
+
+.theatre-form-card-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--color-card-border);
+    background: #FDF5F0;
+}
+
+.theatre-form-card-header h2 {
+    margin: 0;
+    color: var(--color-heading);
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.theatre-form-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+}
+
+.theatre-form-global-errors {
+    margin: 0;
+}
+
+.theatre-form-global-errors p {
+    margin: 0;
+}
+
+.theatre-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.theatre-form-field > label,
+.theatre-form-availability legend {
+    color: var(--color-heading);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.theatre-required {
+    color: var(--color-delete-text);
+}
+
+.theatre-form-field input:not([type="checkbox"]),
+.theatre-form-field select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-input-border);
+    border-radius: 8px;
+    background: var(--color-card-background);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.theatre-form-field select {
+    padding-right: 12px;
+}
+
+.theatre-form-field input:not([type="checkbox"]):focus,
+.theatre-form-field select:focus {
+    border-color: var(--color-primary);
+    outline: 2px solid rgba(184, 74, 20, 0.18);
+}
+
+.theatre-form-error {
+    color: var(--color-unavailable-text);
+    font-size: 13px;
+}
+
+.theatre-form-availability {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.theatre-form-availability legend {
+    margin-bottom: 10px;
+    padding: 0;
+}
+
+.theatre-form-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.theatre-form-checkbox input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--color-primary);
+}
+
+.theatre-form-help {
+    margin: 6px 0 0 26px;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.theatre-form-card-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--color-card-border);
+    background: var(--color-card-background);
+}
+
+.theatre-form-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 9px 16px;
+    border: 1px solid var(--color-input-border);
+    border-radius: 8px;
+    background: var(--color-card-background);
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.theatre-form-cancel:hover {
+    background: var(--color-page-background);
+    color: var(--color-heading);
+    text-decoration: none;
+}
+
 @media (max-width: 760px) {
     .site-nav {
         align-items: flex-start;
@@ -376,6 +532,17 @@ a:hover {
 
     .theatre-page {
         padding: 20px;
+    }
+
+    .theatre-form-page {
+        padding: 20px;
+    }
+
+    .theatre-form-card-header,
+    .theatre-form-card-body,
+    .theatre-form-card-footer {
+        padding-right: 18px;
+        padding-left: 18px;
     }
 
     .theatre-page-header {

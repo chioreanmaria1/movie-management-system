@@ -52,4 +52,10 @@
   "theatreId" : "dc819960-5e7f-43ff-9e3e-3a9123b67c4d",
   "capacity" : 80,
   "available" : true
+}, {
+  "id" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "name" : "Hall Test",
+  "theatreId" : "36cf9ea0-545f-4fa4-ac08-13c604e86983",
+  "capacity" : 50,
+  "available" : true
 } ]

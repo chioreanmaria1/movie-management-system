@@ -88,4 +88,10 @@
   "movieId" : "67e67c6f-16db-46d6-8ee1-bd715d0498c8",
   "date" : "2026-12-13T15:25:35.3860025",
   "available" : false
+}, {
+  "id" : "581dabf1-87dc-42b4-ae79-9b9a0d5713c5",
+  "hallId" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "movieId" : "bfe9b4c6-db1e-4d08-9c86-5e76bc230652",
+  "date" : "2027-03-14T00:06:00",
+  "available" : true
 } ]

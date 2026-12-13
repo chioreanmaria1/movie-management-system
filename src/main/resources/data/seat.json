@@ -106,4 +106,16 @@
   "row" : "A",
   "column" : "1",
   "available" : true
+}, {
+  "id" : "24f7ec29-e33d-48f2-a4ac-5916c932692f",
+  "hallId" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "row" : "H",
+  "column" : "7",
+  "available" : true
+}, {
+  "id" : "24f7ec29-e33d-48f2-a4ac-5916c932692f",
+  "hallId" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "row" : "H",
+  "column" : "7",
+  "available" : true
 } ]

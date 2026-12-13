@@ -64,4 +64,10 @@
   "genre" : "COMEDY",
   "ageRestricted" : true,
   "durationMin" : 120
+}, {
+  "id" : "bfe9b4c6-db1e-4d08-9c86-5e76bc230652",
+  "title" : "Movie Test",
+  "genre" : "SCIENCE_FICTION",
+  "ageRestricted" : true,
+  "durationMin" : 45
 } ]

@@ -48,4 +48,9 @@
   "name" : "CinemaCity",
   "city" : "Satu Mare",
   "available" : true
+}, {
+  "id" : "36cf9ea0-545f-4fa4-ac08-13c604e86983",
+  "name" : "Ankora",
+  "city" : "Satu Mare",
+  "available" : true
 } ]
