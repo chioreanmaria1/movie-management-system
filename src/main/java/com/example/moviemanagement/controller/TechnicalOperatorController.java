@@ -2,6 +2,7 @@ package com.example.moviemanagement.controller;
 
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.exception.ErrorLogic;
+import com.example.moviemanagement.model.Staff;
 import com.example.moviemanagement.model.Specialization;
 import com.example.moviemanagement.model.TechnicalOperator;
 import com.example.moviemanagement.service.StaffService;
@@ -10,6 +11,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/technicaloperators")
@@ -22,17 +25,39 @@ public class TechnicalOperatorController {
 
     @GetMapping
     public String findAllTechnicalOperators(@RequestParam(required = false) String sortBy,
-                                           @RequestParam(defaultValue = "true") boolean ascending, Model model){
-        if (sortBy != null && !sortBy.isBlank()) {
+                                           @RequestParam(defaultValue = "true") boolean ascending,
+                                           @RequestParam(required = false) String name,
+                                           @RequestParam(required = false) Specialization specialization,
+                                           Model model){
+        boolean hasFilter = (name != null && !name.isBlank()) || specialization != null;
+        boolean hasSort = sortBy != null && !sortBy.isBlank();
+        List<? extends Staff> technicalOperators;
+
+        if (hasFilter && hasSort) {
             try {
-                model.addAttribute("technicalOperators", staffService.findTechnicalOperatorsSorted(sortBy, ascending));
+                technicalOperators = staffService.findFilteredSortedTechnicalOperators(
+                        name, specialization, sortBy, ascending
+                );
             } catch (BusinessException e) {
-                model.addAttribute("technicalOperators", staffService.findAllTechnicalOperators());
                 model.addAttribute("sortError", e.getMessage());
+                technicalOperators = staffService.findFilteredTechnicalOperators(name, specialization);
+            }
+        } else if (hasFilter) {
+            technicalOperators = staffService.findFilteredTechnicalOperators(name, specialization);
+        } else if (hasSort) {
+            try {
+                technicalOperators = staffService.findTechnicalOperatorsSorted(sortBy, ascending);
+            } catch (BusinessException e) {
+                model.addAttribute("sortError", e.getMessage());
+                technicalOperators = staffService.findAllTechnicalOperators();
             }
         } else {
-            model.addAttribute("technicalOperators", staffService.findAllTechnicalOperators());
+            technicalOperators = staffService.findAllTechnicalOperators();
         }
+        model.addAttribute("technicalOperators", technicalOperators);
+        model.addAttribute("specializations", Specialization.values());
+        model.addAttribute("name", name);
+        model.addAttribute("specialization", specialization);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("ascending", ascending);
         return "technicaloperator/index";

@@ -3,12 +3,19 @@ package com.example.moviemanagement.service;
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.BaseRepository;
+import com.example.moviemanagement.util.FilterUtils;
+import com.example.moviemanagement.util.SortUtils;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.function.Predicate;
 
 @Service
 public class StaffService {
@@ -18,12 +25,99 @@ public class StaffService {
     public final BaseRepository<Screening> screeningRepository;
     public final BaseRepository<Hall> hallRepository;
 
+    private static final Map<String, Comparator<SupportStaff>> supportStaffComparators = Map.of(
+            "name", Comparator.comparing(
+                    SupportStaff::getName,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            ),
+            "role", Comparator.comparing(
+                    (SupportStaff staff) -> staff.getRole() != null ? staff.getRole().toString() : null,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            )
+    );
+
+    private static final Map<String, Comparator<TechnicalOperator>> technicalOperatorComparators = Map.of(
+            "name", Comparator.comparing(
+                    TechnicalOperator::getName,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            ),
+            "specialization", Comparator.comparing(
+                    (TechnicalOperator operator) -> operator.getSpecialization() != null
+                            ? operator.getSpecialization().toString()
+                            : null,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            )
+    );
+
+    private final Map<String, Comparator<StaffAssignment>> staffAssignmentComparators = Map.of(
+            "hallName", Comparator.comparing(
+                    this::getAssignmentHallName,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            ),
+            "screeningDate", Comparator.comparing(
+                    this::getAssignmentScreeningDate,
+                    Comparator.nullsFirst(Comparator.naturalOrder())
+            )
+    );
+
     public StaffService(BaseRepository<SupportStaff> supportStaffRepository, BaseRepository<TechnicalOperator> technicalOperatorRepository, BaseRepository<StaffAssignment> staffAssignmentRepository, BaseRepository<Screening> screeningRepository, BaseRepository<Hall> hallRepository) {
         this.supportStaffRepository = supportStaffRepository;
         this.technicalOperatorRepository = technicalOperatorRepository;
         this.staffAssignmentRepository = staffAssignmentRepository;
         this.screeningRepository = screeningRepository;
         this.hallRepository = hallRepository;
+    }
+
+    private String getAssignmentHallName(StaffAssignment assignment) {
+        if (assignment.getScreeningId() == null) {
+            return null;
+        }
+        Screening screening = screeningRepository.findById(assignment.getScreeningId());
+        if (screening == null || screening.getHallId() == null) {
+            return null;
+        }
+        Hall hall = hallRepository.findById(screening.getHallId());
+        return hall == null ? null : hall.getName();
+    }
+
+    private LocalDateTime getAssignmentScreeningDate(StaffAssignment assignment) {
+        Screening screening = getAssignmentScreening(assignment);
+        return screening == null ? null : screening.getDate();
+    }
+
+    private Screening getAssignmentScreening(StaffAssignment assignment) {
+        if (assignment == null || assignment.getScreeningId() == null) {
+            return null;
+        }
+        return screeningRepository.findById(assignment.getScreeningId());
+    }
+
+    private String getAssignmentHallId(StaffAssignment assignment) {
+        Screening screening = getAssignmentScreening(assignment);
+        return screening == null ? null : screening.getHallId();
+    }
+
+    private LocalDate getAssignmentScreeningLocalDate(StaffAssignment assignment) {
+        LocalDateTime screeningDate = getAssignmentScreeningDate(assignment);
+        return screeningDate == null ? null : screeningDate.toLocalDate();
+    }
+
+    private LocalTime getAssignmentScreeningLocalTime(StaffAssignment assignment) {
+        LocalDateTime screeningDate = getAssignmentScreeningDate(assignment);
+        return screeningDate == null
+                ? null
+                : screeningDate.toLocalTime().truncatedTo(ChronoUnit.MINUTES);
+    }
+
+    private String getAssignmentStaffName(StaffAssignment assignment) {
+        if (assignment == null || assignment.getStaffId() == null) {
+            return null;
+        }
+        Staff staff = supportStaffRepository.findById(assignment.getStaffId());
+        if (staff == null) {
+            staff = technicalOperatorRepository.findById(assignment.getStaffId());
+        }
+        return staff == null ? null : staff.getName();
     }
 
     private void staffValidation(Staff staff){
@@ -211,75 +305,113 @@ public class StaffService {
 
 
 
-    public List<StaffAssignment> findStaffAssignmentsSorted(String sortby, boolean ascending) {
-        List<StaffAssignment> assignments = staffAssignmentRepository.findAll();
-        Comparator<StaffAssignment> comparator;
-
-        switch (sortby) {
-            case "hallName":
-                comparator = (a1, a2) -> String.CASE_INSENSITIVE_ORDER.compare(
-                        hallRepository.findById(screeningRepository.findById(a1.getScreeningId()).getHallId()).getName(),
-                        hallRepository.findById(screeningRepository.findById(a2.getScreeningId()).getHallId()).getName()
-                );
-                break;
-            case "screeningDate":
-                comparator = (a1, a2) -> screeningRepository.findById(a1.getScreeningId()).getDate().compareTo(
-                        screeningRepository.findById(a2.getScreeningId()).getDate()
-                );
-                break;
-            default:
-                throw BusinessException.getException("Invalid sortBy parameter: " + sortby);
-        }
-
-        if (ascending) {
-            return assignments.stream().sorted(comparator).collect(Collectors.toList());
-        } else {
-            return assignments.stream().sorted(comparator.reversed()).collect(Collectors.toList());
-        }
-    }
-
     public List<SupportStaff> findSupportStaffSorted(String sortBy, boolean ascending) {
-        List<SupportStaff> supportStaffList = supportStaffRepository.findAll();
-        Comparator<SupportStaff> comparator;
-
-        switch (sortBy) {
-            case "name":
-                comparator = (s1,s2) -> String.CASE_INSENSITIVE_ORDER.compare(s1.getName(), s2.getName());
-                break;
-            case "role":
-                comparator = (s1,s2) -> String.CASE_INSENSITIVE_ORDER.compare(s1.getRole().toString(), s2.getRole().toString());
-                break;
-            default:
-                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
-        }
-
-        if (ascending) {
-            return supportStaffList.stream().sorted(comparator).collect(Collectors.toList());
-        } else {
-            return supportStaffList.stream().sorted(comparator.reversed()).collect(Collectors.toList());
-        }
+        return SortUtils.sortEntities(supportStaffRepository.findAll(), sortBy, ascending ? "asc" : "desc", supportStaffComparators);
     }
 
     public List<TechnicalOperator> findTechnicalOperatorsSorted(String sortBy, boolean ascending) {
-        List<TechnicalOperator> technicalOperators = technicalOperatorRepository.findAll();
-        Comparator<TechnicalOperator> comparator;
+        return SortUtils.sortEntities(technicalOperatorRepository.findAll(), sortBy, ascending ? "asc" : "desc", technicalOperatorComparators);
+    }
 
-        switch (sortBy) {
-            case "name":
-                comparator = (t1, t2) -> String.CASE_INSENSITIVE_ORDER.compare(t1.getName(), t2.getName());
-                break;
-            case "specialization":
-                comparator = (t1, t2) -> String.CASE_INSENSITIVE_ORDER.compare(t1.getSpecialization().toString(), t2.getSpecialization().toString());
-                break;
-            default:
-                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
-        }
+    private Predicate<SupportStaff> getSupportStaffFilterPredicate(String name, Role role) {
+        List<Predicate<SupportStaff>> predicates = new ArrayList<>();
+        FilterUtils.addContainsIgnoreCase(predicates, SupportStaff::getName, name);
+        FilterUtils.addEqualsFilter(predicates, SupportStaff::getRole, role);
+        return FilterUtils.combinePredicates(predicates);
+    }
 
-        if (ascending) {
-            return technicalOperators.stream().sorted(comparator).collect(Collectors.toList());
-        } else {
-            return technicalOperators.stream().sorted(comparator.reversed()).collect(Collectors.toList());
-        }
+    public List<SupportStaff> findFilteredSupportStaff(String name, Role role) {
+        return supportStaffRepository.findAll().stream()
+                .filter(getSupportStaffFilterPredicate(name, role))
+                .toList();
+    }
+
+    public List<SupportStaff> findFilteredSortedSupportStaff(
+            String name, Role role, String sortBy, boolean ascending
+    ) {
+        return SortUtils.sortEntities(
+                findFilteredSupportStaff(name, role),
+                sortBy,
+                ascending ? "asc" : "desc",
+                supportStaffComparators
+        );
+    }
+
+    private Predicate<TechnicalOperator> getTechnicalOperatorFilterPredicate(
+            String name, Specialization specialization
+    ) {
+        List<Predicate<TechnicalOperator>> predicates = new ArrayList<>();
+        FilterUtils.addContainsIgnoreCase(predicates, TechnicalOperator::getName, name);
+        FilterUtils.addEqualsFilter(predicates, TechnicalOperator::getSpecialization, specialization);
+        return FilterUtils.combinePredicates(predicates);
+    }
+
+    public List<TechnicalOperator> findFilteredTechnicalOperators(
+            String name, Specialization specialization
+    ) {
+        return technicalOperatorRepository.findAll().stream()
+                .filter(getTechnicalOperatorFilterPredicate(name, specialization))
+                .toList();
+    }
+
+    public List<TechnicalOperator> findFilteredSortedTechnicalOperators(
+            String name, Specialization specialization, String sortBy, boolean ascending
+    ) {
+        return SortUtils.sortEntities(
+                findFilteredTechnicalOperators(name, specialization),
+                sortBy,
+                ascending ? "asc" : "desc",
+                technicalOperatorComparators
+        );
+    }
+
+    public List<StaffAssignment> findStaffAssignmentsSorted(String sortBy, boolean ascending) {
+        return SortUtils.sortEntities(findAllStaffAssignments(), sortBy, ascending ? "asc" : "desc", staffAssignmentComparators);
+    }
+
+    private Predicate<StaffAssignment> getStaffAssignmentFilterPredicate(
+            String hallId,
+            LocalDate screeningDate,
+            LocalTime screeningTime,
+            String staffName
+    ) {
+        List<Predicate<StaffAssignment>> predicates = new ArrayList<>();
+        FilterUtils.addEqualsFilter(predicates, this::getAssignmentHallId, hallId);
+        FilterUtils.addEqualsFilter(predicates, this::getAssignmentScreeningLocalDate, screeningDate);
+        FilterUtils.addEqualsFilter(
+                predicates,
+                this::getAssignmentScreeningLocalTime,
+                screeningTime == null ? null : screeningTime.truncatedTo(ChronoUnit.MINUTES)
+        );
+        FilterUtils.addContainsIgnoreCase(predicates, this::getAssignmentStaffName, staffName);
+        return FilterUtils.combinePredicates(predicates);
+    }
+
+    public List<StaffAssignment> findFilteredStaffAssignments(
+            String hallId,
+            LocalDate screeningDate,
+            LocalTime screeningTime,
+            String staffName
+    ) {
+        return findAllStaffAssignments().stream()
+                .filter(getStaffAssignmentFilterPredicate(hallId, screeningDate, screeningTime, staffName))
+                .toList();
+    }
+
+    public List<StaffAssignment> findFilteredSortedStaffAssignments(
+            String hallId,
+            LocalDate screeningDate,
+            LocalTime screeningTime,
+            String staffName,
+            String sortBy,
+            boolean ascending
+    ) {
+        return SortUtils.sortEntities(
+                findFilteredStaffAssignments(hallId, screeningDate, screeningTime, staffName),
+                sortBy,
+                ascending ? "asc" : "desc",
+                staffAssignmentComparators
+        );
     }
 
 }

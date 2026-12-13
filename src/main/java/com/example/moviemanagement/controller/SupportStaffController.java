@@ -3,6 +3,7 @@ package com.example.moviemanagement.controller;
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Role;
+import com.example.moviemanagement.model.Staff;
 import com.example.moviemanagement.model.SupportStaff;
 import com.example.moviemanagement.service.StaffService;
 import jakarta.validation.Valid;
@@ -10,6 +11,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/supportstaff")
@@ -22,18 +25,37 @@ public class SupportStaffController {
 
     @GetMapping
     public String findAllSupportStaff(@RequestParam(required = false) String sortBy,
-                                   @RequestParam(defaultValue = "true") boolean ascending, Model model){
+                                   @RequestParam(defaultValue = "true") boolean ascending,
+                                   @RequestParam(required = false) String name,
+                                   @RequestParam(required = false) Role role,
+                                   Model model){
+        boolean hasFilter = (name != null && !name.isBlank()) || role != null;
+        boolean hasSort = sortBy != null && !sortBy.isBlank();
+        List<? extends Staff> supportStaff;
 
-        if (sortBy != null && !sortBy.isBlank()) {
+        if (hasFilter && hasSort) {
             try {
-                model.addAttribute("supportStaff", staffService.findSupportStaffSorted(sortBy, ascending));
+                supportStaff = staffService.findFilteredSortedSupportStaff(name, role, sortBy, ascending);
             } catch (BusinessException e) {
-                model.addAttribute("supportStaff", staffService.findAllSupportStaff());
                 model.addAttribute("sortError", e.getMessage());
+                supportStaff = staffService.findFilteredSupportStaff(name, role);
+            }
+        } else if (hasFilter) {
+            supportStaff = staffService.findFilteredSupportStaff(name, role);
+        } else if (hasSort) {
+            try {
+                supportStaff = staffService.findSupportStaffSorted(sortBy, ascending);
+            } catch (BusinessException e) {
+                model.addAttribute("sortError", e.getMessage());
+                supportStaff = staffService.findAllSupportStaff();
             }
         } else {
-            model.addAttribute("supportStaff", staffService.findAllSupportStaff());
+            supportStaff = staffService.findAllSupportStaff();
         }
+        model.addAttribute("supportStaff", supportStaff);
+        model.addAttribute("roles", Role.values());
+        model.addAttribute("name", name);
+        model.addAttribute("role", role);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("ascending", ascending);
         return "supportstaff/index";

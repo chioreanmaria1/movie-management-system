@@ -11,6 +11,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,10 +33,35 @@ public class StaffAssignmentController {
     public String findAllStaffAssignments(
             @RequestParam(required = false) String sortBy,
             @RequestParam(defaultValue = "true") boolean ascending,
+            @RequestParam(required = false) String hallId,
+            @RequestParam(required = false) LocalDate screeningDate,
+            @RequestParam(required = false) LocalTime screeningTime,
+            @RequestParam(required = false) String staffName,
             Model model) {
 
         List<StaffAssignment> staffAssignments;
-        if (sortBy != null && !sortBy.isBlank()) {
+        boolean hasFilter = (hallId != null && !hallId.isBlank())
+                || screeningDate != null
+                || screeningTime != null
+                || (staffName != null && !staffName.isBlank());
+        boolean hasSort = sortBy != null && !sortBy.isBlank();
+
+        if (hasFilter && hasSort) {
+            try {
+                staffAssignments = staffService.findFilteredSortedStaffAssignments(
+                        hallId, screeningDate, screeningTime, staffName, sortBy, ascending
+                );
+            } catch (BusinessException e) {
+                model.addAttribute("sortError", e.getMessage());
+                staffAssignments = staffService.findFilteredStaffAssignments(
+                        hallId, screeningDate, screeningTime, staffName
+                );
+            }
+        } else if (hasFilter) {
+            staffAssignments = staffService.findFilteredStaffAssignments(
+                    hallId, screeningDate, screeningTime, staffName
+            );
+        } else if (hasSort) {
             try {
                 staffAssignments = staffService.findStaffAssignmentsSorted(sortBy, ascending);
             } catch (BusinessException e) {
@@ -95,6 +122,19 @@ public class StaffAssignmentController {
         model.addAttribute("hallsByAssignmentId", hallsByAssignmentId);
         model.addAttribute("staffByAssignmentId", staffByAssignmentId);
         model.addAttribute("staffTypesByAssignmentId", staffTypesByAssignmentId);
+        List<Hall> halls = cinemaService.findAllHalls();
+        Map<String, Theatre> theatresById = new HashMap<>();
+        for (Theatre theatre : cinemaService.findAllTheatres()) {
+            if (theatre != null && theatre.getId() != null) {
+                theatresById.put(theatre.getId(), theatre);
+            }
+        }
+        model.addAttribute("halls", halls);
+        model.addAttribute("theatresById", theatresById);
+        model.addAttribute("hallId", hallId);
+        model.addAttribute("screeningDate", screeningDate);
+        model.addAttribute("screeningTime", screeningTime);
+        model.addAttribute("staffName", staffName);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("ascending", ascending);
         return "staffassignment/index";

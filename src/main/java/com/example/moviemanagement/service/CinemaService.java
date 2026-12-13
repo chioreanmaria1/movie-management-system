@@ -3,6 +3,7 @@ package com.example.moviemanagement.service;
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.*;
+import com.example.moviemanagement.util.SortUtils;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -11,8 +12,9 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.Predicate;
+
+import static com.example.moviemanagement.util.FilterUtils.*;
 
 
 @Service
@@ -629,83 +631,26 @@ public class CinemaService {
             "durationMin", Comparator.comparingInt(Movie::getDurationMin)
     );
 
-    //pentru a nu duplica cod, am facut o metoda generica care returneaza un comparator
-    public <T> Comparator<T> getComparator(String sortField, String sortType, Map<String, Comparator<T>> comparatorsByField) {
-        if (sortField == null || sortField.isBlank()) {
-            return null;
-        }
-
-        Comparator<T> comparator = comparatorsByField.get(sortField); //returneaza comparator pt field ul dat (get e o metoda a interfetei Map, cauta in map cheia sortField si intoarce valoarea asociata ei, adica un Comparator)
-        if (comparator == null) {
-            throw BusinessException.getException("Invalid sortField parameter: " + sortField);
-        }
-
-        return "desc".equalsIgnoreCase(sortType) ? comparator.reversed() : comparator;
-    }
-
-    //pt a nu duplica cod, am facut o functie generica de sortEntity
-    public <T> List<T> sortEntities(List<T> entities, String sortField, String sortType, Map<String, Comparator<T>> comparatorsOfEntity){
-        if (entities == null || entities.isEmpty()) {
-            return List.of();
-        }
-        Comparator<T> comparator = getComparator(sortField, sortType, comparatorsOfEntity);  //apelam functia care ne returneaza comparatorul de care avem nevoie
-        if (comparator == null) {
-            return entities.stream()
-                    .filter(Objects::nonNull)  //elimina elementele = null
-                    .toList();
-        }
-        return entities.stream()
-                .filter(Objects::nonNull)
-                .sorted(comparator) //sorteaza dp comparatorul nostru
-                .toList();
-    }
-
     public List<Theatre> findAllTheatresSorted(String sortField, String sortType){
-        return sortEntities(findAllTheatres(), sortField, sortType, theatreComparators);
+        return SortUtils.sortEntities(findAllTheatres(), sortField, sortType, theatreComparators);
     }
 
     public List<Hall> findAllHallsSorted(String sortField, String sortType){
-        return sortEntities(findAllHalls(), sortField, sortType, hallComparators);
+        return SortUtils.sortEntities(findAllHalls(), sortField, sortType, hallComparators);
     }
 
     public List<Seat> findAllSeatsSorted(String sortField, String sortType){
-        return sortEntities(findAllSeats(), sortField, sortType, seatComparators);
+        return SortUtils.sortEntities(findAllSeats(), sortField, sortType, seatComparators);
     }
 
     public List<Screening> findAllScreeningsSorted(String sortField, String sortType){
-        return sortEntities(findAllScreenings(), sortField, sortType, screeningComparators);
+        return SortUtils.sortEntities(findAllScreenings(), sortField, sortType, screeningComparators);
     }
 
     public List<Movie> findAllMoviesSorted(String sortField, String sortType){
-        return sortEntities(findAllMovies(), sortField, sortType, movieComparators);
+        return SortUtils.sortEntities(findAllMovies(), sortField, sortType, movieComparators);
     }
 
-    public <T> Predicate<T> combinePredicates(List<Predicate<T>> predicates){
-        if(predicates == null || predicates.isEmpty()){  //nu exista niciun filtru adaugat
-            return item -> true;  //o expresie lambda, item e o instanta a tipului T (de ex "Theatre"); este o regulă de filtrare care spune: „lasă să treacă orice obiect (item)
-        }
-        return predicates.stream()
-                .filter(Objects::nonNull)
-                .reduce(item -> true, Predicate::and);//le combina pe toate pornind de la true
-    }
-
-    public <T> void addContainsIgnoreCase(List<Predicate<T>> predicates, Function<T,String> getter, String searchedTerm){
-        if (searchedTerm == null || searchedTerm.isBlank()) {
-            return;
-        }
-        String modifiedTerm = searchedTerm.trim().toLowerCase();
-        predicates.add(item->{String value = getter.apply(item); return value!=null && value.toLowerCase().contains(modifiedTerm);});
-    }
-
-    public <T, V> void addEqualsFilter(List<Predicate<T>> predicates, Function<T, V> getter, V target) {
-        if (target == null) {
-            return;
-        }
-        if (target instanceof String str && str.isBlank()) {
-            return;
-        }
-        predicates.add(item -> Objects.equals(getter.apply(item), target));
-    }
 
     private Predicate<Theatre> getFilterPredicate(String name, String city) {
         List<Predicate<Theatre>> predicates = new ArrayList<>();
@@ -721,12 +666,12 @@ public class CinemaService {
     }
 
     public List<Theatre> findAllFilteredSortedTheatres(String name, String city, String sortBy, String sortType) {
-        return sortEntities(findFilteredTheatres(name, city), sortBy, sortType, theatreComparators);
+        return SortUtils.sortEntities(findFilteredTheatres(name, city), sortBy, sortType, theatreComparators);
     }
 
     public List<Theatre> findAllFilterdSortedTheatres(String name, String city, String sortBy, String sortType) {
         List<Theatre> filtered = findFilteredTheatres(name, city);
-        return sortEntities(filtered, sortBy, sortType, theatreComparators);
+        return SortUtils.sortEntities(filtered, sortBy, sortType, theatreComparators);
     }
 
 
@@ -749,7 +694,7 @@ public class CinemaService {
     }
 
     public List<Hall> findAllFilteredSortedHalls(String name, Integer minCapacity, Integer maxCapacity, String sortBy, String sortType) {
-        return sortEntities(findFilteredHalls(name, minCapacity, maxCapacity), sortBy, sortType, hallComparators);
+        return SortUtils.sortEntities(findFilteredHalls(name, minCapacity, maxCapacity), sortBy, sortType, hallComparators);
     }
 
     private Predicate<Seat> getSeatFilterPredicate(String hallId, String row, String column) {
@@ -767,7 +712,7 @@ public class CinemaService {
     }
 
     public List<Seat> findAllFilteredSortedSeats(String hallId, String row, String column, String sortField, String sortType) {
-        return sortEntities(findFilteredSeats(hallId, row, column), sortField, sortType,seatComparators);
+        return SortUtils.sortEntities(findFilteredSeats(hallId, row, column), sortField, sortType,seatComparators);
     }
 
     private Predicate<Screening> getScreeningFilterPredicate(String movie, String theatreId) {
@@ -803,7 +748,7 @@ public class CinemaService {
     }
 
     public List<Screening> findAllFilteredSortedScreenings(String movie, String theatreId, String sortField, String sortType) {
-        return sortEntities(findFilteredScreenings(movie, theatreId), sortField, sortType, screeningComparators);
+        return SortUtils.sortEntities(findFilteredScreenings(movie, theatreId), sortField, sortType, screeningComparators);
     }
 
     private Predicate<Movie> getMovieFilterPredicate(String title, Genre genre) {
@@ -820,6 +765,6 @@ public class CinemaService {
     }
 
     public List<Movie> findAllFilteredSortedMovies(String title, Genre genre, String sortField, String sortType) {
-        return sortEntities(findFilteredMovies(title, genre), sortField, sortType, movieComparators);
+        return SortUtils.sortEntities(findFilteredMovies(title, genre), sortField, sortType, movieComparators);
     }
 }

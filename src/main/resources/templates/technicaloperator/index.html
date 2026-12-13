@@ -10,36 +10,61 @@
 
 <h1>Technical Operators</h1>
 <a th:href="@{/technicaloperators/new}">Add new technical operator</a>
-<span th:if="${sortBy != null}">
-    | <a th:href="@{/technicaloperators}">Reset sort</a>
+<span th:if="${sortBy != null and !sortBy.isBlank()}">
+    | <a th:href="@{/technicaloperators(name=${name}, specialization=${specialization})}">Reset sort</a>
 </span>
 
 <p th:if="${sortError != null}" th:text="${sortError}" style="color: red;"></p>
 
+<form th:action="@{/technicaloperators}" method="get">
+    <label>
+        Name:
+        <input type="text" name="name" th:value="${name}">
+    </label>
+
+    <label>
+        Specialization:
+        <select name="specialization">
+            <option value="">All specializations</option>
+            <option th:each="s : ${specializations}"
+                    th:value="${s}"
+                    th:text="${s}"
+                    th:selected="${s == specialization}">
+            </option>
+        </select>
+    </label>
+
+    <input type="hidden" name="sortBy" th:value="${sortBy}">
+    <input type="hidden" name="ascending" th:value="${ascending}">
+
+    <button type="submit">Filter</button>
+    <a th:href="@{/technicaloperators(sortBy=${sortBy}, ascending=${ascending})}">Clear filters</a>
+</form>
+<br>
 <table border="2">
     <tr>
         <th>
             name
             <span th:if="${sortBy == 'name' and ascending}" style="color: black;">&#9650;</span>
             <a th:unless="${sortBy == 'name' and ascending}"
-               th:href="@{/technicaloperators(sortBy='name', ascending=true)}"
+               th:href="@{/technicaloperators(name=${name}, specialization=${specialization}, sortBy='name', ascending=true)}"
                style="text-decoration: none;">&#9650;</a>
 
             <span th:if="${sortBy == 'name' and !ascending}" style="color: black;">&#9660;</span>
             <a th:unless="${sortBy == 'name' and !ascending}"
-               th:href="@{/technicaloperators(sortBy='name', ascending=false)}"
+               th:href="@{/technicaloperators(name=${name}, specialization=${specialization}, sortBy='name', ascending=false)}"
                style="text-decoration: none;">&#9660;</a>
         </th>
         <th>
             specialization
             <span th:if="${sortBy == 'specialization' and ascending}" style="color: black;">&#9650;</span>
             <a th:unless="${sortBy == 'specialization' and ascending}"
-               th:href="@{/technicaloperators(sortBy='specialization', ascending=true)}"
+               th:href="@{/technicaloperators(name=${name}, specialization=${specialization}, sortBy='specialization', ascending=true)}"
                style="text-decoration: none;">&#9650;</a>
 
             <span th:if="${sortBy == 'specialization' and !ascending}" style="color: black;">&#9660;</span>
             <a th:unless="${sortBy == 'specialization' and !ascending}"
-               th:href="@{/technicaloperators(sortBy='specialization', ascending=false)}"
+               th:href="@{/technicaloperators(name=${name}, specialization=${specialization}, sortBy='specialization', ascending=false)}"
                style="text-decoration: none;">&#9660;</a>
         </th>
         <th>delete item</th>

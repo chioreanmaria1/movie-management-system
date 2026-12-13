@@ -3,11 +3,16 @@ package com.example.moviemanagement.service;
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.BaseRepository;
+import com.example.moviemanagement.util.FilterUtils;
+import com.example.moviemanagement.util.SortUtils;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 @Service
 public class BookingService {
@@ -17,6 +22,13 @@ public class BookingService {
     private final BaseRepository<Seat> seatRepository;
     private final BaseRepository<Movie> movieRepository;
 
+    private final Map<String, Comparator<Ticket>> ticketComparators = Map.of(
+            "price", Comparator.comparingDouble(Ticket::getPrice),
+            "screeningDate", Comparator.comparing(
+                    this::getScreeningDate,
+                    Comparator.nullsFirst(Comparator.naturalOrder())
+            )
+    );
 
     public BookingService(BaseRepository<Customer> customerRepository, BaseRepository<Ticket> ticketRepository, BaseRepository<Screening> screeningRepository, BaseRepository<Seat> seatRepository, BaseRepository<Movie> movieRepository) {
         this.customerRepository = customerRepository;
@@ -24,6 +36,14 @@ public class BookingService {
         this.screeningRepository = screeningRepository;
         this.seatRepository = seatRepository;
         this.movieRepository = movieRepository;
+    }
+
+    private LocalDateTime getScreeningDate(Ticket ticket) {
+        if (ticket.getScreeningId() == null) {
+            return null;
+        }
+        Screening screening = screeningRepository.findById(ticket.getScreeningId());
+        return screening == null ? null : screening.getDate();
     }
 
     private void ticketValidation(Ticket ticket){
@@ -161,49 +181,109 @@ public class BookingService {
         return availableSeats;
     }
 
-    //customer sorted by name or birthDate, ascending or descending
-    public List<Customer> findCustomersSorted(String sortBy, boolean ascending) {
-        Comparator<Customer> comparator;
-        switch (sortBy) {
-            case "name":
-                comparator = (c1, c2) -> String.CASE_INSENSITIVE_ORDER.compare(c1.getName(), c2.getName());
-                break;
-            case "birthDate":
-                comparator = (c1, c2) -> c1.getBirthDate().compareTo(c2.getBirthDate());
-                break;
-            default:
-                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
-        }
-        if (ascending) {
-            return customerRepository.findAll().stream().sorted(comparator).collect(Collectors.toList());
-        } else {
-            return customerRepository.findAll().stream().sorted(comparator.reversed()).collect(Collectors.toList());
-        }
-    }
 
     //ticket sorted by price or screeningDate, ascending or descending
     public List<Ticket> findTicketsSorted(String sortBy, boolean ascending) {
-        Comparator<Ticket> comparator;
-        switch (sortBy) {
-            case "price":
-                comparator = Comparator.comparingDouble(Ticket::getPrice);
-                break;
-            case "screeningDate":
-                comparator = Comparator.comparing(ticket -> {
-                    Screening screening = ticket.getScreeningId() == null
-                            ? null
-                            : screeningRepository.findById(ticket.getScreeningId());
-                    return screening == null ? null : screening.getDate();
-                }, Comparator.nullsFirst(Comparator.naturalOrder()));
-                break;
-            default:
-                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
+        return SortUtils.sortEntities(findAllTickets(), sortBy, ascending ? "asc" : "desc", ticketComparators);
+    }
+
+
+    private Predicate<Ticket> getTicketFilterPredicate(
+            LocalDate screeningDate,
+            LocalTime screeningTime,
+            String row,
+            String column,
+            Double minPrice,
+            Double maxPrice,
+            Boolean available
+    ) {
+        List<Predicate<Ticket>> predicates = new ArrayList<>();
+        if (screeningDate != null) {
+            predicates.add(ticket -> {
+                if (ticket.getScreeningId() == null) {
+                    return false;
+                }
+                Screening screening = screeningRepository.findById(ticket.getScreeningId());
+                return screening != null
+                        && screening.getDate() != null
+                        && screening.getDate().toLocalDate().equals(screeningDate);
+            });
         }
-        if (ascending) {
-            comparator = comparator.reversed();
+        if (screeningTime != null) {
+            predicates.add(ticket -> {
+                if (ticket.getScreeningId() == null) {
+                    return false;
+                }
+                Screening screening = screeningRepository.findById(ticket.getScreeningId());
+                return screening != null
+                        && screening.getDate() != null
+                        && screening.getDate().toLocalTime().truncatedTo(ChronoUnit.MINUTES)
+                        .equals(screeningTime.truncatedTo(ChronoUnit.MINUTES));
+            });
         }
-        return ticketRepository.findAll().stream().sorted(comparator.reversed()).collect(Collectors.toList());
+        if (row != null && !row.isBlank()) {
+            predicates.add(ticket -> {
+                if (ticket.getSeatId() == null) {
+                    return false;
+                }
+                Seat seat = seatRepository.findById(ticket.getSeatId());
+                return seat != null
+                        && seat.getRow() != null
+                        && seat.getRow().toLowerCase().contains(row.trim().toLowerCase());
+            });
+        }
+        if (column != null && !column.isBlank()) {
+            predicates.add(ticket -> {
+                if (ticket.getSeatId() == null) {
+                    return false;
+                }
+                Seat seat = seatRepository.findById(ticket.getSeatId());
+                return seat != null
+                        && seat.getColumn() != null
+                        && seat.getColumn().toLowerCase().contains(column.trim().toLowerCase());
+            });
+        }
+        if (minPrice != null) {
+            predicates.add(ticket -> ticket.getPrice() >= minPrice);
+        }
+        if (maxPrice != null) {
+            predicates.add(ticket -> ticket.getPrice() <= maxPrice);
+        }
+        FilterUtils.addEqualsFilter(predicates, Ticket::isAvailable, available);
+        return FilterUtils.combinePredicates(predicates);
+    }
+
+    public List<Ticket> findFilteredTickets(
+            LocalDate screeningDate,
+            LocalTime screeningTime,
+            String row,
+            String column,
+            Double minPrice,
+            Double maxPrice,
+            Boolean available
+    ) {
+        return findAllTickets().stream()
+                .filter(getTicketFilterPredicate(
+                        screeningDate, screeningTime, row, column, minPrice, maxPrice, available))
+                .toList();
+    }
+
+    public List<Ticket> findFilteredSortedTickets(
+            LocalDate screeningDate,
+            LocalTime screeningTime,
+            String row,
+            String column,
+            Double minPrice,
+            Double maxPrice,
+            Boolean available,
+            String sortBy,
+            boolean ascending
+    ) {
+        return SortUtils.sortEntities(
+                findFilteredTickets(screeningDate, screeningTime, row, column, minPrice, maxPrice, available),
+                sortBy,
+                ascending ? "asc" : "desc",
+                ticketComparators
+        );
     }
 }
-
-

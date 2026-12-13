@@ -16,6 +16,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,21 +36,42 @@ public class CustomerController {
 
     @GetMapping
     public String findAllCustomers(@RequestParam(required = false) String sortBy,
-                                   @RequestParam(defaultValue = "true") boolean ascending, Model model){
+                                   @RequestParam(defaultValue = "true") boolean ascending, Model model,
+                                   @RequestParam(required = false) String name,
+                                   @RequestParam(required = false) Integer birthYear) {
         List<Customer> customers = customerService.findAllCustomers();
         Map<String, Integer> ticketCounts = new HashMap<>();
+        boolean hasFilter = (name != null && !name.isBlank())
+                || (birthYear != null);
+        boolean hasSort = sortBy != null && !sortBy.isBlank();
+
         for (Customer customer : customers) {
             ticketCounts.put(customer.getId(), customerService.ticketsOfCustomer(customer.getId()));
         }
-        if (sortBy != null && !sortBy.isBlank()) {
+
+        if (hasFilter && hasSort) {
             try {
-                customers = bookingService.findCustomersSorted(sortBy, ascending);
+                customers = customerService.findFilteredSortedCustomers(name, birthYear, sortBy, ascending);
             } catch (BusinessException e) {
-                customers = customerService.findAllCustomers();
+                model.addAttribute("sortError", e.getMessage());
+                customers = customerService.findFilteredCustomers(name, birthYear);
+            }
+        } else if (hasFilter) {
+            customers = customerService.findFilteredCustomers(name, birthYear);
+        } else if (hasSort) {
+            try {
+                customers = customerService.findCustomersSorted(sortBy, ascending);
+            } catch (BusinessException e) {
                 model.addAttribute("sortError", e.getMessage());
             }
+        } else {
+            customers = customerService.findAllCustomers();
         }
+
+
         model.addAttribute("customers", customers);
+        model.addAttribute("name", name);
+        model.addAttribute("birthYear", birthYear);
         model.addAttribute("ticketCounts", ticketCounts);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("ascending", ascending);

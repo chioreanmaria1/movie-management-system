@@ -10,36 +10,61 @@
 
 <h1>Support Staff</h1>
 <a th:href="@{/supportstaff/new}">Add new support staff</a>
-<span th:if="${sortBy != null}">
-    | <a th:href="@{/supportstaff}">Reset sort</a>
+<span th:if="${sortBy != null and !sortBy.isBlank()}">
+    | <a th:href="@{/supportstaff(name=${name}, role=${role})}">Reset sort</a>
 </span>
 
 <p th:if="${sortError != null}" th:text="${sortError}" style="color: red;"></p>
 
+<form th:action="@{/supportstaff}" method="get">
+    <label>
+        Name:
+        <input type="text" name="name" th:value="${name}">
+    </label>
+
+    <label>
+        Role:
+        <select name="role">
+            <option value="">All roles</option>
+            <option th:each="r : ${roles}"
+                    th:value="${r}"
+                    th:text="${r}"
+                    th:selected="${r == role}">
+            </option>
+        </select>
+    </label>
+
+    <input type="hidden" name="sortBy" th:value="${sortBy}">
+    <input type="hidden" name="ascending" th:value="${ascending}">
+
+    <button type="submit">Filter</button>
+    <a th:href="@{/supportstaff(sortBy=${sortBy}, ascending=${ascending})}">Clear filters</a>
+</form>
+<br>
 <table border="2">
     <tr>
         <th>
             name
             <span th:if="${sortBy == 'name' and ascending}" style="color: black;">&#9650;</span>
             <a th:unless="${sortBy == 'name' and ascending}"
-               th:href="@{/supportstaff(sortBy='name', ascending=true)}"
+               th:href="@{/supportstaff(name=${name}, role=${role}, sortBy='name', ascending=true)}"
                style="text-decoration: none;">&#9650;</a>
 
             <span th:if="${sortBy == 'name' and !ascending}" style="color: black;">&#9660;</span>
             <a th:unless="${sortBy == 'name' and !ascending}"
-               th:href="@{/supportstaff(sortBy='name', ascending=false)}"
+               th:href="@{/supportstaff(name=${name}, role=${role}, sortBy='name', ascending=false)}"
                style="text-decoration: none;">&#9660;</a>
         </th>
         <th>
             role
             <span th:if="${sortBy == 'role' and ascending}" style="color: black;">&#9650;</span>
             <a th:unless="${sortBy == 'role' and ascending}"
-               th:href="@{/supportstaff(sortBy='role', ascending=true)}"
+               th:href="@{/supportstaff(name=${name}, role=${role}, sortBy='role', ascending=true)}"
                style="text-decoration: none;">&#9650;</a>
 
             <span th:if="${sortBy == 'role' and !ascending}" style="color: black;">&#9660;</span>
             <a th:unless="${sortBy == 'role' and !ascending}"
-               th:href="@{/supportstaff(sortBy='role', ascending=false)}"
+               th:href="@{/supportstaff(name=${name}, role=${role}, sortBy='role', ascending=false)}"
                style="text-decoration: none;">&#9660;</a>
         </th>
         <th>delete item</th>
