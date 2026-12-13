@@ -3,19 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <title>Support Staff details</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
     <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Support Staff details</h1>
-<dl th:if="${supportStaff != null}">
+<main class="entity-detail-page">
+    <h1 class="entity-detail-header">Support Staff details</h1>
 
-    <dt>Name:</dt>
-    <dd th:text="${supportStaff.name}"></dd>
-
-    <dt>Role:</dt>
-    <dd th:text="${supportStaff.role}"></dd>
-</dl>
+    <section class="entity-detail-card" th:if="${supportStaff != null}">
+        <h2 class="entity-detail-card-title">General Information</h2>
+        <dl class="entity-detail-information">
+            <div class="entity-detail-information-item">
+                <dt>Name</dt>
+                <dd th:text="${supportStaff.name}"></dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Role</dt>
+                <dd th:text="${supportStaff.role}"></dd>
+            </div>
+        </dl>
+    </section>
+</main>
 </body>
 </html>

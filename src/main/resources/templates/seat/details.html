@@ -3,29 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <title>Seat details</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
     <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Seat details:</h1>
-<dl>
-    <dt>Id:</dt>
-    <dd th:text="${seat.id}"></dd>
-    <dt>Hall:</dt>
-    <dd>
-         <span th:if="${hall != null}">
-            <span th:text="${hall.name}"></span> -
-            <a th:href="@{'/halls/' + ${hall.id}}">View details</a>
-        </span>
-    </dd>
-    <dt>Row:</dt>
-    <dd th:text="${seat.row}"></dd>
-    <dt>Column:</dt>
-    <dd th:text="${seat.column}"></dd>
-    <dt>Status:</dt>
-    <dd th:text="${seat.available} ? 'Available' : 'Unavailable'"></dd>
-</dl>
+<main class="entity-detail-page">
+    <h1 class="entity-detail-header">Seat details</h1>
 
+    <section class="entity-detail-card">
+        <h2 class="entity-detail-card-title">General Information</h2>
+        <dl class="entity-detail-information">
+            <div class="entity-detail-information-item">
+                <dt>Hall</dt>
+                <dd>
+                    <span th:if="${hall != null}">
+                        <span th:text="${hall.name}"></span> -
+                        <a th:href="@{'/halls/' + ${hall.id}}">View details</a>
+                    </span>
+                </dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Row</dt>
+                <dd th:text="${seat.row}"></dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Column</dt>
+                <dd th:text="${seat.column}"></dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Status</dt>
+                <dd>
+                    <span th:class="${seat.available} ? 'theatre-status theatre-status-available' : 'theatre-status theatre-status-unavailable'"
+                          th:text="${seat.available} ? 'Available' : 'Unavailable'"></span>
+                </dd>
+            </div>
+        </dl>
+    </section>
+</main>
 </body>
 </html>

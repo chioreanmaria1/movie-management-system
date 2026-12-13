@@ -3,48 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <title>Customer details</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
     <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Customer details</h1>
-<dl th:if="${customer != null}">
-    <dt>Name:</dt>
-    <dd th:text="${customer.name}"></dd>
-    <dt>Birth date:</dt>
-    <dd th:text="${customer.birthDate}"></dd>
-</dl>
+<main class="entity-detail-page">
+    <h1 class="entity-detail-header">Customer details</h1>
 
-<h2>Tickets of this customer</h2>
-<table th:if="${tickets != null and !tickets.isEmpty()}">
-    <thead>
-    <tr>
-        <th>Movie</th>
-        <th>Screening date</th>
-        <th>Price</th>
-        <th>Available</th>
-        <th>Details</th>
-        <th>Delete</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="ticket : ${tickets}" th:if="${ticket != null}">
-        <td th:text="${moviesByTicketId[ticket.id] != null ? moviesByTicketId[ticket.id].title : 'N/A'}"></td>
-        <td th:text="${screeningsByTicketId[ticket.id] != null ? screeningsByTicketId[ticket.id].date : 'N/A'}"></td>
-        <td th:text="${ticket.price}"></td>
-        <td th:text="${ticket.available}"></td>
-        <td><a th:if="${ticket.id != null}" th:href="@{'/tickets/' + ${ticket.id}}">Details</a></td>
-        <td>
-            <form th:if="${ticket.id != null and customer != null}"
-                  th:action="@{'/customers/' + ${customer.id} + '/tickets/' + ${ticket.id} + '/delete'}"
-                  method="post">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
-<p th:if="${tickets == null or tickets.isEmpty()}">This customer has no tickets.</p>
+    <section class="entity-detail-card" th:if="${customer != null}">
+        <h2 class="entity-detail-card-title">General Information</h2>
+        <dl class="entity-detail-information">
+            <div class="entity-detail-information-item">
+                <dt>Name</dt>
+                <dd th:text="${customer.name}"></dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Birth date</dt>
+                <dd th:text="${customer.birthDate}"></dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="entity-detail-card">
+        <h2 class="entity-detail-card-title">Tickets of this customer</h2>
+        <div class="entity-detail-table-wrap" th:if="${tickets != null and !tickets.isEmpty()}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Movie</th>
+                    <th>Screening date</th>
+                    <th>Price</th>
+                    <th>Available</th>
+                    <th>Details</th>
+                    <th>Delete</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ticket : ${tickets}" th:if="${ticket != null}">
+                    <td th:text="${moviesByTicketId[ticket.id] != null ? moviesByTicketId[ticket.id].title : 'N/A'}"></td>
+                    <td th:text="${screeningsByTicketId[ticket.id] != null ? screeningsByTicketId[ticket.id].date : 'N/A'}"></td>
+                    <td th:text="${ticket.price}"></td>
+                    <td th:text="${ticket.available}"></td>
+                    <td><a th:if="${ticket.id != null}" th:href="@{'/tickets/' + ${ticket.id}}">Details</a></td>
+                    <td>
+                        <form th:if="${ticket.id != null and customer != null}"
+                              th:action="@{'/customers/' + ${customer.id} + '/tickets/' + ${ticket.id} + '/delete'}"
+                              method="post">
+                            <button class="entity-detail-delete-button" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="entity-detail-empty-message" th:if="${tickets == null or tickets.isEmpty()}">This customer has no tickets.</p>
+    </section>
+</main>
 </body>
 </html>

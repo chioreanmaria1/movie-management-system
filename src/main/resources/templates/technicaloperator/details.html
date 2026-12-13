@@ -3,19 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <title>Technical Operator Details</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
     <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Technical Operator Details</h1>
-<dl th:if="${technicalOperator != null}">
+<main class="entity-detail-page">
+    <h1 class="entity-detail-header">Technical Operator Details</h1>
 
-    <dt>Name:</dt>
-    <dd th:text="${technicalOperator.name}"></dd>
-
-    <dt>Specialization:</dt>
-    <dd th:text="${technicalOperator.specialization}"></dd>
-</dl>
+    <section class="entity-detail-card" th:if="${technicalOperator != null}">
+        <h2 class="entity-detail-card-title">General Information</h2>
+        <dl class="entity-detail-information">
+            <div class="entity-detail-information-item">
+                <dt>Name</dt>
+                <dd th:text="${technicalOperator.name}"></dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Specialization</dt>
+                <dd th:text="${technicalOperator.specialization}"></dd>
+            </div>
+        </dl>
+    </section>
+</main>
 </body>
 </html>
