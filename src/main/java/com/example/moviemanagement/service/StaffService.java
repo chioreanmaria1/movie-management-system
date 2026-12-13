@@ -3,6 +3,7 @@ package com.example.moviemanagement.service;
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.BaseRepository;
+import com.example.moviemanagement.util.SortUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -268,45 +269,16 @@ public class StaffService {
 
 
 
-    public <T> Comparator<T> getComparator(String sortField, String sortType, Map<String, Comparator<T>> comparatorsByField) {
-        if (sortField == null || sortField.isBlank()) {
-            return null;
-        }
-
-        Comparator<T> comparator = comparatorsByField.get(sortField);
-        if (comparator == null) {
-            throw BusinessException.getException("Invalid sortField parameter: " + sortField);
-        }
-
-        return "desc".equalsIgnoreCase(sortType) ? comparator.reversed() : comparator;
-    }
-
-    public <T> List<T> sortEntities(List<T> entities, String sortField, String sortType, Map<String, Comparator<T>> comparatorsOfEntity) {
-        if (entities == null || entities.isEmpty()) {
-            return List.of();
-        }
-        Comparator<T> comparator = getComparator(sortField, sortType, comparatorsOfEntity);
-        if (comparator == null) {
-            return entities.stream()
-                    .filter(Objects::nonNull)
-                    .toList();
-        }
-        return entities.stream()
-                .filter(Objects::nonNull)
-                .sorted(comparator)
-                .toList();
-    }
-
     public List<SupportStaff> findSupportStaffSorted(String sortBy, boolean ascending) {
-        return sortEntities(supportStaffRepository.findAll(), sortBy, ascending ? "asc" : "desc", supportStaffComparators);
+        return SortUtils.sortEntities(supportStaffRepository.findAll(), sortBy, ascending ? "asc" : "desc", supportStaffComparators);
     }
 
     public List<TechnicalOperator> findTechnicalOperatorsSorted(String sortBy, boolean ascending) {
-        return sortEntities(technicalOperatorRepository.findAll(), sortBy, ascending ? "asc" : "desc", technicalOperatorComparators);
+        return SortUtils.sortEntities(technicalOperatorRepository.findAll(), sortBy, ascending ? "asc" : "desc", technicalOperatorComparators);
     }
 
     public List<StaffAssignment> findStaffAssignmentsSorted(String sortBy, boolean ascending) {
-        return sortEntities(findAllStaffAssignments(), sortBy, ascending ? "asc" : "desc", staffAssignmentComparators);
+        return SortUtils.sortEntities(findAllStaffAssignments(), sortBy, ascending ? "asc" : "desc", staffAssignmentComparators);
     }
 
 }
