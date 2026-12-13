@@ -18,6 +18,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,23 +39,50 @@ public class TicketController {
 
     @GetMapping
     public String findAllTickets(@RequestParam(required = false) String sortBy,
-                                 @RequestParam(defaultValue = "true") boolean ascending ,
-                                 Model model){
+                                 @RequestParam(defaultValue = "true") boolean ascending,
+                                 @RequestParam(required = false) LocalDate screeningDate,
+                                 @RequestParam(required = false) LocalTime screeningTime,
+                                 @RequestParam(required = false) String row,
+                                 @RequestParam(required = false) String column,
+                                 @RequestParam(required = false) Double minPrice,
+                                 @RequestParam(required = false) Double maxPrice,
+                                 @RequestParam(required = false) Boolean available,
+                                 Model model) {
         List<Ticket> tickets = bookingService.findAllTickets();
+        boolean hasFilter = screeningDate != null
+                || screeningTime != null
+                || (row != null && !row.isBlank())
+                || (column != null && !column.isBlank())
+                || minPrice != null
+                || maxPrice != null
+                || available != null;
+        boolean hasSort = sortBy != null && !sortBy.isBlank();
+
+        if (hasFilter && hasSort) {
+            try {
+                tickets = bookingService.findFilteredSortedTickets(
+                        screeningDate, screeningTime, row, column, minPrice, maxPrice, available, sortBy, ascending);
+            } catch (BusinessException e) {
+                model.addAttribute("sortError", e.getMessage());
+                tickets = bookingService.findFilteredTickets(
+                        screeningDate, screeningTime, row, column, minPrice, maxPrice, available);
+            }
+        } else if (hasFilter) {
+            tickets = bookingService.findFilteredTickets(
+                    screeningDate, screeningTime, row, column, minPrice, maxPrice, available);
+        } else if (hasSort) {
+            try {
+                tickets = bookingService.findTicketsSorted(sortBy, ascending);
+            } catch (BusinessException e) {
+                model.addAttribute("sortError", e.getMessage());
+            }
+        }
+
         Map<String, Screening> screeningsByTicketId = new HashMap<>();
         Map<String, Movie> moviesByTicketId = new HashMap<>();
         Map<String, Hall> hallsByTicketId = new HashMap<>();
         Map<String, Customer> customersByTicketId = new HashMap<>();
         Map<String, Seat> seatsByTicketId = new HashMap<>();
-
-        if (sortBy != null && !sortBy.isBlank()) {
-            try {
-                tickets = bookingService.findTicketsSorted(sortBy, ascending);
-            } catch (BusinessException e) {
-                tickets = bookingService.findAllTickets();
-                model.addAttribute("sortError", e.getMessage());
-            }
-        }
 
         for (Ticket ticket : tickets) {
             if (ticket == null) {
@@ -87,6 +116,13 @@ public class TicketController {
         model.addAttribute("hallsByTicketId", hallsByTicketId);
         model.addAttribute("customersByTicketId", customersByTicketId);
         model.addAttribute("seatsByTicketId", seatsByTicketId);
+        model.addAttribute("screeningDate", screeningDate);
+        model.addAttribute("screeningTime", screeningTime);
+        model.addAttribute("row", row);
+        model.addAttribute("column", column);
+        model.addAttribute("minPrice", minPrice);
+        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("available", available);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("ascending", ascending);
         return "ticket/index";
