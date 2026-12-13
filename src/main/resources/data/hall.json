@@ -51,5 +51,5 @@
   "name" : "Hall1",
   "theatreId" : "dc819960-5e7f-43ff-9e3e-3a9123b67c4d",
   "capacity" : 80,
-  "available" : true
+  "available" : false
 } ]
