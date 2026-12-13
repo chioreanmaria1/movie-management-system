@@ -1,11 +1,4 @@
 [ {
-  "id" : "5e85b558-e1e5-4dcf-a46d-e56fe4b21624",
-  "screeningId" : "872d4166-e2d3-4488-a732-1df6e9c3a4df",
-  "customerId" : "317b8ae1-7678-4f5c-a610-c09a9a085a21",
-  "seatId" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
-  "price" : 23.0,
-  "available" : true
-}, {
   "id" : "65fd79db-dad3-47b3-933c-d30caa4f792b",
   "screeningId" : "a463d867-122e-425e-bd4e-3b01dce2f4f2",
   "customerId" : "362940a7-562e-47d4-b2a6-afbae00a3d50",
@@ -25,5 +18,12 @@
   "customerId" : "317b8ae1-7678-4f5c-a610-c09a9a085a21",
   "seatId" : "58125108-a6f1-4d1f-98fa-6d3247a68cf0",
   "price" : 34.0,
+  "available" : false
+}, {
+  "id" : "5e85b558-e1e5-4dcf-a46d-e56fe4b21624",
+  "screeningId" : "872d4166-e2d3-4488-a732-1df6e9c3a4df",
+  "customerId" : "317b8ae1-7678-4f5c-a610-c09a9a085a21",
+  "seatId" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
+  "price" : 23.0,
   "available" : false
 } ]

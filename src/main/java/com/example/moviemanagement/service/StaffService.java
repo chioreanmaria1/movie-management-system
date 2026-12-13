@@ -313,6 +313,58 @@ public class StaffService {
         return SortUtils.sortEntities(technicalOperatorRepository.findAll(), sortBy, ascending ? "asc" : "desc", technicalOperatorComparators);
     }
 
+    private Predicate<SupportStaff> getSupportStaffFilterPredicate(String name, Role role) {
+        List<Predicate<SupportStaff>> predicates = new ArrayList<>();
+        FilterUtils.addContainsIgnoreCase(predicates, SupportStaff::getName, name);
+        FilterUtils.addEqualsFilter(predicates, SupportStaff::getRole, role);
+        return FilterUtils.combinePredicates(predicates);
+    }
+
+    public List<SupportStaff> findFilteredSupportStaff(String name, Role role) {
+        return supportStaffRepository.findAll().stream()
+                .filter(getSupportStaffFilterPredicate(name, role))
+                .toList();
+    }
+
+    public List<SupportStaff> findFilteredSortedSupportStaff(
+            String name, Role role, String sortBy, boolean ascending
+    ) {
+        return SortUtils.sortEntities(
+                findFilteredSupportStaff(name, role),
+                sortBy,
+                ascending ? "asc" : "desc",
+                supportStaffComparators
+        );
+    }
+
+    private Predicate<TechnicalOperator> getTechnicalOperatorFilterPredicate(
+            String name, Specialization specialization
+    ) {
+        List<Predicate<TechnicalOperator>> predicates = new ArrayList<>();
+        FilterUtils.addContainsIgnoreCase(predicates, TechnicalOperator::getName, name);
+        FilterUtils.addEqualsFilter(predicates, TechnicalOperator::getSpecialization, specialization);
+        return FilterUtils.combinePredicates(predicates);
+    }
+
+    public List<TechnicalOperator> findFilteredTechnicalOperators(
+            String name, Specialization specialization
+    ) {
+        return technicalOperatorRepository.findAll().stream()
+                .filter(getTechnicalOperatorFilterPredicate(name, specialization))
+                .toList();
+    }
+
+    public List<TechnicalOperator> findFilteredSortedTechnicalOperators(
+            String name, Specialization specialization, String sortBy, boolean ascending
+    ) {
+        return SortUtils.sortEntities(
+                findFilteredTechnicalOperators(name, specialization),
+                sortBy,
+                ascending ? "asc" : "desc",
+                technicalOperatorComparators
+        );
+    }
+
     public List<StaffAssignment> findStaffAssignmentsSorted(String sortBy, boolean ascending) {
         return SortUtils.sortEntities(findAllStaffAssignments(), sortBy, ascending ? "asc" : "desc", staffAssignmentComparators);
     }
