@@ -6,7 +6,9 @@ import com.example.moviemanagement.repository.BaseRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class CustomerService {
@@ -89,5 +91,25 @@ public class CustomerService {
             }
         }
         return result;
+    }
+
+    //customer sorted by name or birthDate, ascending or descending
+    public List<Customer> findCustomersSorted(String sortBy, boolean ascending) {
+        Comparator<Customer> comparator;
+        switch (sortBy) {
+            case "name":
+                comparator = (c1, c2) -> String.CASE_INSENSITIVE_ORDER.compare(c1.getName(), c2.getName());
+                break;
+            case "birthDate":
+                comparator = (c1, c2) -> c1.getBirthDate().compareTo(c2.getBirthDate());
+                break;
+            default:
+                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
+        }
+        if (ascending) {
+            return customerRepository.findAll().stream().sorted(comparator).collect(Collectors.toList());
+        } else {
+            return customerRepository.findAll().stream().sorted(comparator.reversed()).collect(Collectors.toList());
+        }
     }
 }

@@ -161,25 +161,7 @@ public class BookingService {
         return availableSeats;
     }
 
-    //customer sorted by name or birthDate, ascending or descending
-    public List<Customer> findCustomersSorted(String sortBy, boolean ascending) {
-        Comparator<Customer> comparator;
-        switch (sortBy) {
-            case "name":
-                comparator = (c1, c2) -> String.CASE_INSENSITIVE_ORDER.compare(c1.getName(), c2.getName());
-                break;
-            case "birthDate":
-                comparator = (c1, c2) -> c1.getBirthDate().compareTo(c2.getBirthDate());
-                break;
-            default:
-                throw BusinessException.getException("Invalid sortBy parameter: " + sortBy);
-        }
-        if (ascending) {
-            return customerRepository.findAll().stream().sorted(comparator).collect(Collectors.toList());
-        } else {
-            return customerRepository.findAll().stream().sorted(comparator.reversed()).collect(Collectors.toList());
-        }
-    }
+
 
     //ticket sorted by price or screeningDate, ascending or descending
     public List<Ticket> findTicketsSorted(String sortBy, boolean ascending) {

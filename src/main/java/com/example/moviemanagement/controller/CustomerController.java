@@ -43,7 +43,7 @@ public class CustomerController {
         }
         if (sortBy != null && !sortBy.isBlank()) {
             try {
-                customers = bookingService.findCustomersSorted(sortBy, ascending);
+                customers = customerService.findCustomersSorted(sortBy, ascending);
             } catch (BusinessException e) {
                 customers = customerService.findAllCustomers();
                 model.addAttribute("sortError", e.getMessage());
