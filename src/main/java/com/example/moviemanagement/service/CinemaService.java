@@ -697,11 +697,7 @@ public class CinemaService {
         predicates.add(item->{String value = getter.apply(item); return value!=null && value.toLowerCase().contains(modifiedTerm);});
     }
 
-    public <T, V> void addEqualsFilter(
-            List<Predicate<T>> predicates,
-            Function<T, V> getter,
-            V target
-    ) {
+    public <T, V> void addEqualsFilter(List<Predicate<T>> predicates, Function<T, V> getter, V target) {
         if (target == null) {
             return;
         }

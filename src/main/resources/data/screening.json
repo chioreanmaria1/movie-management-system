@@ -1,10 +1,4 @@
 [ {
-  "id" : "872d4166-e2d3-4488-a732-1df6e9c3a4df",
-  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
-  "movieId" : "67e67c6f-16db-46d6-8ee1-bd715d0498c8",
-  "date" : "2026-12-13T15:25:35.3860025",
-  "available" : true
-}, {
   "id" : "a463d867-122e-425e-bd4e-3b01dce2f4f2",
   "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
   "movieId" : "a17ef16c-652c-455c-9829-71c7f7306e7b",
@@ -87,5 +81,11 @@
   "hallId" : "ba543a66-75eb-4540-94a9-33b269580e68",
   "movieId" : "ebe625ff-901b-4cf0-8a8c-ea4740950680",
   "date" : "2027-03-06T22:20:00",
+  "available" : false
+}, {
+  "id" : "872d4166-e2d3-4488-a732-1df6e9c3a4df",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "movieId" : "67e67c6f-16db-46d6-8ee1-bd715d0498c8",
+  "date" : "2026-12-13T15:25:35.3860025",
   "available" : false
 } ]

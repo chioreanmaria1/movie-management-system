@@ -8,6 +8,27 @@
 <div th:replace="~{fragments/nav :: nav}"></div>
 
 <h1>Cinema Management</h1>
-<p>Choose a section from the menu to get started.</p>
+<p>
+    Active storage profile: <strong th:text="${activeProfile}">file</strong>
+</p>
+
+<p th:if="${statusMessage != null}" th:text="${statusMessage}"></p>
+
+<form th:action="@{/home/switch-profile}" method="post">
+    <button type="submit" name="profile" value="memory"
+            th:disabled="${activeProfile == 'memory'}">
+        In Memory (memory)
+    </button>
+
+    <button type="submit" name="profile" value="file"
+            th:disabled="${activeProfile == 'file'}">
+        JSON Files (file)
+    </button>
+
+    <button type="submit" name="profile" value="mysql"
+            th:disabled="${activeProfile == 'mysql'}">
+        MySQL Database (mysql)
+    </button>
+</form>
 </body>
 </html>

@@ -1,1 +1,21 @@
-[ ]
+[ {
+  "id" : "47c77637-2136-4967-b130-11783635902e",
+  "screeningId" : "872d4166-e2d3-4488-a732-1df6e9c3a4df",
+  "staffId" : "251f38e0-4e0a-4f77-86a5-341f83c28437"
+}, {
+  "id" : "083615c3-2b39-4a1d-bcd8-fa56fe8fd9c3",
+  "screeningId" : "a463d867-122e-425e-bd4e-3b01dce2f4f2",
+  "staffId" : "4b62657c-5dd1-47ef-821e-8780e6c9401a"
+}, {
+  "id" : "9ca14b7d-4426-4aa0-9a0a-6adccdc0c859",
+  "screeningId" : "7a1a5f31-5455-46f9-9cc4-bb2743eb4afb",
+  "staffId" : "8049405b-0d3b-4b97-8125-201478fb74d5"
+}, {
+  "id" : "88bced06-e0f5-40ae-bef0-2ee6097f346d",
+  "screeningId" : "3803bd93-99ab-4a52-bb1b-e5400948db2c",
+  "staffId" : "c743cd90-cba2-4216-8e4f-a405a4aca74d"
+}, {
+  "id" : "47032913-bcbf-4206-a8aa-96cdf61c7cc3",
+  "screeningId" : "30c02347-faa4-48a7-911e-47cefa32ef5f",
+  "staffId" : "e0ee7cb0-f503-432d-b55b-dbb1dc10329e"
+} ]
