@@ -3,15 +3,19 @@ package com.example.moviemanagement.service;
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.BaseRepository;
+import com.example.moviemanagement.util.FilterUtils;
 import com.example.moviemanagement.util.SortUtils;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.function.Predicate;
 
 @Service
 public class StaffService {
@@ -77,11 +81,43 @@ public class StaffService {
     }
 
     private LocalDateTime getAssignmentScreeningDate(StaffAssignment assignment) {
-        if (assignment.getScreeningId() == null) {
+        Screening screening = getAssignmentScreening(assignment);
+        return screening == null ? null : screening.getDate();
+    }
+
+    private Screening getAssignmentScreening(StaffAssignment assignment) {
+        if (assignment == null || assignment.getScreeningId() == null) {
             return null;
         }
-        Screening screening = screeningRepository.findById(assignment.getScreeningId());
-        return screening == null ? null : screening.getDate();
+        return screeningRepository.findById(assignment.getScreeningId());
+    }
+
+    private String getAssignmentHallId(StaffAssignment assignment) {
+        Screening screening = getAssignmentScreening(assignment);
+        return screening == null ? null : screening.getHallId();
+    }
+
+    private LocalDate getAssignmentScreeningLocalDate(StaffAssignment assignment) {
+        LocalDateTime screeningDate = getAssignmentScreeningDate(assignment);
+        return screeningDate == null ? null : screeningDate.toLocalDate();
+    }
+
+    private LocalTime getAssignmentScreeningLocalTime(StaffAssignment assignment) {
+        LocalDateTime screeningDate = getAssignmentScreeningDate(assignment);
+        return screeningDate == null
+                ? null
+                : screeningDate.toLocalTime().truncatedTo(ChronoUnit.MINUTES);
+    }
+
+    private String getAssignmentStaffName(StaffAssignment assignment) {
+        if (assignment == null || assignment.getStaffId() == null) {
+            return null;
+        }
+        Staff staff = supportStaffRepository.findById(assignment.getStaffId());
+        if (staff == null) {
+            staff = technicalOperatorRepository.findById(assignment.getStaffId());
+        }
+        return staff == null ? null : staff.getName();
     }
 
     private void staffValidation(Staff staff){
@@ -279,6 +315,51 @@ public class StaffService {
 
     public List<StaffAssignment> findStaffAssignmentsSorted(String sortBy, boolean ascending) {
         return SortUtils.sortEntities(findAllStaffAssignments(), sortBy, ascending ? "asc" : "desc", staffAssignmentComparators);
+    }
+
+    private Predicate<StaffAssignment> getStaffAssignmentFilterPredicate(
+            String hallId,
+            LocalDate screeningDate,
+            LocalTime screeningTime,
+            String staffName
+    ) {
+        List<Predicate<StaffAssignment>> predicates = new ArrayList<>();
+        FilterUtils.addEqualsFilter(predicates, this::getAssignmentHallId, hallId);
+        FilterUtils.addEqualsFilter(predicates, this::getAssignmentScreeningLocalDate, screeningDate);
+        FilterUtils.addEqualsFilter(
+                predicates,
+                this::getAssignmentScreeningLocalTime,
+                screeningTime == null ? null : screeningTime.truncatedTo(ChronoUnit.MINUTES)
+        );
+        FilterUtils.addContainsIgnoreCase(predicates, this::getAssignmentStaffName, staffName);
+        return FilterUtils.combinePredicates(predicates);
+    }
+
+    public List<StaffAssignment> findFilteredStaffAssignments(
+            String hallId,
+            LocalDate screeningDate,
+            LocalTime screeningTime,
+            String staffName
+    ) {
+        return findAllStaffAssignments().stream()
+                .filter(getStaffAssignmentFilterPredicate(hallId, screeningDate, screeningTime, staffName))
+                .toList();
+    }
+
+    public List<StaffAssignment> findFilteredSortedStaffAssignments(
+            String hallId,
+            LocalDate screeningDate,
+            LocalTime screeningTime,
+            String staffName,
+            String sortBy,
+            boolean ascending
+    ) {
+        return SortUtils.sortEntities(
+                findFilteredStaffAssignments(hallId, screeningDate, screeningTime, staffName),
+                sortBy,
+                ascending ? "asc" : "desc",
+                staffAssignmentComparators
+        );
     }
 
 }
