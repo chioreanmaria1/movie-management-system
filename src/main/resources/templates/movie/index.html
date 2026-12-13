@@ -10,15 +10,60 @@
 
 <h1>Movies</h1>
 <p>
-    <a href="/movies/new"> Add new movie</a>
+    <a href="/movies/new">Add new movie</a>
+    <span th:if="${sortField != null}">
+        | <a th:href="@{/movies(title=${title}, genre=${genre})}">Reset sort</a>
+    </span>
 </p>
 <p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: rgb(243 7 7 / 0.52); font-weight: bold;"></p>
+<br>
+<form th:action="@{/movies}" method="get">
+    <label>
+        Title:
+        <input type="text" name="title" th:value="${title}" placeholder="Search title...">
+    </label>
+
+    <label>
+        Genre:
+        <select name="genre">
+            <option value="">All genres</option>
+            <option th:each="g : ${genres}"
+                    th:value="${g}"
+                    th:text="${g}"
+                    th:selected="${g == genre}">
+            </option>
+        </select>
+    </label>
+
+    <input type="hidden" name="sortField" th:value="${sortField}">
+    <input type="hidden" name="sortType" th:value="${sortType}">
+
+    <button type="submit">Filter</button>
+    <a th:href="@{/movies(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+</form>
+<br>
 <table border="2">
     <tr>
-        <th>title</th>
+        <th>
+            <span>title</span>
+            <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='title', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'title' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='title', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'title' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
         <th>genre</th>
         <th>ageRestricted</th>
-        <th>durationMin</th>
+        <th>
+            <span>durationMin</span>
+            <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='durationMin', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'durationMin' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/movies(title=${title}, genre=${genre}, sortField='durationMin', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'durationMin' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
         <th>Delete</th>
         <th>edit item</th>
         <th>details</th>

@@ -11,17 +11,61 @@
 <h1>Screenings</h1>
 <p th:if="${successMessage}" th:text="${successMessage}" style="color: green; font-weight: bold;"></p>
 <p>
-    <a href="/screenings/new"> Add new screening</a>
+    <a href="/screenings/new">Add new screening</a>
+    <span th:if="${sortField != null}">
+        | <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId})}">Reset sort</a>
+    </span>
 </p>
 <p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: red; font-weight: bold;"></p>
+<br>
+<form th:action="@{/screenings}" method="get">
+    <label>
+        Movie:
+        <input type="text" name="movie" th:value="${movie}" placeholder="Search movie...">
+    </label>
 
+    <label>
+        Theatre:
+        <select name="theatreId">
+            <option value="">All theatres</option>
+            <option th:each="t : ${theatres}"
+                    th:value="${t.id}"
+                    th:text="${t.name}"
+                    th:selected="${t.id == theatreId}">
+            </option>
+        </select>
+    </label>
 
+    <input type="hidden" name="sortField" th:value="${sortField}">
+    <input type="hidden" name="sortType" th:value="${sortType}">
+
+    <button type="submit">Filter</button>
+    <a th:href="@{/screenings(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+</form>
+<br>
 <table border = "2">
     <tr>
         <th>hall</th>
         <th>theatre</th>
-        <th>movie</th>
-        <th>date</th>
+        <th>
+            <span>movie</span>
+            <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='movie', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'movie' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='movie', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'movie' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
+        <th>
+            <span>date</span>
+            <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='date', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'date' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='date', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'date' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
+        </th>
         <th>available</th>
         <th>duplicate</th>
         <th>delete</th>

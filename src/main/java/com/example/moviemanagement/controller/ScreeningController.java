@@ -37,8 +37,12 @@ public class ScreeningController {
     }
 
     @GetMapping
-    public String findAllScreenings(Model model){
-        List<Screening> screenings = service.findAllScreenings();
+    public String findAllScreenings(Model model, @RequestParam(required = false) String movie,
+                                    @RequestParam(required = false) String theatreId,
+                                    @RequestParam(required = false) String sortField,
+                                    @RequestParam(required = false) String sortType ){
+
+        List<Screening> screenings = service.findAllFilteredSortedScreenings(movie, theatreId, sortField, sortType);
         Map<String, Hall> hallsByScreeningId = new HashMap<>();
         Map<String, Theatre> theatresByScreeningId = new HashMap<>();
         Map<String, Movie> moviesByScreeningId = new HashMap<>();
@@ -55,9 +59,9 @@ public class ScreeningController {
                     theatresByScreeningId.put(screening.getId(), theatre);
                 }
             }
-            Movie movie = service.findMovieById(screening.getMovieId());
-            if (movie != null) {
-                moviesByScreeningId.put(screening.getId(), movie);
+            Movie movieId = service.findMovieById(screening.getMovieId());
+            if (movieId != null) {
+                moviesByScreeningId.put(screening.getId(), movieId);
             }
         }
 
@@ -65,6 +69,11 @@ public class ScreeningController {
         model.addAttribute("hallsByScreeningId", hallsByScreeningId);
         model.addAttribute("theatresByScreeningId", theatresByScreeningId);
         model.addAttribute("moviesByScreeningId", moviesByScreeningId);
+        model.addAttribute("theatres", service.findAllTheatres());
+        model.addAttribute("movie", movie);
+        model.addAttribute("theatreId", theatreId);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortType", sortType);
         return "screening/index";
     }
 
