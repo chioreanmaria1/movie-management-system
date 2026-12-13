@@ -4,12 +4,17 @@ import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.exception.ErrorLogic;
 import com.example.moviemanagement.model.Hall;
 import com.example.moviemanagement.model.Seat;
+import com.example.moviemanagement.model.Theatre;
 import com.example.moviemanagement.service.CinemaService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/seats")
@@ -21,32 +26,68 @@ public class SeatController {
     }
 
     @GetMapping
-    public String findAllSeats(Model model){
-        model.addAttribute("seats", service.findAllSeats());
+    public String findAllSeats(Model model, @RequestParam(required = false) String hallId,
+                               @RequestParam(required = false) String row,
+                               @RequestParam(required = false) String column,
+                               @RequestParam(required = false) String sortField,
+                               @RequestParam(required = false) String sortType){
+        List<Seat> seats = service.findAllFilteredSortedSeats(hallId, row, column, sortField, sortType);
+        Map<String, Hall> hallsBySeatId = new HashMap<>();
+        for(Seat seat: seats){
+            if(seat == null){
+                continue;
+            }
+            Hall hall = service.findHallById(seat.getHallId());
+            if(hall!=null){
+                hallsBySeatId.put(seat.getId(), hall);
+            }
+        }
+        model.addAttribute("seats", seats);
+        model.addAttribute("hallsBySeatId", hallsBySeatId);
+        model.addAttribute("halls", service.findAllHalls());
+        model.addAttribute("hallId", hallId);
+        model.addAttribute("row", row);
+        model.addAttribute("column", column);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortType", sortType);
         return "seat/index";
+    }
+
+    private void populateFormModel(Model model, Seat seat){
+        List<Hall> halls = service.findAllHalls();
+        List<Theatre> theatres = service.findAllTheatres();
+        Map<String, Theatre> theatresById = new HashMap<>();
+        for(Theatre theatre: theatres){
+            if (theatre != null && theatre.getId() != null) {
+                theatresById.put(theatre.getId(), theatre);
+            }
+        }
+        model.addAttribute("seat", seat);
+        model.addAttribute("rows", service.getSeatRows());
+        model.addAttribute("columns", service.getSeatColumns());
+        model.addAttribute("halls", halls);
+        model.addAttribute("theatres", theatres);
+        model.addAttribute("theatresById", theatresById);
     }
 
     @GetMapping("/new")
     public String createSeat(Model model){
-        model.addAttribute("seat", new Seat());
-        model.addAttribute("rows", service.getSeatRows());
-        model.addAttribute("columns", service.getSeatColumns());
+        populateFormModel(model, new Seat());
+
         return "seat/form";
     }
 
     @PostMapping
     public String save(@Valid @ModelAttribute Seat seat, BindingResult bindingResult, Model model){
         if (bindingResult.hasErrors()){
-            model.addAttribute("rows", service.getSeatRows());
-            model.addAttribute("columns", service.getSeatColumns());
+            populateFormModel(model, seat);
             return "seat/form";
         }
         try {
             service.saveSeat(seat);
         } catch (BusinessException e) {
-            model.addAttribute("rows", service.getSeatRows());
-            model.addAttribute("columns", service.getSeatColumns());
             ErrorLogic.addError(bindingResult, e);
+            populateFormModel(model, seat);
             return "seat/form";
         }
         return "redirect:/seats";
@@ -61,9 +102,7 @@ public class SeatController {
     @GetMapping("/{id}/edit")
     public String edit(@PathVariable String id, Model model){
         Seat seat = service.findSeatById(id);
-        model.addAttribute("seat", seat);
-        model.addAttribute("rows", service.getSeatRows());
-        model.addAttribute("columns", service.getSeatColumns());
+        populateFormModel(model, seat);
         return "seat/edit";
     }
 
@@ -71,8 +110,7 @@ public class SeatController {
     public String updateSeats(@PathVariable String id, @Valid @ModelAttribute Seat seat, BindingResult bindingResult, Model model){
         seat.setId(id);
         if (bindingResult.hasErrors()){
-            model.addAttribute("rows", service.getSeatRows());
-            model.addAttribute("columns", service.getSeatColumns());
+            populateFormModel(model, seat);
             return "seat/edit";
         }
         try {
@@ -83,9 +121,8 @@ public class SeatController {
             seat.setHallId(originalSeat.getHallId());
             service.updateSeat(seat);
         } catch (BusinessException e) {
-            model.addAttribute("rows", service.getSeatRows());
-            model.addAttribute("columns", service.getSeatColumns());
             ErrorLogic.addError(bindingResult, e);
+            populateFormModel(model,seat);
             return "seat/edit";
         }
         return "redirect:/seats";

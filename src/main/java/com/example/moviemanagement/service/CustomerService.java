@@ -5,8 +5,12 @@ import com.example.moviemanagement.model.Ticket;
 import com.example.moviemanagement.repository.BaseRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.function.Predicate;
+
+import static com.example.moviemanagement.util.FilterUtils.*;
+import static com.example.moviemanagement.util.SortUtils.sortEntities;
 
 @Service
 public class CustomerService {
@@ -90,4 +94,35 @@ public class CustomerService {
         }
         return result;
     }
+
+    //comparators for sorting customers by name or birthDate
+    private static final Map<String, Comparator<Customer>> customerComparators = Map.of(
+            "name", Comparator.comparing(Customer::getName, String.CASE_INSENSITIVE_ORDER),
+            "birthDate", Comparator.comparing(Customer::getBirthDate)
+    );
+
+    //customer sorted by name or birthDate, ascending or descending
+    public List<Customer> findCustomersSorted(String sortField, boolean ascending) { return sortEntities(findAllCustomers(), sortField, ascending ? "asc" : "desc", customerComparators); }
+
+    //function that returns a predicate for filtering customers based on name and birthDate
+    private Predicate<Customer> getCustomerFilterPredicate(String name, Integer birthYear) {
+        List<Predicate<Customer>> predicates = new ArrayList<>();
+        addContainsIgnoreCase(predicates, Customer::getName, name);
+        addEqualsFilter(predicates, c->c.getBirthDate().getYear(), birthYear);
+        return combinePredicates(predicates);
+    }
+
+    //function that returns a list of customers filtered by name and birthDate
+    public List<Customer> findFilteredCustomers(String name, Integer birthYear){
+        return findAllCustomers().stream()
+                .filter(getCustomerFilterPredicate(name, birthYear))
+                .toList();
+    }
+
+    //function that returns a list of customers filtered by name and birthDate, and sorted by sortField and ascending
+    public List<Customer> findFilteredSortedCustomers(String name, Integer birthYear, String sortField, boolean ascending){
+        List<Customer> filteredCustomers = findFilteredCustomers(name, birthYear);
+        return sortEntities(filteredCustomers, sortField, ascending ? "asc" : "desc", customerComparators);
+    }
 }
+

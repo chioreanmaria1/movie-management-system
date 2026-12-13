@@ -9,22 +9,68 @@
 <div th:replace="~{fragments/nav :: nav}"></div>
 
 <h1> Halls </h1>
-<a href="/halls/new">Add new hall</a>
+<p>
+    <a href="/halls/new">Add new hall</a>
+    <span th:if="${sortField != null}">
+        | <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity})}">Reset sort</a>
+    </span>
+</p>
+
+<br>
+
+<form th:action="@{/halls}" method="get">
+    <label>
+        Name:
+        <input type="text" name="name" th:value="${name}" placeholder="Search name...">
+    </label>
+
+    <label>
+        Min capacity:
+        <input type="number" name="minCapacity" th:value="${minCapacity}" min="0" placeholder="Min capacity...">
+    </label>
+
+    <label>
+        Max capacity:
+        <input type="number" name="maxCapacity" th:value="${maxCapacity}" min="0" placeholder="Max capacity...">
+    </label>
+
+    <input type="hidden" name="sortField" th:value="${sortField}">
+    <input type="hidden" name="sortType" th:value="${sortType}">
+
+    <button type="submit">Filter</button>
+    <a th:href="@{/halls(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+</form>
+
+<br>
 <table border="2">
     <tr>
-        <th>id</th>
-        <th>name</th>
-        <th>theatreId</th>
-        <th>capacity</th>
+        <th>
+            <span>name</span>
+            <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='name', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'name' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='name', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'name' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
+        <th>theatre</th>
+        <th>
+            <span>capacity</span>
+            <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='capacity', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'capacity' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='capacity', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'capacity' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
         <th>available</th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
     </tr>
     <tr th:each="item: ${halls}">
-        <td th:text="${item.id}"> H1 </td>
         <td th:text="${item.name}"> Hall1 </td>
-        <td th:text="${item.theatreId}"> T1 </td>
+        <td th:text="${theatresByHallId[item.id] != null ? theatresByHallId[item.id].name : 'N/A'}"></td>
         <td th:text="${item.capacity}"> 200 </td>
         <td th:text="${item.available}"> true </td>
         <td>

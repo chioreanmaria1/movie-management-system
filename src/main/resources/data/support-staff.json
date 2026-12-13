@@ -1,8 +1,4 @@
 [ {
-  "id" : "a3c83711-251c-4047-b6d6-4ae543f27953",
-  "name" : "Ștefan Emo",
-  "role" : "SECURITY"
-}, {
   "id" : "251f38e0-4e0a-4f77-86a5-341f83c28437",
   "name" : "Arabela Manole",
   "role" : "CLEANING"
@@ -37,5 +33,9 @@
 }, {
   "id" : "575233e0-9b55-4ab8-befd-b17f892778e3",
   "name" : "Koch Mate",
+  "role" : "USHER"
+}, {
+  "id" : "ba68c4b2-2bc8-4129-9027-b4589eab2f88",
+  "name" : "Moodi Kol",
   "role" : "USHER"
 } ]

@@ -39,15 +39,21 @@ public class Ticket implements HasId {
     @Positive(message = "Ticket price must be positive!")
     private double price;
 
+    @Column(name="is_available")
+    private boolean isAvailable;
+
     public Ticket(String id, String screeningId, String customerId, String seatId, double price) {
         this.id = id;
         this.screeningId = screeningId;
         this.customerId = customerId;
         this.seatId = seatId;
         this.price = price;
+        this.isAvailable = true;
     }
 
-    public Ticket() {}
+    public Ticket() {
+        this.isAvailable = true;
+    }
 
     public String getId() {
         return id;
@@ -87,5 +93,13 @@ public class Ticket implements HasId {
 
     public void setPrice(double price) {
         this.price = price;
+    }
+
+    public boolean isAvailable() {
+        return isAvailable;
+    }
+
+    public void setAvailable(boolean available) {
+        isAvailable = available;
     }
 }

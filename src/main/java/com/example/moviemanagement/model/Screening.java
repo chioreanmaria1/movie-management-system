@@ -38,6 +38,9 @@ public class Screening implements HasId {
     @NotNull(message = "Screening must have a date!")
     private LocalDateTime date;
 
+    @Column(name = "is_available")
+    private boolean isAvailable;
+
     @OneToMany(mappedBy = "screening")
     @JsonIgnore
     private List<Ticket> tickets;
@@ -51,11 +54,13 @@ public class Screening implements HasId {
         this.hallId = hallId;
         this.movieId = movieId;
         this.date = date;
+        this.isAvailable = true;
         this.tickets = new ArrayList<>();
         this.assignments = new ArrayList<>();
     }
 
     public Screening(){
+        this.isAvailable = true;
         this.tickets = new ArrayList<>();
         this.assignments= new ArrayList<>();
     }
@@ -98,6 +103,14 @@ public class Screening implements HasId {
 
     public void setDate(LocalDateTime date) {
         this.date = date;
+    }
+
+    public boolean isAvailable() {
+        return isAvailable;
+    }
+
+    public void setAvailable(boolean available) {
+        isAvailable = available;
     }
 
     public List<Ticket> getTickets() {

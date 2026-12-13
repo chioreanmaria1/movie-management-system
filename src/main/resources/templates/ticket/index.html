@@ -8,32 +8,114 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1> Tickets </h1>
-<a href="/tickets/new">Add new ticket</a>
-<table border="2">
+<h1>Tickets</h1>
+<a th:href="@{/tickets/new}">Add new ticket</a>
+<span th:if="${sortBy != null and !sortBy.isBlank()}">
+    | <a th:href="@{/tickets(screeningDate=${screeningDate}, screeningTime=${screeningTime}, row=${row}, column=${column}, minPrice=${minPrice}, maxPrice=${maxPrice}, available=${available})}">Reset sort</a>
+</span>
+
+<p th:if="${sortError != null}" th:text="${sortError}" style="color: red;"></p>
+
+<form th:action="@{/tickets}" method="get">
+    <label>
+        Screening date:
+        <input type="date" name="screeningDate" th:value="${screeningDate}">
+    </label>
+
+    <label>
+        Screening time:
+        <input type="time" name="screeningTime" th:value="${screeningTime}">
+    </label>
+
+    <label>
+        Row:
+        <input type="text" name="row" th:value="${row}">
+    </label>
+
+    <label>
+        Column:
+        <input type="text" name="column" th:value="${column}">
+    </label>
+
+    <label>
+        Min price:
+        <input type="number" step="0.01" min="0" name="minPrice" th:value="${minPrice}">
+    </label>
+
+    <label>
+        Max price:
+        <input type="number" step="0.01" min="0" name="maxPrice" th:value="${maxPrice}">
+    </label>
+
+    <label>
+        Availability:
+        <select name="available">
+            <option value="" th:selected="${available == null}">All</option>
+            <option value="true" th:selected="${available == true}">Available</option>
+            <option value="false" th:selected="${available == false}">Unavailable</option>
+        </select>
+    </label>
+
+    <input type="hidden" name="sortBy" th:value="${sortBy}">
+    <input type="hidden" name="ascending" th:value="${ascending}">
+
+    <button type="submit">Filter</button>
+    <a th:href="@{/tickets(sortBy=${sortBy}, ascending=${ascending})}">Clear filters</a>
+</form>
+
+<table>
     <tr>
-        <th>id</th>
-        <th>screeningId</th>
-        <th>customerId</th>
-        <th>seatId</th>
-        <th>price</th>
+        <th>movie</th>
+        <th>
+            screening date
+            <span th:if="${sortBy == 'screeningDate' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'screeningDate' and ascending}"
+               th:href="@{/tickets(screeningDate=${screeningDate}, screeningTime=${screeningTime}, row=${row}, column=${column}, minPrice=${minPrice}, maxPrice=${maxPrice}, available=${available}, sortBy='screeningDate', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'screeningDate' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'screeningDate' and !ascending}"
+               th:href="@{/tickets(screeningDate=${screeningDate}, screeningTime=${screeningTime}, row=${row}, column=${column}, minPrice=${minPrice}, maxPrice=${maxPrice}, available=${available}, sortBy='screeningDate', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
+        <th>hall</th>
+        <th>customer</th>
+        <th>seat</th>
+        <th>
+            price
+            <span th:if="${sortBy == 'price' and ascending}" style="color: black;">&#9650;</span>
+            <a th:unless="${sortBy == 'price' and ascending}"
+               th:href="@{/tickets(screeningDate=${screeningDate}, screeningTime=${screeningTime}, row=${row}, column=${column}, minPrice=${minPrice}, maxPrice=${maxPrice}, available=${available}, sortBy='price', ascending=true)}"
+               style="text-decoration: none;">&#9650;</a>
+
+            <span th:if="${sortBy == 'price' and !ascending}" style="color: black;">&#9660;</span>
+            <a th:unless="${sortBy == 'price' and !ascending}"
+               th:href="@{/tickets(screeningDate=${screeningDate}, screeningTime=${screeningTime}, row=${row}, column=${column}, minPrice=${minPrice}, maxPrice=${maxPrice}, available=${available}, sortBy='price', ascending=false)}"
+               style="text-decoration: none;">&#9660;</a>
+        </th>
+        <th>available</th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
     </tr>
     <tr th:each="item: ${tickets}">
-        <td th:text="${item.id}"> </td>
-        <td th:text="${item.screeningId}"> </td>
-        <td th:text="${item.customerId}">  </td>
-        <td th:text="${item.seatId}">  </td>
-        <td th:text="${item.price}">  </td>
+        <td th:text="${moviesByTicketId[item.id] != null ? moviesByTicketId[item.id].title : 'N/A'}"></td>
+        <td th:text="${screeningsByTicketId[item.id] != null && screeningsByTicketId[item.id].date != null ? #temporals.format(screeningsByTicketId[item.id].date, 'yyyy-MM-dd HH:mm') : 'N/A'}"></td>
+        <td th:text="${hallsByTicketId[item.id] != null ? hallsByTicketId[item.id].name : 'N/A'}"></td>
+        <td th:text="${customersByTicketId[item.id] != null ? customersByTicketId[item.id].name : 'N/A'}"></td>
+        <td th:text="${seatsByTicketId[item.id] != null ? 'Row ' + seatsByTicketId[item.id].row + ', Col ' + seatsByTicketId[item.id].column : 'N/A'}"></td>
+        <td th:text="${item.price}"></td>
+        <td th:text="${item.available}"></td>
         <td>
-            <form th:action="@{'/tickets/'+${item.id}+'/delete'}" method="post">
+            <form th:action="@{'/tickets/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>
         <td>
-            <a th:href="@{'/tickets/' + ${item.id} + '/edit'}">Edit</a>
+            <a th:if="${item.available}" th:href="@{'/tickets/' + ${item.id} + '/edit'}">Edit</a>
+            <span th:if="${!item.available}" style="color: gray;">
+                Unavailable
+            </span>
         </td>
         <td>
             <a th:href="@{'/tickets/' + ${item.id}}">Details</a>

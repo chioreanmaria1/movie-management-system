@@ -11,7 +11,6 @@
     <div th:if="${#fields.hasGlobalErrors()}">
         <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
-    id: <span th:text="${theatre.id}"></span> <br>
     name: <input type="text" th:field="*{name}">
     <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span> <br>
     city: <input type="text" th:field="*{city}">

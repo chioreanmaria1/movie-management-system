@@ -36,7 +36,6 @@ public class Hall implements HasId {
     @OneToMany(mappedBy = "hall")
     @JsonIgnore
     private List<Seat> seats;
-
     @OneToMany(mappedBy = "hall")
     @JsonIgnore
     private List<Screening> screenings;

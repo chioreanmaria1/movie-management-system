@@ -11,15 +11,13 @@
 <h1>Screening details</h1>
 
 <dl th:if="${screening != null}">
-    <dt>Id:</dt>
-    <dd th:text="${screening.id}"></dd>
     <dt>Hall:</dt>
     <dd>
         <span th:if="${hall != null}">
             <span th:text="${hall.name}"></span> -
             <a th:href="@{'/halls/' + ${hall.id}}">View details</a>
         </span>
-        <span th:if="${hall == null}" th:text="${screening.hallId}"></span>
+        <span th:if="${hall == null}">N/A</span>
     </dd>
     <dt>Movie:</dt>
     <dd>
@@ -27,10 +25,12 @@
             <span th:text="${movie.title}"></span> -
             <a th:href="@{'/movies/' + ${movie.id}}">View details</a>
         </span>
-        <span th:if="${movie == null}" th:text="${screening.movieId}"></span>
+        <span th:if="${movie == null}">N/A</span>
     </dd>
     <dt>Date:</dt>
     <dd th:text="${screening.date}"></dd>
+    <dt>Status:</dt>
+    <dd th:text="${screening.available} ? 'Available' : 'Unavailable'"></dd>
 </dl>
 
 <h2>Assignments of this screening</h2>
@@ -82,6 +82,7 @@
     <tr>
         <th>Customer</th>
         <th>Price</th>
+        <th>Available</th>
         <th>Details</th>
     </tr>
     </thead>
@@ -96,6 +97,7 @@
             </span>
         </td>
         <td th:text="${item.price}"></td>
+        <td th:text="${item.available}"></td>
         <td>
             <a th:if="${item.id != null}" th:href="@{'/tickets/' + ${item.id}}">Details</a>
         </td>

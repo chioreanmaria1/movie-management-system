@@ -12,16 +12,66 @@
     <div th:if="${#fields.hasGlobalErrors()}">
         <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
-    screeningId: <input type="text" th:field="*{screeningId}">
+    screening:
+    <select th:field="*{screeningId}">
+        <option value="">-- Select screening --</option>
+        <option th:each="screening : ${screenings}"
+                th:value="${screening.id}"
+                th:text="${(moviesByScreeningId[screening.id] != null ? moviesByScreeningId[screening.id].title : 'N/A') + ' | ' + screening.date + (hallsByScreeningId[screening.id] != null ? ' (' + hallsByScreeningId[screening.id].name + ')' : '')}"></option>
+    </select>
     <span th:if="${#fields.hasErrors('screeningId')}" th:errors="*{screeningId}"></span> <br>
-    customerId: <input type="text" th:field="*{customerId}">
+    customer:
+    <select th:field="*{customerId}">
+        <option value="">-- Select customer --</option>
+        <option th:each="customer : ${customers}"
+                th:value="${customer.id}"
+                th:text="${customer.name}"></option>
+    </select>
     <span th:if="${#fields.hasErrors('customerId')}" th:errors="*{customerId}"></span> <br>
-    seatId: <input type="text" th:field="*{seatId}">
+    seat:
+    <select th:field="*{seatId}">
+        <option value="">-- Select seat --</option>
+        <option th:each="seat : ${seats}"
+                th:value="${seat.id}"
+                th:text="${'Row ' + seat.row + ', Col ' + seat.column + (hallsBySeatId[seat.id] != null ? ' (' + hallsBySeatId[seat.id].name + ')' : '')}"></option>
+    </select>
     <span th:if="${#fields.hasErrors('seatId')}" th:errors="*{seatId}"></span> <br>
     price: <input type="text" th:field="*{price}">
     <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span> <br>
     <button type="submit">Save new ticket</button>
 
 </form>
+<script>
+    (function () {
+        const screeningSelect = document.getElementById('screeningId');
+        const seatSelect = document.getElementById('seatId');
+        if (!screeningSelect || !seatSelect) return;
+
+        screeningSelect.addEventListener('change', async function () {
+            const screeningId = screeningSelect.value;
+            seatSelect.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = '-- Select seat --';
+            seatSelect.appendChild(placeholder);
+
+            if (!screeningId) {
+                return;
+            }
+
+            const response = await fetch('/tickets/new/seats?screeningId=' + encodeURIComponent(screeningId));
+            if (!response.ok) {
+                return;
+            }
+            const seats = await response.json();
+            for (const seat of seats) {
+                const option = document.createElement('option');
+                option.value = seat.id;
+                option.textContent = seat.label;
+                seatSelect.appendChild(option);
+            }
+        });
+    })();
+</script>
 </body>
 </html>

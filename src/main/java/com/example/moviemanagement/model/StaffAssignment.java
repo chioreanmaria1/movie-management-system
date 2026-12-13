@@ -60,4 +60,19 @@ public class StaffAssignment implements HasId {
     public void setStaffId(String staffId) {
         this.staffId = staffId;
     }
+
+    public void setScreening(Screening screening) {
+        this.screening = screening;
+    }
+
+    public Screening getScreening() {
+        return this.screening;
+    }
+
+    public Staff getStaff() {
+        return this.staff;
+    }
+
+
 }
+

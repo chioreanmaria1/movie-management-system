@@ -11,23 +11,59 @@
 <h1>Theatres</h1>
 <p>
     <a href="/theatres/new"> Add new theatre</a>
+    <span th:if="${sortField != null}">
+        | <a th:href="@{/theatres}">Reset sort</a>
+    </span>
 </p>
+<br>
+<!-- Formular de filtrare: păstrează sortarea curentă -->
+<form th:action="@{/theatres}" method="get">
+    <label>
+        Name:
+        <input type="text" name="name" th:value="${name}" placeholder="Search name...">
+    </label>
 
-<table border="2">
+    <label>
+        City:
+        <input type="text" name="city" th:value="${city}" placeholder="Search city...">
+    </label>
+
+    <input type="hidden" name="sortField" th:value="${sortField}">
+    <input type="hidden" name="sortType" th:value="${sortType}">
+
+    <button type="submit">Filter</button>
+    <a th:href="@{/theatres(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+</form>
+<br>
+<table>
     <tr>
-        <th>id</th>
-        <th>name</th>
-        <th>city</th>
+        <th>
+            <span>name</span>
+            <a th:href="@{/theatres(name=${name}, city=${city}, available=${available}, sortField='name', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'name' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/theatres(name=${name}, city=${city}, available=${available}, sortField='name', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'name' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
+        <th>
+            <span>city</span>
+            <a th:href="@{/theatres(name=${name}, city=${city}, available=${available}, sortField='city', sortType='asc')}"
+               title="Sort ascending"
+               th:style="${sortField == 'city' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+            <a th:href="@{/theatres(name=${name}, city=${city}, available=${available}, sortField='city', sortType='desc')}"
+               title="Sort descending"
+               th:style="${sortField == 'city' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+        </th>
         <th>available</th>
         <th>delete item</th>
         <th>edit item</th>
         <th>details</th>
     </tr>
     <tr th:each="item: ${theatres}">
-        <td th:text="${item.id}">T1</td>
-        <td th:text="${item.name}">CinemaCity</td>
-        <td th:text="${item.city}">Cluj-Napoca</td>
-        <td th:text="${item.available}">true</td>
+        <td th:text="${item.name}"></td>
+        <td th:text="${item.city}"></td>
+        <td th:text="${item.available}"></td>
         <td>
             <form th:action="@{'/theatres/' +${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>

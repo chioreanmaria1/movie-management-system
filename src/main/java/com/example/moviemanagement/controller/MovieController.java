@@ -10,6 +10,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/movies")
@@ -21,8 +24,17 @@ public class MovieController {
     }
 
     @GetMapping
-    public String findAllMovies(Model model){
-        model.addAttribute("movies", service.findAllMovies());
+    public String findAllMovies(Model model, @RequestParam(required = false) String title,
+                                @RequestParam(required = false) Genre genre,
+                                @RequestParam(required = false) String sortField,
+                                @RequestParam(required = false) String sortType){
+        List<Movie> movies = service.findAllFilteredSortedMovies(title, genre, sortField, sortType);
+        model.addAttribute("movies", movies);
+        model.addAttribute("title", title);
+        model.addAttribute("genre", genre);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortType", sortType);
+        model.addAttribute("genres", Genre.values());
         return "movie/index";
     }
 
@@ -50,8 +62,12 @@ public class MovieController {
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable String id){
-        service.deleteMovie(id);
+    public String delete(@PathVariable String id, RedirectAttributes redirectAttributes){
+        try {
+            service.deleteMovie(id);
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/movies";
     }
 

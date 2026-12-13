@@ -3,12 +3,18 @@ package com.example.moviemanagement.service;
 import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.*;
+import com.example.moviemanagement.util.SortUtils;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.function.Predicate;
+
+import static com.example.moviemanagement.util.FilterUtils.*;
 
 
 @Service
@@ -32,6 +38,16 @@ public class CinemaService {
         this.screeningRepository = screeningRepository;
         this.staffAssignmentRepository = staffAssignmentRepository;
         this.ticketRepository = ticketRepository;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void onApplicationReady(){
+        deactivateExpiredScreenings();
+    }
+
+    @Scheduled(fixedRate = 60_000) // rulează la fiecare 60 de secunde (necesită @EnableScheduling pe clasa @SpringBootApplication)
+    public void scheduledExpiredScreeningsCleanup() {
+        deactivateExpiredScreenings();
     }
 
     //we create the list of rows and columns
@@ -102,7 +118,7 @@ public class CinemaService {
         }
 
         if (hall.getTheatreId() == null || hall.getTheatreId().trim().isEmpty()) {
-            throw BusinessException.getException("theatreId", "Hall must have a theatreId!");
+            throw BusinessException.getException("theatreId", "Hall must have a theatre!");
         }
 
         Theatre theatre = theatreRepository.findById(hall.getTheatreId());
@@ -146,7 +162,7 @@ public class CinemaService {
             throw BusinessException.getException("Seat cannot be null!");
         }
         if (seat.getHallId() == null || seat.getHallId().trim().isEmpty()) {
-            throw BusinessException.getException("hallId", "Seat must have a hallId!");
+            throw BusinessException.getException("hallId", "Seat must have a hall!");
         }
 
         Hall hall = hallRepository.findById(seat.getHallId());
@@ -187,10 +203,8 @@ public class CinemaService {
         if (seats.size() >= hall.getCapacity()) {
             throw BusinessException.getException("Hall is already full!");
         }
-      //  System.out.println("AM TRECUT PE AICI");
         seatRepository.save(seat);
-        setSeatAvailability(seat.getId(), seat.isAvailable());
-        //seatRepository.save(seat);
+        seatRepository.save(seat);
     }
 
     public void updateSeat(Seat seat){
@@ -271,10 +285,14 @@ public class CinemaService {
         if (screening.getId() == null || screening.getId().trim().isEmpty()) {
             throw BusinessException.getException("Cannot update screening without a valid id!");
         }
-        if (findScreeningById(screening.getId()) == null) {
+        Screening existingScreening = findScreeningById(screening.getId());
+        if (existingScreening == null) {
             throw BusinessException.getException("Screening with id " + screening.getId() + " does not exist!");
         }
         screeningRepository.update(screening);
+        if (!screening.isAvailable()) {
+            makeTicketsUnavailable(screening.getId());
+        }
     }
 
     public List<Theatre> findAllTheatres(){
@@ -294,6 +312,7 @@ public class CinemaService {
     }
 
     public List<Screening> findAllScreenings(){
+        deactivateExpiredScreenings();
         return screeningRepository.findAll();
     }
 
@@ -358,27 +377,26 @@ public class CinemaService {
     }
 
     public void deleteScreening(String screeningId){
-        if(screeningRepository.findById(screeningId) == null){
+        Screening screening = screeningRepository.findById(screeningId);
+        if(screening == null){
             throw BusinessException.getException("You can't delete a screening that doesn't exist!");
         }
-        if (screeningHasTickets(screeningId)){
-            throw BusinessException.getException("You can't delete this screening because it has tickets!");
-        }
-        List<String> assignmentIds = new ArrayList<>();
-        for(StaffAssignment assignment : staffAssignmentRepository.findAll()){
-            if(assignment.getScreeningId().equals(screeningId)){
-                assignmentIds.add(assignment.getId());
+        screening.setAvailable(false);
+        screeningRepository.update(screening);
+        makeTicketsUnavailable(screeningId);
+        for (StaffAssignment assignment : staffAssignmentRepository.findAll()) {
+            if (assignment != null && screeningId.equals(assignment.getScreeningId())) {
+                staffAssignmentRepository.delete(assignment.getId());
             }
         }
-        for(String assignmentId : assignmentIds) {
-            staffAssignmentRepository.delete(assignmentId);
-        }
-        screeningRepository.delete(screeningId);
     }
 
     public boolean screeningHasTickets(String screeningId){
+        if (screeningId == null) {
+            return false;
+        }
         for (Ticket ticket: ticketRepository.findAll()){
-            if (ticket.getScreeningId().equals(screeningId)){
+            if (ticket != null && screeningId.equals(ticket.getScreeningId())){
                 return true;
             }
         }
@@ -434,6 +452,16 @@ public class CinemaService {
         seatRepository.delete(seat.getId());
     }
 
+    private boolean isScreeningExpired(Screening screening){  //verificam daca un screening a expirat: incheierea lui e deja in trecut
+        if(screening == null || screening.getDate() == null){
+            return true;
+        }
+        Movie movie = screening.getMovieId() !=null ? movieRepository.findById(screening.getMovieId()): null;
+        long durationMin = (movie!= null && movie.getDurationMin()>0)? movie.getDurationMin():0L;
+        LocalDateTime endMovie = screening.getDate().plusMinutes(durationMin);
+        return endMovie.isBefore(LocalDateTime.now());
+    }
+
     public void setSeatAvailability(String seatId, boolean availability){
         Seat seat = seatRepository.findById(seatId);
         if(seat == null){
@@ -459,6 +487,19 @@ public class CinemaService {
         hallRepository.update(hall);
     }
 
+    private void canTheatreBecomeUnavailable(String theatreId){  //verificam daca un theatre poate deveni unavailable; nu poate deveni unavailable daca contine halls ce au screening uri valabile
+        for(Hall hall: findHallsByTheatreId(theatreId)){
+            if(hall == null || hall.getId() == null){
+                continue;
+            }
+            for(Screening screening: findScreeningsByHallId(hall.getId())){
+                if(screening.isAvailable() && !isScreeningExpired(screening)){
+                    throw BusinessException.getException("available", "Cannot set theatre unavailable with active or upcoming screenings!");
+                }
+            }
+        }
+    }
+
     public void setTheatreAvailability(String theatreId, boolean availability){
         Theatre theatre = theatreRepository.findById(theatreId);
         if(theatre == null){
@@ -466,6 +507,7 @@ public class CinemaService {
         }
 
         if(!availability) {
+            canTheatreBecomeUnavailable(theatreId);
             List<Hall> halls = findHallsByTheatreId(theatreId);
             for (Hall hall : halls) {
                 setHallAvailability(hall.getId(), availability);
@@ -475,34 +517,254 @@ public class CinemaService {
         theatreRepository.update(theatre);
     }
 
-    public int numberOfHallsInTheatre(String theatreId){
-        if(theatreRepository.findById(theatreId) == null){
-            throw BusinessException.getException("Theatre with id "+theatreId+" does not exist!");
+    private void makeTicketsUnavailable(String screeningId){
+        if(screeningId == null){
+            return;
         }
-        return findHallsByTheatreId(theatreId).size();
+        ticketRepository.findAll().stream()
+                .filter(ticket -> ticket != null && screeningId.equals(ticket.getScreeningId()))
+                .forEach(ticket -> {
+                    ticket.setAvailable(false);
+                    ticketRepository.update(ticket);
+                });
     }
 
-    public int numberOfSeatsInHall(String hallId){
-        if(hallRepository.findById(hallId) == null){
-            throw BusinessException.getException("Hall with id "+hallId+" does not exist!");
-        }
-        return findSeatsByHallId(hallId).size();
-    }
+    public int deactivateExpiredScreenings(){
+        int deactivatedCount = 0;
+        List<Screening> screenings = new ArrayList<>(screeningRepository.findAll());
 
-    public int numberOfScreeningsOfMovie(String movieId){
-        if(movieRepository.findById(movieId) == null){
-            throw BusinessException.getException("Movie with id "+movieId+" does not exist!");
-        }
-        return findScreeningsByMovieId(movieId).size();
-    }
-
-    public List<Movie> moviesByGenre(Genre genre){
-        List<Movie> movies = new ArrayList<>();
-        for(Movie movie: movieRepository.findAll()){
-            if(movie.getGenre() == genre){
-                movies.add(movie);
+        for (Screening screening : screenings) {
+            if (screening == null || screening.getId() == null) {
+                continue;
+            }
+            if (screening.isAvailable() && isScreeningExpired(screening)) {
+                screening.setAvailable(false);
+                screeningRepository.update(screening);
+                makeTicketsUnavailable(screening.getId());
+                deactivatedCount++;
             }
         }
-        return movies;
+        return deactivatedCount;
+    }
+
+    public Screening duplicateScreeningForNextWeek(String screeningId){
+        Screening screening = screeningRepository.findById(screeningId);
+        if(screening == null){
+            throw BusinessException.getException("Screening does not exist");
+        }
+        if(screening.getDate()==null){
+            throw BusinessException.getException("Cannot duplicate a screening without a date!");
+        }
+        LocalDateTime nextWeekDate = screening.getDate().plusWeeks(1);
+        Screening newScreening = new Screening(UUID.randomUUID().toString(),
+                screening.getHallId(),
+                screening.getMovieId(),
+                nextWeekDate,
+                null,
+                null);
+        newScreening.setAvailable(true);
+        saveScreening(newScreening);
+        return newScreening;
+    }
+
+//se creeaza map uri in care numele field ului e asociat cu un Comparator<EntityType (de ex Theatre)>
+    private static final Map<String, Comparator<Theatre>> theatreComparators = Map.of(
+            "name", Comparator.comparing(  //compara doua theatres dupa valoarea intoarsa de getName()
+                    Theatre::getName,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)  //daca un nume e null, il pune primul, daca nu se sorteaza alfabetic INCASESENSITIVE (nu tine cont de litere mari/mici)
+            ),
+            "city", Comparator.comparing(Theatre::getCity, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
+    );
+
+    private static final Map<String, Comparator<Hall>> hallComparators = Map.of(
+            "name", Comparator.comparing(
+                    Hall::getName,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            ),
+            "capacity", Comparator.comparingInt(Hall::getCapacity)
+    );
+
+    private static Comparator<Seat> columnComparator() {  //pentru ca column e un String
+        return Comparator.comparing(
+                (Seat seat) -> {
+                    String col = seat.getColumn();
+                    if (col == null || col.isBlank()) {
+                        return null;
+                    }
+                    try {
+                        return Integer.parseInt(col.trim());
+                    } catch (NumberFormatException e) {
+                        return null;
+                    }
+                },
+                Comparator.nullsFirst(Comparator.naturalOrder())
+        );
+    }
+
+    private static final Map<String, Comparator<Seat>> seatComparators = Map.of(
+            "row", Comparator.comparing(
+                    Seat::getRow,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            ),
+            "column", columnComparator()
+    );
+
+    private final Map<String, Comparator<Screening>> screeningComparators = Map.of(
+            "date", Comparator.comparing(
+                    Screening::getDate,
+                    Comparator.nullsFirst(Comparator.naturalOrder())
+            ),
+            "movie", Comparator.comparing(
+                    (Screening screening) -> {
+                        Movie movie = findMovieById(screening.getMovieId());
+                        return movie != null ? movie.getTitle() : null;
+                    },
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            )
+    );
+
+    private static final Map<String, Comparator<Movie>> movieComparators = Map.of(
+            "title", Comparator.comparing(
+                    Movie::getTitle,
+                    Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)
+            ),
+            "durationMin", Comparator.comparingInt(Movie::getDurationMin)
+    );
+
+    public List<Theatre> findAllTheatresSorted(String sortField, String sortType){
+        return SortUtils.sortEntities(findAllTheatres(), sortField, sortType, theatreComparators);
+    }
+
+    public List<Hall> findAllHallsSorted(String sortField, String sortType){
+        return SortUtils.sortEntities(findAllHalls(), sortField, sortType, hallComparators);
+    }
+
+    public List<Seat> findAllSeatsSorted(String sortField, String sortType){
+        return SortUtils.sortEntities(findAllSeats(), sortField, sortType, seatComparators);
+    }
+
+    public List<Screening> findAllScreeningsSorted(String sortField, String sortType){
+        return SortUtils.sortEntities(findAllScreenings(), sortField, sortType, screeningComparators);
+    }
+
+    public List<Movie> findAllMoviesSorted(String sortField, String sortType){
+        return SortUtils.sortEntities(findAllMovies(), sortField, sortType, movieComparators);
+    }
+
+
+    private Predicate<Theatre> getFilterPredicate(String name, String city) {
+        List<Predicate<Theatre>> predicates = new ArrayList<>();
+        addContainsIgnoreCase(predicates, Theatre::getName, name);
+        addContainsIgnoreCase(predicates, Theatre::getCity, city);
+        return combinePredicates(predicates);
+    }
+
+    public List<Theatre> findFilteredTheatres(String name, String city) {
+        return findAllTheatres().stream()
+                .filter(getFilterPredicate(name, city))
+                .toList();
+    }
+
+    public List<Theatre> findAllFilteredSortedTheatres(String name, String city, String sortBy, String sortType) {
+        return SortUtils.sortEntities(findFilteredTheatres(name, city), sortBy, sortType, theatreComparators);
+    }
+
+    public List<Theatre> findAllFilterdSortedTheatres(String name, String city, String sortBy, String sortType) {
+        List<Theatre> filtered = findFilteredTheatres(name, city);
+        return SortUtils.sortEntities(filtered, sortBy, sortType, theatreComparators);
+    }
+
+
+    private Predicate<Hall> getHallFilterPredicate(String name, Integer minCapacity, Integer maxCapacity) {
+        List<Predicate<Hall>> predicates = new ArrayList<>();
+        addContainsIgnoreCase(predicates, Hall::getName, name);
+        if (minCapacity != null) {
+            predicates.add(hall -> hall.getCapacity() >= minCapacity);
+        }
+        if (maxCapacity != null) {
+            predicates.add(hall -> hall.getCapacity() <= maxCapacity);
+        }
+        return combinePredicates(predicates);
+    }
+
+    public List<Hall> findFilteredHalls(String name, Integer minCapacity, Integer maxCapacity) {
+        return findAllHalls().stream()
+                .filter(getHallFilterPredicate(name, minCapacity, maxCapacity))
+                .toList();
+    }
+
+    public List<Hall> findAllFilteredSortedHalls(String name, Integer minCapacity, Integer maxCapacity, String sortBy, String sortType) {
+        return SortUtils.sortEntities(findFilteredHalls(name, minCapacity, maxCapacity), sortBy, sortType, hallComparators);
+    }
+
+    private Predicate<Seat> getSeatFilterPredicate(String hallId, String row, String column) {
+        List<Predicate<Seat>> predicates = new ArrayList<>();
+        addEqualsFilter(predicates, Seat::getHallId, hallId);
+        addContainsIgnoreCase(predicates, Seat::getRow, row);
+        addContainsIgnoreCase(predicates, Seat::getColumn, column);
+        return combinePredicates(predicates);
+    }
+
+    public List<Seat> findFilteredSeats(String hallId, String row, String column) {
+        return findAllSeats().stream()
+                .filter(getSeatFilterPredicate(hallId, row, column))
+                .toList();
+    }
+
+    public List<Seat> findAllFilteredSortedSeats(String hallId, String row, String column, String sortField, String sortType) {
+        return SortUtils.sortEntities(findFilteredSeats(hallId, row, column), sortField, sortType,seatComparators);
+    }
+
+    private Predicate<Screening> getScreeningFilterPredicate(String movie, String theatreId) {
+        List<Predicate<Screening>> predicates = new ArrayList<>();
+        if (theatreId != null && !theatreId.isBlank()) {
+            String targetTheatreId = theatreId.trim();
+            predicates.add(screening -> {
+                if (screening == null || screening.getHallId() == null) {
+                    return false;
+                }
+                Hall hall = findHallById(screening.getHallId());
+                return hall != null && Objects.equals(hall.getTheatreId(), targetTheatreId);
+            });
+        }
+
+        if (movie != null && !movie.isBlank()) {
+            String searchedTerm = movie.trim().toLowerCase();
+            predicates.add(screening -> {
+                Movie foundMovie = findMovieById(screening.getMovieId());
+                return foundMovie != null
+                        && foundMovie.getTitle() != null
+                        && foundMovie.getTitle().toLowerCase().contains(searchedTerm);
+            });
+        }
+
+        return combinePredicates(predicates);
+    }
+
+    public List<Screening> findFilteredScreenings(String movie, String theatreId) {
+        return findAllScreenings().stream()
+                .filter(getScreeningFilterPredicate(movie, theatreId))
+                .toList();
+    }
+
+    public List<Screening> findAllFilteredSortedScreenings(String movie, String theatreId, String sortField, String sortType) {
+        return SortUtils.sortEntities(findFilteredScreenings(movie, theatreId), sortField, sortType, screeningComparators);
+    }
+
+    private Predicate<Movie> getMovieFilterPredicate(String title, Genre genre) {
+        List<Predicate<Movie>> predicates = new ArrayList<>();
+        addContainsIgnoreCase(predicates, Movie::getTitle, title);
+        addEqualsFilter(predicates, Movie::getGenre, genre);
+        return combinePredicates(predicates);
+    }
+
+    public List<Movie> findFilteredMovies(String title, Genre genre) {
+        return findAllMovies().stream()
+                .filter(getMovieFilterPredicate(title, genre))
+                .toList();
+    }
+
+    public List<Movie> findAllFilteredSortedMovies(String title, Genre genre, String sortField, String sortType) {
+        return SortUtils.sortEntities(findFilteredMovies(title, genre), sortField, sortType, movieComparators);
     }
 }
