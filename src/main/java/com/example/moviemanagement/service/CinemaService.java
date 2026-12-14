@@ -675,7 +675,7 @@ public class CinemaService {
     }
 
 
-    private Predicate<Hall> getHallFilterPredicate(String name, Integer minCapacity, Integer maxCapacity) {
+    private Predicate<Hall> getHallFilterPredicate(String name, Integer minCapacity, Integer maxCapacity, String theatreId) {
         List<Predicate<Hall>> predicates = new ArrayList<>();
         addContainsIgnoreCase(predicates, Hall::getName, name);
         if (minCapacity != null) {
@@ -684,17 +684,20 @@ public class CinemaService {
         if (maxCapacity != null) {
             predicates.add(hall -> hall.getCapacity() <= maxCapacity);
         }
+        if (theatreId != null && !theatreId.isBlank()) {
+            predicates.add(hall -> hall != null && theatreId.equals(hall.getTheatreId()));
+        }
         return combinePredicates(predicates);
     }
 
-    public List<Hall> findFilteredHalls(String name, Integer minCapacity, Integer maxCapacity) {
+    public List<Hall> findFilteredHalls(String name, Integer minCapacity, Integer maxCapacity, String theatreId) {
         return findAllHalls().stream()
-                .filter(getHallFilterPredicate(name, minCapacity, maxCapacity))
+                .filter(getHallFilterPredicate(name, minCapacity, maxCapacity, theatreId))
                 .toList();
     }
 
-    public List<Hall> findAllFilteredSortedHalls(String name, Integer minCapacity, Integer maxCapacity, String sortBy, String sortType) {
-        return SortUtils.sortEntities(findFilteredHalls(name, minCapacity, maxCapacity), sortBy, sortType, hallComparators);
+    public List<Hall> findAllFilteredSortedHalls(String name, Integer minCapacity, Integer maxCapacity, String sortBy, String sortType, String theatreId) {
+        return SortUtils.sortEntities(findFilteredHalls(name, minCapacity, maxCapacity, theatreId), sortBy, sortType, hallComparators);
     }
 
     private Predicate<Seat> getSeatFilterPredicate(String hallId, String row, String column) {

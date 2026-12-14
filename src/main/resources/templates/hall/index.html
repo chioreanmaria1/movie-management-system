@@ -34,7 +34,17 @@
                 <input type="number" name="maxCapacity" th:value="${maxCapacity}" min="0" placeholder="Max capacity...">
             </label>
 
-            <input type="hidden" name="sortField" th:value="${sortField}">
+            <label for="theatreId" class="form-label">Theatre</label>
+    <select id="theatreId" name="theatreId" class="form-select">
+        <option value="">All Theatres</option>
+        <option th:each="theatre : ${theatres}"
+                th:value="${theatre.id}"
+                th:text="${theatre.name}"
+                th:selected="${theatre.id == theatreId}">
+        </option>
+    </select>
+
+    <input type="hidden" name="sortField" th:value="${sortField}">
             <input type="hidden" name="sortType" th:value="${sortType}">
 
             <button type="submit">Filter</button>
@@ -56,7 +66,8 @@
                        title="Sort descending"
                        th:style="${sortField == 'name' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
                 </th>
-                <th>theatre</th>
+                <th> theatre
+        </th>
                 <th>
                     <span>capacity</span>
                     <a th:href="@{/halls(name=${name}, minCapacity=${minCapacity}, maxCapacity=${maxCapacity}, sortField='capacity', sortType='asc')}"
