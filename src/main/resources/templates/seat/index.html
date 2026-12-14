@@ -16,7 +16,7 @@
         </div>
         <a class="theatre-primary-button" th:href="@{/seats/new}">+ Add new seat</a>
     </header>
-
+    <div class="theatre-alert alert-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
     <section class="theatre-card theatre-filter-card">
         <form class="theatre-filter-form" th:action="@{/seats}" method="get">
             <label>

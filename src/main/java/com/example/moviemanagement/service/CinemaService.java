@@ -500,6 +500,11 @@ public class CinemaService {
         if(seat == null){
             throw BusinessException.getException("Seat with id "+id+" doesn't exist!");
         }
+        boolean hasTickets = ticketRepository.findAll().stream()
+                .anyMatch(ticket -> ticket != null && id.equals(ticket.getSeatId()));
+        if (hasTickets) {
+            throw BusinessException.getException("You can't delete seat with id " + id + " because it has tickets!");
+        }
         seatRepository.delete(seat.getId());
     }
 

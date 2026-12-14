@@ -1,10 +1,4 @@
 [ {
-  "id" : "3942e855-9e44-4bfc-9ee8-5b03f7ec7a75",
-  "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
-  "row" : "A",
-  "column" : "1",
-  "available" : true
-}, {
   "id" : "75655477-145b-4966-b139-575f8bb9a4dc",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
