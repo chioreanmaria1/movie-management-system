@@ -1,9 +1,4 @@
 [ {
-  "id" : "bc4414c0-28b6-4365-ab6e-fbf94ab8569b",
-  "name" : "Cinema City Polus",
-  "city" : "Cluj-Napoca",
-  "available" : true
-}, {
   "id" : "6beb4094-a3f7-4062-890d-d7fab2563cec",
   "name" : "Cinema Florin Piersic",
   "city" : "Cluj-Napoca",
@@ -46,6 +41,21 @@
 }, {
   "id" : "dc819960-5e7f-43ff-9e3e-3a9123b67c4d",
   "name" : "CinemaCity",
+  "city" : "Satu Mare",
+  "available" : true
+}, {
+  "id" : "36cf9ea0-545f-4fa4-ac08-13c604e86983",
+  "name" : "Ankora",
+  "city" : "Satu Mare",
+  "available" : true
+}, {
+  "id" : "bc4414c0-28b6-4365-ab6e-fbf94ab8569b",
+  "name" : "Cinema City Vivo",
   "city" : "Cluj-Napoca",
-  "available" : false
+  "available" : true
+}, {
+  "id" : "a5f07af5-4e09-4e0b-9817-776b5fc1a558",
+  "name" : "Test",
+  "city" : "TestNew",
+  "available" : true
 } ]

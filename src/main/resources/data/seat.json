@@ -1,99 +1,57 @@
 [ {
-  "id" : "b2c9d095-aad8-4ee3-bb3a-77a2dc14b63f",
-  "hallId" : "2da20e71-a561-4575-8fcd-a234abb60485",
-  "row" : "F",
-  "column" : "3",
-  "available" : true
-}, {
-  "id" : "b2c9d095-aad8-4ee3-bb3a-77a2dc14b63f",
-  "hallId" : "2da20e71-a561-4575-8fcd-a234abb60485",
-  "row" : "F",
-  "column" : "3",
-  "available" : true
-}, {
-  "id" : "58125108-a6f1-4d1f-98fa-6d3247a68cf0",
-  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
-  "row" : "A",
-  "column" : "1",
-  "available" : true
-}, {
-  "id" : "58125108-a6f1-4d1f-98fa-6d3247a68cf0",
-  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
-  "row" : "A",
-  "column" : "1",
-  "available" : true
-}, {
-  "id" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
-  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
-  "row" : "A",
-  "column" : "1",
-  "available" : true
-}, {
-  "id" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
-  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
-  "row" : "A",
-  "column" : "1",
-  "available" : true
-}, {
-  "id" : "5488995e-8836-43c0-90e3-919af0a5b191",
-  "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
-  "row" : "J",
-  "column" : "5",
-  "available" : false
-}, {
   "id" : "3942e855-9e44-4bfc-9ee8-5b03f7ec7a75",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
   "column" : "1",
-  "available" : false
+  "available" : true
 }, {
   "id" : "75655477-145b-4966-b139-575f8bb9a4dc",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
   "column" : "2",
-  "available" : false
+  "available" : true
 }, {
   "id" : "7b682e4e-e347-493b-904d-3c5570c68b33",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
   "column" : "3",
-  "available" : false
+  "available" : true
 }, {
   "id" : "7e614da9-f2ee-4dbc-ab97-086deaed8476",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
   "column" : "4",
-  "available" : false
+  "available" : true
 }, {
   "id" : "e21bca16-4b67-48df-9992-dbd6f2b4be75",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
   "column" : "5",
-  "available" : false
+  "available" : true
 }, {
   "id" : "d461f6b5-9ed4-426c-8341-88f7601b3307",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
   "column" : "6",
-  "available" : false
+  "available" : true
 }, {
   "id" : "581417fb-5f5c-469e-b4bf-de485ba6cd19",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
   "column" : "7",
-  "available" : false
+  "available" : true
 }, {
   "id" : "9903b0ed-7dea-4447-a6d1-4653f1247585",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
   "column" : "8",
-  "available" : false
+  "available" : true
 }, {
   "id" : "b459a5d8-1bfa-46c4-80cc-bb107a8fab5a",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
   "column" : "9",
-  "available" : false
+  "available" : true
 }, {
   "id" : "b1173b76-ac6e-4a2d-9e01-c648dffdf5ac",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
@@ -105,5 +63,113 @@
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "K",
   "column" : "3",
-  "available" : false
+  "available" : true
+}, {
+  "id" : "b2c9d095-aad8-4ee3-bb3a-77a2dc14b63f",
+  "hallId" : "2da20e71-a561-4575-8fcd-a234abb60485",
+  "row" : "F",
+  "column" : "3",
+  "available" : true
+}, {
+  "id" : "b2c9d095-aad8-4ee3-bb3a-77a2dc14b63f",
+  "hallId" : "2da20e71-a561-4575-8fcd-a234abb60485",
+  "row" : "F",
+  "column" : "3",
+  "available" : true
+}, {
+  "id" : "58125108-a6f1-4d1f-98fa-6d3247a68cf0",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "A",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "58125108-a6f1-4d1f-98fa-6d3247a68cf0",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "A",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "row" : "A",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "row" : "A",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "24f7ec29-e33d-48f2-a4ac-5916c932692f",
+  "hallId" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "row" : "H",
+  "column" : "7",
+  "available" : true
+}, {
+  "id" : "24f7ec29-e33d-48f2-a4ac-5916c932692f",
+  "hallId" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "row" : "H",
+  "column" : "7",
+  "available" : true
+}, {
+  "id" : "67f70685-3848-4faa-9934-c56f866096a0",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "C",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "67f70685-3848-4faa-9934-c56f866096a0",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "C",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "632b4b81-cf67-401e-9cee-ac0b73feafc1",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "D",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "632b4b81-cf67-401e-9cee-ac0b73feafc1",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "D",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "5488995e-8836-43c0-90e3-919af0a5b191",
+  "hallId" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "row" : "J",
+  "column" : "5",
+  "available" : true
+}, {
+  "id" : "42e2f5e4-f218-4c7e-a121-78dbd24cda1c",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "J",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "35a0e57a-b1a9-4e05-82c5-cc1f0297d16c",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "A",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "35a0e57a-b1a9-4e05-82c5-cc1f0297d16c",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "A",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "a97e5f91-2bcd-441c-99f9-ce2aa9fe4480",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "I",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "a97e5f91-2bcd-441c-99f9-ce2aa9fe4480",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "I",
+  "column" : "1",
+  "available" : true
 } ]

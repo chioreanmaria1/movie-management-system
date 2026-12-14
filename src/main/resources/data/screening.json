@@ -1,10 +1,4 @@
 [ {
-  "id" : "a463d867-122e-425e-bd4e-3b01dce2f4f2",
-  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
-  "movieId" : "a17ef16c-652c-455c-9829-71c7f7306e7b",
-  "date" : "2026-12-13T23:25:35.3860025",
-  "available" : true
-}, {
   "id" : "7a1a5f31-5455-46f9-9cc4-bb2743eb4afb",
   "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
   "movieId" : "02af0062-38fe-41a8-a6bc-7a8a5b6a4d7c",
@@ -88,4 +82,28 @@
   "movieId" : "67e67c6f-16db-46d6-8ee1-bd715d0498c8",
   "date" : "2026-12-13T15:25:35.3860025",
   "available" : false
+}, {
+  "id" : "581dabf1-87dc-42b4-ae79-9b9a0d5713c5",
+  "hallId" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "movieId" : "bfe9b4c6-db1e-4d08-9c86-5e76bc230652",
+  "date" : "2027-03-14T00:06:00",
+  "available" : true
+}, {
+  "id" : "a463d867-122e-425e-bd4e-3b01dce2f4f2",
+  "hallId" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "movieId" : "a17ef16c-652c-455c-9829-71c7f7306e7b",
+  "date" : "2026-12-13T23:25:35.3860025",
+  "available" : false
+}, {
+  "id" : "affb8264-3b6f-43e6-9a87-c16ebcc16490",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "movieId" : "093b3b37-8e77-4fc9-a60c-bd97e2ec8d35",
+  "date" : "2027-03-27T11:50:00",
+  "available" : true
+}, {
+  "id" : "0782c2be-62c3-4de3-9a8b-77571c983500",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "movieId" : "093b3b37-8e77-4fc9-a60c-bd97e2ec8d35",
+  "date" : "2027-04-03T11:50:00",
+  "available" : true
 } ]

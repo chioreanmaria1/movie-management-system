@@ -3,63 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <title>Ticket details</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
     <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Ticket details:</h1>
-<dl th:if="${ticket != null}">
-    <dt>Movie:</dt>
-    <dd>
-        <span th:if="${movie != null}">
-            <span th:text="${movie.title}"></span> -
-            <a th:href="@{'/movies/' + ${movie.id}}">View details</a>
-        </span>
-        <span th:if="${movie == null}">N/A</span>
-    </dd>
+<main class="entity-detail-page">
+    <h1 class="entity-detail-header">Ticket details</h1>
 
-    <dt>Screening date:</dt>
-    <dd>
-        <span th:if="${screening != null}">
-            <span th:text="${screening.date}"></span> -
-            <a th:href="@{'/screenings/' + ${screening.id}}">View details</a>
-        </span>
-        <span th:if="${screening == null}">N/A</span>
-    </dd>
-
-    <dt>Hall:</dt>
-    <dd>
-        <span th:if="${hall != null}">
-            <span th:text="${hall.name}"></span> -
-            <a th:href="@{'/halls/' + ${hall.id}}">View details</a>
-        </span>
-        <span th:if="${hall == null}">N/A</span>
-    </dd>
-
-    <dt>Customer:</dt>
-    <dd>
-        <span th:if="${customer != null}">
-            <span th:text="${customer.name}"></span> -
-            <a th:href="@{'/customers/' + ${customer.id}}">View details</a>
-        </span>
-        <span th:if="${customer == null}">N/A</span>
-    </dd>
-
-    <dt>Seat:</dt>
-    <dd>
-        <span th:if="${seat != null}">
-            <span th:text="'Row ' + ${seat.row} + ', Col ' + ${seat.column}"></span> -
-            <a th:href="@{'/seats/' + ${seat.id}}">View details</a>
-        </span>
-        <span th:if="${seat == null}">N/A</span>
-    </dd>
-
-    <dt>Price:</dt>
-    <dd th:text="${ticket.price}"></dd>
-
-    <dt>Status:</dt>
-    <dd th:text="${ticket.available} ? 'Available' : 'Unavailable'"></dd>
-</dl>
+    <section class="entity-detail-card" th:if="${ticket != null}">
+        <h2 class="entity-detail-card-title">General Information</h2>
+        <dl class="entity-detail-information">
+            <div class="entity-detail-information-item">
+                <dt>Movie</dt>
+                <dd>
+                    <span th:if="${movie != null}">
+                        <span th:text="${movie.title}"></span> -
+                        <a th:href="@{'/movies/' + ${movie.id}}">View details</a>
+                    </span>
+                    <span th:if="${movie == null}">N/A</span>
+                </dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Screening date</dt>
+                <dd>
+                    <span th:if="${screening != null}">
+                        <span th:text="${screening.date}"></span> -
+                        <a th:href="@{'/screenings/' + ${screening.id}}">View details</a>
+                    </span>
+                    <span th:if="${screening == null}">N/A</span>
+                </dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Hall</dt>
+                <dd>
+                    <span th:if="${hall != null}">
+                        <span th:text="${hall.name}"></span> -
+                        <a th:href="@{'/halls/' + ${hall.id}}">View details</a>
+                    </span>
+                    <span th:if="${hall == null}">N/A</span>
+                </dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Customer</dt>
+                <dd>
+                    <span th:if="${customer != null}">
+                        <span th:text="${customer.name}"></span> -
+                        <a th:href="@{'/customers/' + ${customer.id}}">View details</a>
+                    </span>
+                    <span th:if="${customer == null}">N/A</span>
+                </dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Seat</dt>
+                <dd>
+                    <span th:if="${seat != null}">
+                        <span th:text="'Row ' + ${seat.row} + ', Col ' + ${seat.column}"></span> -
+                        <a th:href="@{'/seats/' + ${seat.id}}">View details</a>
+                    </span>
+                    <span th:if="${seat == null}">N/A</span>
+                </dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Price</dt>
+                <dd th:text="${ticket.price}"></dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Status</dt>
+                <dd>
+                    <span th:class="${ticket.available} ? 'theatre-status theatre-status-available' : 'theatre-status theatre-status-unavailable'"
+                          th:text="${ticket.available} ? 'Available' : 'Unavailable'"></span>
+                </dd>
+            </div>
+        </dl>
+    </section>
+</main>
 </body>
 </html>

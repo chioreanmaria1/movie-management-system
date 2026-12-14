@@ -99,10 +99,10 @@ public class HallController {
             if (originalHall == null) {
                 throw BusinessException.getException("Hall with id " + id + " does not exist!");
             }
-            hall.setTheatreId(originalHall.getTheatreId());
             service.updateHall(hall);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);
+            model.addAttribute("theatres", service.findAllTheatres());
             return "hall/edit";
         }
         return "redirect:/halls";

@@ -3,36 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <title>Theatre details</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
     <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Theatre details:</h1>
-<dl>
-    <dt>Id:</dt>
-    <dd th:text="${theatre.id}"></dd>
-    <dt>Name:</dt>
-    <dd th:text="${theatre.name}"></dd>
-    <dt>City:</dt>
-    <dd th:text="${theatre.city}"></dd>
-    <dt>Status:</dt>
-    <dd th:text="${theatre.available} ? 'Available' : 'Unavailable'"></dd>
-</dl>
+<main class="entity-detail-page">
+    <h1 class="entity-detail-header">Theatre details</h1>
 
-<h2>Halls of this theatre</h2>
-<table th:if="${!halls.isEmpty()}">
-    <tr>
-        <th>Name</th>
-        <th>Status</th>
-        <th>details</th>
-    </tr>
-    <tr th:each="hall : ${halls}">
-        <td th:text="${hall.name}"></td>
-        <td th:text="${hall.available} ? 'Available' : 'Unavailable'"></td>
-        <td><a th:href="@{'/halls/' + ${hall.id}}">View details</a></td>
-    </tr>
-</table>
-<p th:if="${halls.isEmpty()}">This theatre has no halls.</p>
+    <section class="entity-detail-card">
+        <h2 class="entity-detail-card-title">General Information</h2>
+        <dl class="entity-detail-information">
+            <div class="entity-detail-information-item">
+                <dt>Name</dt>
+                <dd th:text="${theatre.name}"></dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>City</dt>
+                <dd th:text="${theatre.city}"></dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Status</dt>
+                <dd>
+                    <span th:class="${theatre.available} ? 'theatre-status theatre-status-available' : 'theatre-status theatre-status-unavailable'"
+                          th:text="${theatre.available} ? 'Available' : 'Unavailable'"></span>
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="entity-detail-card">
+        <h2 class="entity-detail-card-title">Halls of this Theatre</h2>
+        <div class="entity-detail-table-wrap" th:if="${!halls.isEmpty()}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="hall : ${halls}">
+                    <td th:text="${hall.name}"></td>
+                    <td>
+                        <span th:class="${hall.available} ? 'theatre-status theatre-status-available' : 'theatre-status theatre-status-unavailable'"
+                              th:text="${hall.available} ? 'Available' : 'Unavailable'"></span>
+                    </td>
+                    <td><a th:href="@{'/halls/' + ${hall.id}}">View details</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="entity-detail-empty-message" th:if="${halls.isEmpty()}">This theatre has no halls.</p>
+    </section>
+</main>
 </body>
 </html>

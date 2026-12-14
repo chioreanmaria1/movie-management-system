@@ -147,8 +147,6 @@ public class ScreeningController {
             if (originalScreening == null) {
                 throw BusinessException.getException("Screening with id " + id + " does not exist!");
             }
-            screening.setHallId(originalScreening.getHallId());
-            screening.setMovieId(originalScreening.getMovieId());
             service.updateScreening(screening);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);

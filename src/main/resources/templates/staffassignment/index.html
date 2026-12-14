@@ -8,100 +8,108 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Staff Assignments</h1>
-<a th:href="@{/staffassignments/new}">Add new staff assignment</a>
-<span th:if="${sortBy != null and !sortBy.isBlank()}">
-    | <a th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName})}">Reset sort</a>
-</span>
+<main class="theatre-page">
+    <header class="theatre-page-header">
+        <div>
+            <h1>Staff Assignments</h1>
+            <p class="theatre-subtitle">Manage staff assignments to screenings and halls.</p>
+        </div>
+        <a class="theatre-primary-button" th:href="@{/staffassignments/new}">+ Add new staff assignment</a>
+    </header>
 
-<p th:if="${sortError != null}" th:text="${sortError}" style="color: red;"></p>
+    <div class="theatre-alert alert-error" th:if="${sortError != null}" th:text="${sortError}"></div>
 
-<form th:action="@{/staffassignments}" method="get">
-    <label>
-        Hall:
-        <select name="hallId">
-            <option value="">All halls</option>
-            <option th:each="hall : ${halls}"
-                    th:value="${hall.id}"
-                    th:text="${hall.name + (theatresById[hall.theatreId] != null ? ' | ' + theatresById[hall.theatreId].name : '')}"
-                    th:selected="${hall.id == hallId}">
-            </option>
-        </select>
-    </label>
+    <section class="theatre-card theatre-filter-card">
+        <form class="theatre-filter-form" th:action="@{/staffassignments}" method="get">
+            <label>
+                Hall:
+                <select name="hallId">
+                    <option value="">All halls</option>
+                    <option th:each="hall : ${halls}"
+                            th:value="${hall.id}"
+                            th:text="${hall.name + (theatresById[hall.theatreId] != null ? ' | ' + theatresById[hall.theatreId].name : '')}"
+                            th:selected="${hall.id == hallId}">
+                    </option>
+                </select>
+            </label>
 
-    <label>
-        Screening date:
-        <input type="date" name="screeningDate" th:value="${screeningDate}">
-    </label>
+            <label>
+                Screening date:
+                <input type="date" name="screeningDate" th:value="${screeningDate}">
+            </label>
 
-    <label>
-        Screening time:
-        <input type="time" name="screeningTime" th:value="${screeningTime}">
-    </label>
+            <label>
+                Screening time:
+                <input type="time" name="screeningTime" th:value="${screeningTime}">
+            </label>
 
-    <label>
-        Staff name:
-        <input type="text" name="staffName" th:value="${staffName}" placeholder="Search staff...">
-    </label>
+            <label>
+                Staff name:
+                <input type="text" name="staffName" th:value="${staffName}" placeholder="Search staff...">
+            </label>
 
-    <input type="hidden" name="sortBy" th:value="${sortBy}">
-    <input type="hidden" name="ascending" th:value="${ascending}">
+            <input type="hidden" name="sortBy" th:value="${sortBy}">
+            <input type="hidden" name="ascending" th:value="${ascending}">
 
-    <button type="submit">Filter</button>
-    <a th:href="@{/staffassignments(sortBy=${sortBy}, ascending=${ascending})}">Clear filters</a>
-</form>
-<br>
-<table border="2">
-    <tr>
-        <th>movie</th>
-        <th>
-            screening date
-            <span th:if="${sortBy == 'screeningDate' and ascending}" style="color: black;">&#9650;</span>
-            <a th:unless="${sortBy == 'screeningDate' and ascending}"
-               th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName}, sortBy='screeningDate', ascending=true)}"
-               style="text-decoration: none;">&#9650;</a>
+            <button type="submit">Filter</button>
+            <a th:href="@{/staffassignments(sortBy=${sortBy}, ascending=${ascending})}">Clear filters</a>
+            <a th:if="${sortBy != null and !sortBy.isBlank()}"
+               th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName})}">Reset sort</a>
+        </form>
+    </section>
 
-            <span th:if="${sortBy == 'screeningDate' and !ascending}" style="color: black;">&#9660;</span>
-            <a th:unless="${sortBy == 'screeningDate' and !ascending}"
-               th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName}, sortBy='screeningDate', ascending=false)}"
-               style="text-decoration: none;">&#9660;</a>
-        </th>
-        <th>
-            hall
-            <span th:if="${sortBy == 'hallName' and ascending}" style="color: black;">&#9650;</span>
-            <a th:unless="${sortBy == 'hallName' and ascending}"
-               th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName}, sortBy='hallName', ascending=true)}"
-               style="text-decoration: none;">&#9650;</a>
-
-            <span th:if="${sortBy == 'hallName' and !ascending}" style="color: black;">&#9660;</span>
-            <a th:unless="${sortBy == 'hallName' and !ascending}"
-               th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName}, sortBy='hallName', ascending=false)}"
-               style="text-decoration: none;">&#9660;</a>
-        </th>
-        <th>staff name</th>
-        <th>staff type</th>
-        <th>delete item</th>
-        <th>edit item</th>
-        <th>details</th>
-    </tr>
-    <tr th:each="item: ${staffAssignments}">
-        <td th:text="${moviesByAssignmentId[item.id] != null ? moviesByAssignmentId[item.id].title : 'N/A'}"></td>
-        <td th:text="${screeningsByAssignmentId[item.id] != null ? screeningsByAssignmentId[item.id].date : 'N/A'}"></td>
-        <td th:text="${hallsByAssignmentId[item.id] != null ? hallsByAssignmentId[item.id].name : 'N/A'}"></td>
-        <td th:text="${staffByAssignmentId[item.id] != null ? staffByAssignmentId[item.id].name : 'N/A'}"></td>
-        <td th:text="${staffTypesByAssignmentId[item.id] != null ? staffTypesByAssignmentId[item.id] : 'N/A'}"></td>
-        <td>
-            <form th:action="@{'/staffassignments/' + ${item.id} + '/delete'}" method="post">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-        <td>
-            <a th:href="@{'/staffassignments/' + ${item.id} + '/edit'}">Edit</a>
-        </td>
-        <td>
-            <a th:href="@{'/staffassignments/' + ${item.id}}">Details</a>
-        </td>
-    </tr>
-</table>
+    <section class="theatre-card theatre-table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>movie</th>
+                <th>
+                    screening date
+                    <span th:if="${sortBy == 'screeningDate' and ascending}" style="color: black;">&#9650;</span>
+                    <a th:unless="${sortBy == 'screeningDate' and ascending}"
+                       th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName}, sortBy='screeningDate', ascending=true)}"
+                       style="text-decoration: none;">&#9650;</a>
+                    <span th:if="${sortBy == 'screeningDate' and !ascending}" style="color: black;">&#9660;</span>
+                    <a th:unless="${sortBy == 'screeningDate' and !ascending}"
+                       th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName}, sortBy='screeningDate', ascending=false)}"
+                       style="text-decoration: none;">&#9660;</a>
+                </th>
+                <th>
+                    hall
+                    <span th:if="${sortBy == 'hallName' and ascending}" style="color: black;">&#9650;</span>
+                    <a th:unless="${sortBy == 'hallName' and ascending}"
+                       th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName}, sortBy='hallName', ascending=true)}"
+                       style="text-decoration: none;">&#9650;</a>
+                    <span th:if="${sortBy == 'hallName' and !ascending}" style="color: black;">&#9660;</span>
+                    <a th:unless="${sortBy == 'hallName' and !ascending}"
+                       th:href="@{/staffassignments(hallId=${hallId}, screeningDate=${screeningDate}, screeningTime=${screeningTime}, staffName=${staffName}, sortBy='hallName', ascending=false)}"
+                       style="text-decoration: none;">&#9660;</a>
+                </th>
+                <th>staff name</th>
+                <th>staff type</th>
+                <th>delete item</th>
+                <th>edit item</th>
+                <th>details</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item: ${staffAssignments}">
+                <td th:text="${moviesByAssignmentId[item.id] != null ? moviesByAssignmentId[item.id].title : 'N/A'}"></td>
+                <td th:text="${screeningsByAssignmentId[item.id] != null ? screeningsByAssignmentId[item.id].date : 'N/A'}"></td>
+                <td th:text="${hallsByAssignmentId[item.id] != null ? hallsByAssignmentId[item.id].name : 'N/A'}"></td>
+                <td th:text="${staffByAssignmentId[item.id] != null ? staffByAssignmentId[item.id].name : 'N/A'}"></td>
+                <td th:text="${staffTypesByAssignmentId[item.id] != null ? staffTypesByAssignmentId[item.id] : 'N/A'}"></td>
+                <td>
+                    <form th:action="@{'/staffassignments/' + ${item.id} + '/delete'}" method="post">
+                        <button class="theatre-delete-button" type="submit">Delete</button>
+                    </form>
+                </td>
+                <td><a class="theatre-action-button" th:href="@{'/staffassignments/' + ${item.id} + '/edit'}">Edit</a></td>
+                <td><a class="theatre-action-button" th:href="@{'/staffassignments/' + ${item.id}}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
 </body>
 </html>
