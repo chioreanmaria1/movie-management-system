@@ -58,4 +58,9 @@
   "name" : "Test",
   "city" : "TestNew",
   "available" : true
+}, {
+  "id" : "9486d4ad-5011-4986-84e3-7b2c5d3a1ed9",
+  "name" : "TheatreTest",
+  "city" : "Sighisoara",
+  "available" : true
 } ]
