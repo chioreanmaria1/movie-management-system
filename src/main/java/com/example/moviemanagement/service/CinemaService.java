@@ -267,6 +267,9 @@ public class CinemaService {
         if (screening.getDate() == null) {
             throw BusinessException.getException("date", "Screening must have a date!");
         }
+        if (screening.getDate().isBefore(LocalDateTime.now())) {
+            throw BusinessException.getException("date", "Screening date cannot be in the past!");
+        }
 
         for(Screening object: findScreeningsByHallId(screening.getHallId())){
             if(!object.getId().equals(screening.getId()) && datesOverlap(object, screening)){
