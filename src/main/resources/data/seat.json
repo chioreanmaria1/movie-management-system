@@ -142,4 +142,34 @@
   "row" : "J",
   "column" : "5",
   "available" : true
+}, {
+  "id" : "42e2f5e4-f218-4c7e-a121-78dbd24cda1c",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "J",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "35a0e57a-b1a9-4e05-82c5-cc1f0297d16c",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "A",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "35a0e57a-b1a9-4e05-82c5-cc1f0297d16c",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "A",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "a97e5f91-2bcd-441c-99f9-ce2aa9fe4480",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "I",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "a97e5f91-2bcd-441c-99f9-ce2aa9fe4480",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "row" : "I",
+  "column" : "1",
+  "available" : true
 } ]

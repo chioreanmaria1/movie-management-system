@@ -94,4 +94,16 @@
   "movieId" : "a17ef16c-652c-455c-9829-71c7f7306e7b",
   "date" : "2026-12-13T23:25:35.3860025",
   "available" : false
+}, {
+  "id" : "affb8264-3b6f-43e6-9a87-c16ebcc16490",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "movieId" : "093b3b37-8e77-4fc9-a60c-bd97e2ec8d35",
+  "date" : "2027-03-27T11:50:00",
+  "available" : true
+}, {
+  "id" : "0782c2be-62c3-4de3-9a8b-77571c983500",
+  "hallId" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
+  "movieId" : "093b3b37-8e77-4fc9-a60c-bd97e2ec8d35",
+  "date" : "2027-04-03T11:50:00",
+  "available" : true
 } ]

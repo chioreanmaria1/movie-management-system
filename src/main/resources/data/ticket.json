@@ -40,4 +40,11 @@
   "seatId" : "632b4b81-cf67-401e-9cee-ac0b73feafc1",
   "price" : 45.0,
   "available" : true
+}, {
+  "id" : "5f0a5fc0-dbc4-4b28-a999-053788c1c18c",
+  "screeningId" : "0782c2be-62c3-4de3-9a8b-77571c983500",
+  "customerId" : "d48560c0-25ff-425d-9778-82a5a9d01877",
+  "seatId" : "42e2f5e4-f218-4c7e-a121-78dbd24cda1c",
+  "price" : 23.0,
+  "available" : true
 } ]
