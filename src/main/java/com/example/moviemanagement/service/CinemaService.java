@@ -426,8 +426,14 @@ public class CinemaService {
             for (Seat seat : seats) {
                 seatRepository.delete(seat.getId());
             }
+            List<Screening> screenings = findScreeningsByHallId(hall.getId());
+            for(Screening screening: screenings){
+                screeningRepository.delete(screening.getId());
+            }
             hallRepository.delete(hall.getId());
         }
+
+
         theatreRepository.delete(id);
     }
 
