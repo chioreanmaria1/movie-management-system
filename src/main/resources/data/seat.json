@@ -118,4 +118,28 @@
   "row" : "H",
   "column" : "7",
   "available" : true
+}, {
+  "id" : "67f70685-3848-4faa-9934-c56f866096a0",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "C",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "67f70685-3848-4faa-9934-c56f866096a0",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "C",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "632b4b81-cf67-401e-9cee-ac0b73feafc1",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "D",
+  "column" : "1",
+  "available" : true
+}, {
+  "id" : "632b4b81-cf67-401e-9cee-ac0b73feafc1",
+  "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
+  "row" : "D",
+  "column" : "1",
+  "available" : true
 } ]

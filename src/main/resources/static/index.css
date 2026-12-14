@@ -103,18 +103,145 @@ a:hover {
     padding: 24px 32px;
 }
 
+.dashboard-card {
+    border: 3px solid var(--color-primary);
+    border-radius: 12px;
+    background: var(--color-card-background);
+    box-shadow: var(--color-card-shadow);
+    overflow: hidden;
+}
+
+.dashboard-card-header {
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--color-card-border);
+    background: var(--color-table-header);
+    color: var(--color-table-header-text);
+}
+
+.dashboard-card-header h2 {
+    margin: 0;
+    color: var(--color-table-header-text);
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.dashboard-card-body {
+    padding: 20px 22px;
+}
+
+.dashboard-storage-card {
+    margin-bottom: 20px;
+}
+
+.dashboard-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    color: var(--color-muted);
+}
+
+.dashboard-profile-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-heading);
+}
+
+.dashboard-profile-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dashboard-profile-switcher button {
+    min-height: 40px;
+    padding: 9px 16px;
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    background: var(--color-card-background);
+    color: var(--color-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dashboard-profile-switcher button:hover:not(:disabled) {
+    background: var(--color-page-background);
+}
+
+.dashboard-profile-switcher button:disabled {
+    background: var(--color-primary);
+    color: var(--color-card-background);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.dashboard-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.dashboard-metrics {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+}
+
+.dashboard-metrics > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.dashboard-metrics dt {
+    color: var(--color-muted);
+}
+
+.dashboard-metrics dd {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+}
+
+.dashboard-metrics dd strong {
+    color: var(--color-heading);
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.dashboard-metrics dd span {
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.dashboard-navigation-card {
+    margin-bottom: 20px;
+}
+
+.dashboard-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding: 20px 22px;
+}
+
+.dashboard-quick-links a {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
 .theatre-page-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 24px;
     margin-bottom: 24px;
-}
-
-.theatre-breadcrumb {
-    margin: 0 0 6px;
-    color: var(--color-muted);
-    font-size: 14px;
 }
 
 .theatre-page-header h1 {
@@ -374,6 +501,28 @@ a:hover {
     text-align: center;
 }
 
+.theatre-form-header {
+    max-width: 680px;
+    margin: 0 auto 24px;
+    text-align: center;
+}
+
+.theatre-form-header h1 {
+    margin: 0;
+    color: var(--color-heading);
+    font-size: 30px;
+    line-height: 1.25;
+}
+
+.theatre-form-header .theatre-subtitle {
+    margin: 6px 0 0;
+    color: var(--color-muted);
+}
+
+.theatre-form-header + .theatre-form-card {
+    margin-top: 0;
+}
+
 .theatre-form-card {
     max-width: 680px;
     margin: 28px auto;
@@ -388,6 +537,16 @@ a:hover {
     padding: 16px 24px;
     border-bottom: 1px solid var(--color-card-border);
     background: #FDF5F0;
+}
+
+.theatre-form-card-header--blue {
+    border-bottom: 1px solid var(--color-card-border);
+    background: var(--color-table-header);
+    color: var(--color-table-header-text);
+}
+
+.theatre-form-card-header--blue h2 {
+    color: var(--color-table-header-text);
 }
 
 .theatre-form-card-header h2 {
@@ -532,6 +691,22 @@ a:hover {
 
     .theatre-page {
         padding: 20px;
+    }
+
+    .dashboard-overview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-card-body,
+    .dashboard-card-header,
+    .dashboard-quick-links {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+
+    .dashboard-profile {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .theatre-form-page {

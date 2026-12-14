@@ -1,34 +1,117 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cinema Management</title>
     <link rel="stylesheet" th:href="@{/index.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Cinema Management</h1>
-<p>
-    Active storage profile: <strong th:text="${activeProfile}">file</strong>
-</p>
+<main class="theatre-page">
+    <header class="theatre-page-header">
+        <div>
+            <h1>Cinema Management</h1>
+            <p class="theatre-subtitle">System overview, active storage configuration, and quick access.</p>
+        </div>
+    </header>
 
-<p th:if="${statusMessage != null}" th:text="${statusMessage}"></p>
+    <section class="dashboard-card dashboard-storage-card">
+        <div class="dashboard-card-header">
+            <h2>Storage &amp; Profile</h2>
+        </div>
+        <div class="dashboard-card-body">
+            <div class="dashboard-profile">
+                <span>Current active profile</span>
+                <div class="dashboard-profile-value">
+                    <strong th:text="${activeProfile}">file</strong>
+                    <span class="theatre-status theatre-status-available">Active</span>
+                </div>
+            </div>
+            <div class="theatre-alert alert-success" th:if="${statusMessage != null}" th:text="${statusMessage}"></div>
+            <form class="dashboard-profile-switcher" th:action="@{/home/switch-profile}" method="post">
+                <button type="submit" name="profile" value="memory"
+                        th:disabled="${activeProfile == 'memory'}">
+                    In Memory (memory)
+                </button>
+                <button type="submit" name="profile" value="file"
+                        th:disabled="${activeProfile == 'file'}">
+                    JSON Files (file)
+                </button>
+                <button type="submit" name="profile" value="mysql"
+                        th:disabled="${activeProfile == 'mysql'}">
+                    MySQL Database (mysql)
+                </button>
+            </form>
+        </div>
+    </section>
 
-<form th:action="@{/home/switch-profile}" method="post">
-    <button type="submit" name="profile" value="memory"
-            th:disabled="${activeProfile == 'memory'}">
-        In Memory (memory)
-    </button>
+    <section class="dashboard-overview-grid" aria-label="System overview">
+        <article class="dashboard-card">
+            <div class="dashboard-card-header">
+                <h2>Theatres &amp; Halls</h2>
+            </div>
+            <div class="dashboard-card-body">
+                <dl class="dashboard-metrics">
+                    <div><dt>Theatres</dt><dd><strong th:text="${totalTheatres}">0</strong><span><span th:text="${availableTheatres}">0</span> available</span></dd></div>
+                    <div><dt>Halls</dt><dd><strong th:text="${totalHalls}">0</strong><span><span th:text="${availableHalls}">0</span> available</span></dd></div>
+                </dl>
+            </div>
+        </article>
+        <article class="dashboard-card">
+            <div class="dashboard-card-header">
+                <h2>Movies &amp; Screenings</h2>
+            </div>
+            <div class="dashboard-card-body">
+                <dl class="dashboard-metrics">
+                    <div><dt>Movies</dt><dd><strong th:text="${totalMovies}">0</strong><span>Total</span></dd></div>
+                    <div><dt>Screenings</dt><dd><strong th:text="${totalScreenings}">0</strong><span><span th:text="${availableScreenings}">0</span> available</span></dd></div>
+                </dl>
+            </div>
+        </article>
+        <article class="dashboard-card">
+            <div class="dashboard-card-header">
+                <h2>Tickets &amp; Customers</h2>
+            </div>
+            <div class="dashboard-card-body">
+                <dl class="dashboard-metrics">
+                    <div><dt>Tickets</dt><dd><strong th:text="${totalTickets}">0</strong><span><span th:text="${availableTickets}">0</span> available</span></dd></div>
+                    <div><dt>Registered Customers</dt><dd><strong th:text="${totalCustomers}">0</strong><span>Total</span></dd></div>
+                </dl>
+            </div>
+        </article>
+        <article class="dashboard-card">
+            <div class="dashboard-card-header">
+                <h2>Staff &amp; Assignments</h2>
+            </div>
+            <div class="dashboard-card-body">
+                <dl class="dashboard-metrics">
+                    <div><dt>Support Staff</dt><dd><strong th:text="${totalSupportStaff}">0</strong><span>Total</span></dd></div>
+                    <div><dt>Technical Operators</dt><dd><strong th:text="${totalTechnicalOperators}">0</strong><span>Total</span></dd></div>
+                    <div><dt>Staff Assignments</dt><dd><strong th:text="${totalStaffAssignments}">0</strong><span>Total</span></dd></div>
+                </dl>
+            </div>
+        </article>
+    </section>
 
-    <button type="submit" name="profile" value="file"
-            th:disabled="${activeProfile == 'file'}">
-        JSON Files (file)
-    </button>
-
-    <button type="submit" name="profile" value="mysql"
-            th:disabled="${activeProfile == 'mysql'}">
-        MySQL Database (mysql)
-    </button>
-</form>
+    <section class="dashboard-card dashboard-navigation-card">
+        <div class="dashboard-card-header">
+            <h2>Quick Navigation</h2>
+        </div>
+        <nav class="dashboard-quick-links" aria-label="Management sections">
+            <a th:href="@{/theatres}">Theatres</a>
+            <a th:href="@{/halls}">Halls</a>
+            <a th:href="@{/seats}">Seats</a>
+            <a th:href="@{/movies}">Movies</a>
+            <a th:href="@{/screenings}">Screenings</a>
+            <a th:href="@{/customers}">Customers</a>
+            <a th:href="@{/tickets}">Tickets</a>
+            <a th:href="@{/supportstaff}">Support Staff</a>
+            <a th:href="@{/technicaloperators}">Technical Operators</a>
+            <a th:href="@{/staffassignments}">Staff Assignments</a>
+        </nav>
+    </section>
+</main>
 </body>
 </html>
