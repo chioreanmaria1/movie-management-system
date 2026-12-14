@@ -58,10 +58,4 @@
   "theatreId" : "ba2448ba-faa5-4406-94bb-3b5e85174d17",
   "capacity" : 200,
   "available" : true
-}, {
-  "id" : "0f36e4fe-72d2-45fe-9c25-f0f6996452a0",
-  "name" : "TestHAll",
-  "theatreId" : "a5f07af5-4e09-4e0b-9817-776b5fc1a558",
-  "capacity" : 50,
-  "available" : true
 } ]
