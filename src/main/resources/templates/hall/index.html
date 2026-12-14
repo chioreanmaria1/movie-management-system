@@ -34,15 +34,17 @@
                 <input type="number" name="maxCapacity" th:value="${maxCapacity}" min="0" placeholder="Max capacity...">
             </label>
 
-            <label for="theatreId" class="form-label">Theatre</label>
-    <select id="theatreId" name="theatreId" class="form-select">
-        <option value="">All Theatres</option>
-        <option th:each="theatre : ${theatres}"
-                th:value="${theatre.id}"
-                th:text="${theatre.name}"
-                th:selected="${theatre.id == theatreId}">
-        </option>
-    </select>
+            <label>
+                Theatre:
+                <select id="theatreId" name="theatreId">
+                    <option value="">All Theatres</option>
+                    <option th:each="theatre : ${theatres}"
+                            th:value="${theatre.id}"
+                            th:text="${theatre.name}"
+                            th:selected="${theatre.id == theatreId}">
+                    </option>
+                </select>
+            </label>
 
     <input type="hidden" name="sortField" th:value="${sortField}">
             <input type="hidden" name="sortType" th:value="${sortType}">

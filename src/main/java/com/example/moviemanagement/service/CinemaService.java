@@ -4,6 +4,7 @@ import com.example.moviemanagement.exception.BusinessException;
 import com.example.moviemanagement.model.*;
 import com.example.moviemanagement.repository.*;
 import com.example.moviemanagement.util.SortUtils;
+import jakarta.transaction.Transactional;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -203,7 +204,6 @@ public class CinemaService {
         if (seats.size() >= hall.getCapacity()) {
             throw BusinessException.getException("Hall is already full!");
         }
-        seatRepository.save(seat);
         seatRepository.save(seat);
     }
 
@@ -413,6 +413,7 @@ public class CinemaService {
         movieRepository.delete(id);
     }
 
+    @Transactional
     public void deleteTheatre(String id){
         Theatre theatre = theatreRepository.findById(id);
 
@@ -421,18 +422,62 @@ public class CinemaService {
         }
 
         List<Hall> halls = findHallsByTheatreId(id);
-        for(Hall hall: halls) {
-            List<Seat> seats = findSeatsByHallId(hall.getId());
-            for (Seat seat : seats) {
-                seatRepository.delete(seat.getId());
+        Set<String> hallIds = new HashSet<>();
+        for (Hall hall : halls) {
+            if (hall != null && hall.getId() != null) {
+                hallIds.add(hall.getId());
             }
-            List<Screening> screenings = findScreeningsByHallId(hall.getId());
-            for(Screening screening: screenings){
-                screeningRepository.delete(screening.getId());
-            }
-            hallRepository.delete(hall.getId());
         }
 
+        List<Seat> seats = new ArrayList<>();
+        Set<String> seatIds = new HashSet<>();
+        for (Seat seat : seatRepository.findAll()) {
+            if (seat != null && hallIds.contains(seat.getHallId())) {
+                seats.add(seat);
+                if (seat.getId() != null) {
+                    seatIds.add(seat.getId());
+                }
+            }
+        }
+
+        List<Screening> screenings = new ArrayList<>();
+        Set<String> screeningIds = new HashSet<>();
+        for (Screening screening : screeningRepository.findAll()) {
+            if (screening != null && hallIds.contains(screening.getHallId())) {
+                screenings.add(screening);
+                if (screening.getId() != null) {
+                    screeningIds.add(screening.getId());
+                }
+            }
+        }
+
+        Set<String> ticketIds = new LinkedHashSet<>();
+        for (Ticket ticket : ticketRepository.findAll()) {
+            if (ticket != null
+                    && (screeningIds.contains(ticket.getScreeningId()) || seatIds.contains(ticket.getSeatId()))
+                    && ticket.getId() != null) {
+                ticketIds.add(ticket.getId());
+            }
+        }
+        for (String ticketId : ticketIds) {
+            ticketRepository.delete(ticketId);
+        }
+
+        for (StaffAssignment assignment : staffAssignmentRepository.findAll()) {
+            if (assignment != null && screeningIds.contains(assignment.getScreeningId())) {
+                staffAssignmentRepository.delete(assignment.getId());
+            }
+        }
+
+        for (Screening screening : screenings) {
+            screeningRepository.delete(screening.getId());
+        }
+        for (Seat seat : seats) {
+            seatRepository.delete(seat.getId());
+        }
+        for (Hall hall : halls) {
+            hallRepository.delete(hall.getId());
+        }
 
         theatreRepository.delete(id);
     }
