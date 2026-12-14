@@ -8,98 +8,104 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Screenings</h1>
-<p th:if="${successMessage}" th:text="${successMessage}" style="color: green; font-weight: bold;"></p>
-<p>
-    <a href="/screenings/new">Add new screening</a>
-    <span th:if="${sortField != null}">
-        | <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId})}">Reset sort</a>
-    </span>
-</p>
-<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: red; font-weight: bold;"></p>
-<br>
-<form th:action="@{/screenings}" method="get">
-    <label>
-        Movie:
-        <input type="text" name="movie" th:value="${movie}" placeholder="Search movie...">
-    </label>
+<main class="theatre-page">
+    <header class="theatre-page-header">
+        <div>
+            <h1>Screenings</h1>
+            <p class="theatre-subtitle">Manage movie schedules, venues, and screening availability.</p>
+        </div>
+        <a class="theatre-primary-button" th:href="@{/screenings/new}">+ Add new screening</a>
+    </header>
 
-    <label>
-        Theatre:
-        <select name="theatreId">
-            <option value="">All theatres</option>
-            <option th:each="t : ${theatres}"
-                    th:value="${t.id}"
-                    th:text="${t.name}"
-                    th:selected="${t.id == theatreId}">
-            </option>
-        </select>
-    </label>
+    <div class="theatre-alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="theatre-alert alert-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
 
-    <input type="hidden" name="sortField" th:value="${sortField}">
-    <input type="hidden" name="sortType" th:value="${sortType}">
+    <section class="theatre-card theatre-filter-card">
+        <form class="theatre-filter-form" th:action="@{/screenings}" method="get">
+            <label>
+                Movie:
+                <input type="text" name="movie" th:value="${movie}" placeholder="Search movie...">
+            </label>
 
-    <button type="submit">Filter</button>
-    <a th:href="@{/screenings(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
-</form>
-<br>
-<table border = "2">
-    <tr>
-        <th>hall</th>
-        <th>theatre</th>
-        <th>
-            <span>movie</span>
-            <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='movie', sortType='asc')}"
-               title="Sort ascending"
-               th:style="${sortField == 'movie' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='movie', sortType='desc')}"
-               title="Sort descending"
-               th:style="${sortField == 'movie' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
-        </th>
-        <th>
-            <span>date</span>
-            <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='date', sortType='asc')}"
-               title="Sort ascending"
-               th:style="${sortField == 'date' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
-            <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='date', sortType='desc')}"
-               title="Sort descending"
-               th:style="${sortField == 'date' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
-        </th>
-        </th>
-        <th>available</th>
-        <th>duplicate</th>
-        <th>delete</th>
-        <th>edit item</th>
-        <th>details</th>
-    </tr>
-    <tr th:each="screening: ${screenings}">
-        <td th:text="${hallsByScreeningId[screening.id] != null ? hallsByScreeningId[screening.id].name : 'N/A'}"></td>
-        <td th:text="${theatresByScreeningId[screening.id] != null ? theatresByScreeningId[screening.id].name : 'N/A'}"></td>
-        <td th:text="${moviesByScreeningId[screening.id] != null ? moviesByScreeningId[screening.id].title : 'N/A'}"></td>
-        <td th:text="${screening.date}"></td>
-        <td th:text="${screening.available} ? 'Available' : 'Unavailable'"></td>
-        <td>
-            <form th:action="@{/screenings/{id}/duplicate-next-week(id=${screening.id})}"
-                  method="post"
-                  style="display: inline;">
-                <button type="submit" class="btn btn-sm btn-outline-primary">
-                    +1 Week
-                </button>
-            </form>
-        </td>
-        <td>
-            <form th:action="@{'/screenings/'+${screening.id}+'/delete'}" method="post">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-        <td>
-            <a th:href="@{'/screenings/'+${screening.id}+'/edit'}">Edit</a>
-        </td>
-        <td>
-            <a th:href="@{'/screenings/'+${screening.id}}">Details</a>
-        </td>
-    </tr>
-</table>
+            <label>
+                Theatre:
+                <select name="theatreId">
+                    <option value="">All theatres</option>
+                    <option th:each="t : ${theatres}"
+                            th:value="${t.id}"
+                            th:text="${t.name}"
+                            th:selected="${t.id == theatreId}">
+                    </option>
+                </select>
+            </label>
 
+            <input type="hidden" name="sortField" th:value="${sortField}">
+            <input type="hidden" name="sortType" th:value="${sortType}">
+
+            <button type="submit">Filter</button>
+            <a th:href="@{/screenings(sortField=${sortField}, sortType=${sortType})}">Clear filters</a>
+            <a th:if="${sortField != null}" th:href="@{/screenings(movie=${movie}, theatreId=${theatreId})}">Reset sort</a>
+        </form>
+    </section>
+
+    <section class="theatre-card theatre-table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>hall</th>
+                <th>theatre</th>
+                <th>
+                    <span>movie</span>
+                    <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='movie', sortType='asc')}"
+                       title="Sort ascending"
+                       th:style="${sortField == 'movie' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+                    <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='movie', sortType='desc')}"
+                       title="Sort descending"
+                       th:style="${sortField == 'movie' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+                </th>
+                <th>
+                    <span>date</span>
+                    <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='date', sortType='asc')}"
+                       title="Sort ascending"
+                       th:style="${sortField == 'date' and sortType == 'asc'} ? 'color: #000;' : ''">▲</a>
+                    <a th:href="@{/screenings(movie=${movie}, theatreId=${theatreId}, sortField='date', sortType='desc')}"
+                       title="Sort descending"
+                       th:style="${sortField == 'date' and sortType == 'desc'} ? 'color: #000;' : ''">▼</a>
+                </th>
+                <th>available</th>
+                <th>duplicate</th>
+                <th>delete</th>
+                <th>edit item</th>
+                <th>details</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="screening: ${screenings}">
+                <td th:text="${hallsByScreeningId[screening.id] != null ? hallsByScreeningId[screening.id].name : 'N/A'}"></td>
+                <td th:text="${theatresByScreeningId[screening.id] != null ? theatresByScreeningId[screening.id].name : 'N/A'}"></td>
+                <td th:text="${moviesByScreeningId[screening.id] != null ? moviesByScreeningId[screening.id].title : 'N/A'}"></td>
+                <td th:text="${screening.date}"></td>
+                <td>
+                    <span class="theatre-status"
+                          th:classappend="${screening.available} ? ' theatre-status-available' : ' theatre-status-unavailable'"
+                          th:text="${screening.available} ? 'Available' : 'Unavailable'"></span>
+                </td>
+                <td>
+                    <form th:action="@{/screenings/{id}/duplicate-next-week(id=${screening.id})}" method="post">
+                        <button class="theatre-action-button" type="submit">+1 Week</button>
+                    </form>
+                </td>
+                <td>
+                    <form th:action="@{'/screenings/'+${screening.id}+'/delete'}" method="post">
+                        <button class="theatre-delete-button" type="submit">Delete</button>
+                    </form>
+                </td>
+                <td><a class="theatre-action-button" th:href="@{'/screenings/'+${screening.id}+'/edit'}">Edit</a></td>
+                <td><a class="theatre-action-button" th:href="@{'/screenings/'+${screening.id}}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
 </body>
 </html>

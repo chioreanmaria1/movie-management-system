@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
 import java.util.List;
@@ -94,8 +95,12 @@ public class SeatController {
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable String id){
-        service.deleteSeat(id);
+    public String delete(@PathVariable String id, RedirectAttributes redirectAttributes){
+        try {
+            service.deleteSeat(id);
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/seats";
     }
 
@@ -118,7 +123,6 @@ public class SeatController {
             if (originalSeat == null) {
                 throw BusinessException.getException("Seat with id " + id + " does not exist!");
             }
-            seat.setHallId(originalSeat.getHallId());
             service.updateSeat(seat);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);

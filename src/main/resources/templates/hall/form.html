@@ -2,32 +2,62 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>New hall</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add New Hall</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<p> New hall </p>
-<form th:action="@{/halls}" th:object="${hall}" method="post">
-    <div th:if="${#fields.hasGlobalErrors()}">
-        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
-    </div>
-    name: <input type="text" th:field="*{name}">
-    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span> <br>
-    theatre:
-    <select th:field="*{theatreId}">
-        <option value="">-- Select theatre --</option>
-        <option th:each="theatre : ${theatres}"
-                th:value="${theatre.id}"
-                th:text="${theatre.name}"
-        ></option>
-    </select>
-    <span th:if="${#fields.hasErrors('theatreId')}" th:errors="*{theatreId}"></span> <br>
-    capacity: <input type="number" th:field="*{capacity}">
-    <span th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}"></span> <br>
-    available: <input type="checkbox" th:field="*{available}"> <br>
-    <button type="submit">Save new hall</button>
-
-</form>
+<main class="theatre-form-page">
+    <h1 class="theatre-form-title">Add New Hall</h1>
+    <section class="theatre-form-card" aria-labelledby="hall-form-heading">
+        <header class="theatre-form-card-header">
+            <h2 id="hall-form-heading">Hall Information</h2>
+        </header>
+        <form th:action="@{/halls}" th:object="${hall}" method="post">
+            <div class="theatre-form-card-body">
+                <div class="theatre-alert alert-error theatre-form-global-errors"
+                     th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+                </div>
+                <div class="theatre-form-field">
+                    <label for="name">Name</label>
+                    <input id="name" type="text" th:field="*{name}">
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('name')}"
+                          th:errors="*{name}"></span>
+                </div>
+                <div class="theatre-form-field">
+                    <label for="theatreId">Theatre</label>
+                    <select id="theatreId" th:field="*{theatreId}">
+                        <option value="">-- Select theatre --</option>
+                        <option th:each="theatre : ${theatres}"
+                                th:value="${theatre.id}"
+                                th:text="${theatre.name}"></option>
+                    </select>
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('theatreId')}"
+                          th:errors="*{theatreId}"></span>
+                </div>
+                <div class="theatre-form-field">
+                    <label for="capacity">Capacity</label>
+                    <input id="capacity" type="number" th:field="*{capacity}">
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('capacity')}"
+                          th:errors="*{capacity}"></span>
+                </div>
+                <fieldset class="theatre-form-availability">
+                    <legend>Availability</legend>
+                    <label class="theatre-form-checkbox">
+                        <input type="checkbox" th:field="*{available}">
+                        <span>Available</span>
+                    </label>
+                </fieldset>
+            </div>
+            <footer class="theatre-form-card-footer">
+                <a class="theatre-form-cancel" th:href="@{/halls}">Cancel</a>
+                <button class="theatre-primary-button" type="submit">+ Save Hall</button>
+            </footer>
+        </form>
+    </section>
+</main>
 </body>
 </html>

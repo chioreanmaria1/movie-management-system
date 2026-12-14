@@ -8,84 +8,87 @@
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 
-<h1>Customers</h1>
-<p>
-    <a th:href="@{/customers/new}">Add new Customer</a>
-    <span th:if="${sortBy != null and !sortBy.isBlank()}">
-        | <a th:href="@{/customers(name=${name}, birthYear=${birthYear})}">Reset sort</a>
-    </span>
-</p>
+<main class="theatre-page">
+    <header class="theatre-page-header">
+        <div>
+            <h1>Customers</h1>
+            <p class="theatre-subtitle">Manage customer profiles, birth dates, and ticket records.</p>
+        </div>
+        <a class="theatre-primary-button" th:href="@{/customers/new}">+ Add new customer</a>
+    </header>
 
-<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: rgb(243 7 7 / 0.52); font-weight: bold;"></p>
-<p th:if="${sortError != null}" th:text="${sortError}" style="color: red;"></p>
+    <div class="theatre-alert alert-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+    <div class="theatre-alert alert-error" th:if="${sortError != null}" th:text="${sortError}"></div>
 
-<br>
-<form th:action="@{/customers}" method="get">
-    <label>
-        Name:
-        <input type="text" name="name" th:value="${name}" placeholder="Search name...">
-    </label>
+    <section class="theatre-card theatre-filter-card">
+        <form class="theatre-filter-form" th:action="@{/customers}" method="get">
+            <label>
+                Name:
+                <input type="text" name="name" th:value="${name}" placeholder="Search name...">
+            </label>
 
-    <label>
-        Birth Year:
-        <input type="number" name="birthYear" th:value="${birthYear}">
-    </label>
+            <label>
+                Birth year:
+                <input type="number" name="birthYear" th:value="${birthYear}">
+            </label>
 
-    <input type="hidden" name="sortBy" th:value="${sortBy}">
-    <input type="hidden" name="ascending" th:value="${ascending}">
+            <input type="hidden" name="sortBy" th:value="${sortBy}">
+            <input type="hidden" name="ascending" th:value="${ascending}">
 
-    <button type="submit">Filter</button>
-    <a th:href="@{/customers(sortBy=${sortBy}, ascending=${ascending})}">Clear filters</a>
-</form>
-<br>
+            <button type="submit">Filter</button>
+            <a th:href="@{/customers(sortBy=${sortBy}, ascending=${ascending})}">Clear filters</a>
+            <a th:if="${sortBy != null and !sortBy.isBlank()}" th:href="@{/customers(name=${name}, birthYear=${birthYear})}">Reset sort</a>
+        </form>
+    </section>
 
-<table border="2">
-    <tr>
-        <th>
-            name
-            <span th:if="${sortBy == 'name' and ascending}" style="color: black;">&#9650;</span>
-            <a th:unless="${sortBy == 'name' and ascending}"
-               th:href="@{/customers(name=${name}, birthYear=${birthYear}, sortBy='name', ascending=true)}"
-               style="text-decoration: none;">&#9650;</a>
-
-            <span th:if="${sortBy == 'name' and !ascending}" style="color: black;">&#9660;</span>
-            <a th:unless="${sortBy == 'name' and !ascending}"
-               th:href="@{/customers(name=${name}, birthYear=${birthYear}, sortBy='name', ascending=false)}"
-               style="text-decoration: none;">&#9660;</a>
-        </th>
-        <th>
-            birthDate
-            <span th:if="${sortBy == 'birthDate' and ascending}" style="color: black;">&#9650;</span>
-            <a th:unless="${sortBy == 'birthDate' and ascending}"
-               th:href="@{/customers(name=${name}, birthYear=${birthYear}, sortBy='birthDate', ascending=true)}"
-               style="text-decoration: none;">&#9650;</a>
-
-            <span th:if="${sortBy == 'birthDate' and !ascending}" style="color: black;">&#9660;</span>
-            <a th:unless="${sortBy == 'birthDate' and !ascending}"
-               th:href="@{/customers(name=${name}, birthYear=${birthYear}, sortBy='birthDate', ascending=false)}"
-               style="text-decoration: none;">&#9660;</a>
-        </th>
-        <th>tickets</th>
-        <th>delete item</th>
-        <th>edit item</th>
-        <th>details</th>
-    </tr>
-    <tr th:each="item: ${customers}">
-        <td th:text="${item.name}"></td>
-        <td th:text="${item.birthDate}"></td>
-        <td th:text="${ticketCounts[item.id]}"></td>
-        <td>
-            <form th:action="@{'/customers/' + ${item.id} + '/delete'}" method="post">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-        <td>
-            <a th:href="@{'/customers/' + ${item.id} + '/edit'}">Edit</a>
-        </td>
-        <td>
-            <a th:href="@{'/customers/' + ${item.id}}">Details</a>
-        </td>
-    </tr>
-</table>
+    <section class="theatre-card theatre-table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>
+                    name
+                    <span th:if="${sortBy == 'name' and ascending}" style="color: black;">&#9650;</span>
+                    <a th:unless="${sortBy == 'name' and ascending}"
+                       th:href="@{/customers(name=${name}, birthYear=${birthYear}, sortBy='name', ascending=true)}"
+                       style="text-decoration: none;">&#9650;</a>
+                    <span th:if="${sortBy == 'name' and !ascending}" style="color: black;">&#9660;</span>
+                    <a th:unless="${sortBy == 'name' and !ascending}"
+                       th:href="@{/customers(name=${name}, birthYear=${birthYear}, sortBy='name', ascending=false)}"
+                       style="text-decoration: none;">&#9660;</a>
+                </th>
+                <th>
+                    birthDate
+                    <span th:if="${sortBy == 'birthDate' and ascending}" style="color: black;">&#9650;</span>
+                    <a th:unless="${sortBy == 'birthDate' and ascending}"
+                       th:href="@{/customers(name=${name}, birthYear=${birthYear}, sortBy='birthDate', ascending=true)}"
+                       style="text-decoration: none;">&#9650;</a>
+                    <span th:if="${sortBy == 'birthDate' and !ascending}" style="color: black;">&#9660;</span>
+                    <a th:unless="${sortBy == 'birthDate' and !ascending}"
+                       th:href="@{/customers(name=${name}, birthYear=${birthYear}, sortBy='birthDate', ascending=false)}"
+                       style="text-decoration: none;">&#9660;</a>
+                </th>
+                <th>tickets</th>
+                <th>delete item</th>
+                <th>edit item</th>
+                <th>details</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item: ${customers}">
+                <td th:text="${item.name}"></td>
+                <td th:text="${item.birthDate}"></td>
+                <td th:text="${ticketCounts[item.id]}"></td>
+                <td>
+                    <form th:action="@{'/customers/' + ${item.id} + '/delete'}" method="post">
+                        <button class="theatre-delete-button" type="submit">Delete</button>
+                    </form>
+                </td>
+                <td><a class="theatre-action-button" th:href="@{'/customers/' + ${item.id} + '/edit'}">Edit</a></td>
+                <td><a class="theatre-action-button" th:href="@{'/customers/' + ${item.id}}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
 </body>
 </html>

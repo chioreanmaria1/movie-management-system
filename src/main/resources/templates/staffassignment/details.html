@@ -3,42 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <title>Staff Assignment details</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
     <link rel="stylesheet" th:href="@{/details.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
-<h1>Staff Assignment details</h1>
 
-<dl th:if="${staffAssignment != null}">
+<main class="entity-detail-page">
+    <h1 class="entity-detail-header">Staff Assignment details</h1>
 
-    <dt>Screening:</dt>
-    <dd>
-        <a th:if="${screening != null and staffAssignment.screeningId != null}"
-           th:href="@{'/screenings/' + ${staffAssignment.screeningId}}"
-           th:text="${screening.date}"></a>
-        <span th:if="${screening == null}" th:text="${staffAssignment.screeningId}"></span>
-    </dd>
-
-    <dt>Staff:</dt>
-    <dd>
-        <th:block th:if="${supportStaffList != null}">
-            <th:block th:each="s : ${supportStaffList}">
-                <span th:if="${s != null and s.id == staffAssignment.staffId}">
-                    <span th:text="${s.name}"></span> -
-                    <a th:href="@{'/supportstaff/' + ${s.id}}">View details</a>
-                </span>
-            </th:block>
-        </th:block>
-
-        <th:block th:if="${technicalStaffList != null}">
-            <th:block th:each="s : ${technicalStaffList}">
-                <span th:if="${s != null and s.id == staffAssignment.staffId}">
-                    <span th:text="${s.name}"></span> -
-                    <a th:href="@{'/technicaloperators/' + ${s.id}}">View details</a>
-                </span>
-            </th:block>
-        </th:block>
-    </dd>
-</dl>
+    <section class="entity-detail-card" th:if="${staffAssignment != null}">
+        <h2 class="entity-detail-card-title">General Information</h2>
+        <dl class="entity-detail-information">
+            <div class="entity-detail-information-item">
+                <dt>Screening</dt>
+                <dd>
+                    <a th:if="${screening != null and staffAssignment.screeningId != null}"
+                       th:href="@{'/screenings/' + ${staffAssignment.screeningId}}"
+                       th:text="${screening.date}"></a>
+                    <span th:if="${screening == null}">N/A</span>
+                </dd>
+            </div>
+            <div class="entity-detail-information-item">
+                <dt>Staff</dt>
+                <dd>
+                    <th:block th:if="${supportStaffList != null}">
+                        <th:block th:each="s : ${supportStaffList}">
+                            <span th:if="${s != null and s.id == staffAssignment.staffId}">
+                                <span th:text="${s.name}"></span> -
+                                <a th:href="@{'/supportstaff/' + ${s.id}}">View details</a>
+                            </span>
+                        </th:block>
+                    </th:block>
+                    <th:block th:if="${technicalStaffList != null}">
+                        <th:block th:each="s : ${technicalStaffList}">
+                            <span th:if="${s != null and s.id == staffAssignment.staffId}">
+                                <span th:text="${s.name}"></span> -
+                                <a th:href="@{'/technicaloperators/' + ${s.id}}">View details</a>
+                            </span>
+                        </th:block>
+                    </th:block>
+                </dd>
+            </div>
+        </dl>
+    </section>
+</main>
 </body>
 </html>

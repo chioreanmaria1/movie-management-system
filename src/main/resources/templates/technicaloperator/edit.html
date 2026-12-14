@@ -2,22 +2,54 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit Technical Operator</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
-<h1>Edit Technical Operator </h1>
-<form th:action="@{'/technicaloperators/'+${technicalOperator.id}+'/edit'}" th:object="${technicalOperator}" method="post">
-    <div th:if="${#fields.hasGlobalErrors()}">
-        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
-    </div>
-    name: <input type="text" th:field="*{name}">
-    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span> <br>
-    specialization: <select th:field="*{specialization}">
-    <option th:each="specializationItem: ${specializations}" th:value="${specializationItem}" th:text="${specializationItem}"></option>
-</select>
-    <span th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></span> <br>
-    <button type = "submit">Save changes</button>
-</form>
+
+<main class="theatre-form-page">
+    <header class="theatre-form-header">
+        <h1>Edit Technical Operator</h1>
+        <p class="theatre-subtitle">Update technical operator details and specialization.</p>
+    </header>
+
+    <section class="theatre-form-card">
+        <header class="theatre-form-card-header theatre-form-card-header--blue">
+            <h2>Technical Operator Information</h2>
+        </header>
+        <form th:action="@{'/technicaloperators/' + ${technicalOperator.id} + '/edit'}" th:object="${technicalOperator}" method="post">
+            <div class="theatre-form-card-body">
+                <div class="theatre-alert alert-error theatre-form-global-errors"
+                     th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+                </div>
+
+                <div class="theatre-form-field">
+                    <label for="name">Name</label>
+                    <input id="name" type="text" th:field="*{name}">
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('name')}"
+                          th:errors="*{name}"></span>
+                </div>
+
+                <div class="theatre-form-field">
+                    <label for="specialization">Specialization</label>
+                    <select id="specialization" th:field="*{specialization}">
+                        <option th:each="specializationItem : ${specializations}"
+                                th:value="${specializationItem}"
+                                th:text="${specializationItem}"></option>
+                    </select>
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('specialization')}"
+                          th:errors="*{specialization}"></span>
+                </div>
+            </div>
+            <footer class="theatre-form-card-footer">
+                <a class="theatre-form-cancel" th:href="@{/technicaloperators}">Cancel</a>
+                <button class="theatre-primary-button" type="submit">Save Changes</button>
+            </footer>
+        </form>
+    </section>
+</main>
 </body>
 </html>

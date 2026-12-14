@@ -1,11 +1,4 @@
 [ {
-  "id" : "65fd79db-dad3-47b3-933c-d30caa4f792b",
-  "screeningId" : "a463d867-122e-425e-bd4e-3b01dce2f4f2",
-  "customerId" : "362940a7-562e-47d4-b2a6-afbae00a3d50",
-  "seatId" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
-  "price" : 32.0,
-  "available" : true
-}, {
   "id" : "3a1cde50-60ce-472f-91b1-3b80d645a33b",
   "screeningId" : "37ba61f5-5bd4-4221-a873-9d65b4cf80f0",
   "customerId" : "b93e55a1-cbdd-4aea-a5e4-9bad098fd8d8",
@@ -26,4 +19,32 @@
   "seatId" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
   "price" : 23.0,
   "available" : false
+}, {
+  "id" : "65fd79db-dad3-47b3-933c-d30caa4f792b",
+  "screeningId" : "a463d867-122e-425e-bd4e-3b01dce2f4f2",
+  "customerId" : "362940a7-562e-47d4-b2a6-afbae00a3d50",
+  "seatId" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
+  "price" : 32.0,
+  "available" : false
+}, {
+  "id" : "7188a5a2-ee23-4522-8181-a44b2bacc6b9",
+  "screeningId" : "7a1a5f31-5455-46f9-9cc4-bb2743eb4afb",
+  "customerId" : "451d50a6-ad34-4afa-b354-09a69df44f06",
+  "seatId" : "f0f3dae5-81d0-4938-8aba-261b839afd56",
+  "price" : 45.0,
+  "available" : true
+}, {
+  "id" : "edffbbb0-1822-4781-ace6-7f16d134dd25",
+  "screeningId" : "30c02347-faa4-48a7-911e-47cefa32ef5f",
+  "customerId" : "38c869e8-0dae-4339-9259-630b987c0992",
+  "seatId" : "632b4b81-cf67-401e-9cee-ac0b73feafc1",
+  "price" : 45.0,
+  "available" : true
+}, {
+  "id" : "5f0a5fc0-dbc4-4b28-a999-053788c1c18c",
+  "screeningId" : "0782c2be-62c3-4de3-9a8b-77571c983500",
+  "customerId" : "d48560c0-25ff-425d-9778-82a5a9d01877",
+  "seatId" : "42e2f5e4-f218-4c7e-a121-78dbd24cda1c",
+  "price" : 23.0,
+  "available" : true
 } ]

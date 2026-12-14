@@ -2,46 +2,88 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Edit ticket</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Ticket</title>
+    <link rel="stylesheet" th:href="@{/index.css}">
 </head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
-<h1>Edit ticket</h1>
-<form th:action="@{'/tickets/'+${ticket.id}+'/edit'}" th:object="${ticket}" method="post">
-    <div th:if="${#fields.hasGlobalErrors()}">
-        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
-    </div>
 
-    screening:
-    <select th:field="*{screeningId}">
-        <option value="">-- Select screening --</option>
-        <option th:each="screening : ${screenings}"
-                th:value="${screening.id}"
-                th:text="${(moviesByScreeningId[screening.id] != null ? moviesByScreeningId[screening.id].title : 'N/A') + ' | ' + screening.date + (hallsByScreeningId[screening.id] != null ? ' (' + hallsByScreeningId[screening.id].name + ')' : '')}"></option>
-    </select>
-    <span th:if="${#fields.hasErrors('screeningId')}" th:errors="*{screeningId}"></span> <br>
-    customer:
-    <select th:field="*{customerId}">
-        <option value="">-- Select customer --</option>
-        <option th:each="customer : ${customers}"
-                th:value="${customer.id}"
-                th:text="${customer.name}"></option>
-    </select>
-    <span th:if="${#fields.hasErrors('customerId')}" th:errors="*{customerId}"></span> <br>
-    seat:
-    <select th:field="*{seatId}">
-        <option value="">-- Select seat --</option>
-        <option th:each="seat : ${seats}"
-                th:value="${seat.id}"
-                th:text="${'Row ' + seat.row + ', Col ' + seat.column + (hallsBySeatId[seat.id] != null ? ' (' + hallsBySeatId[seat.id].name + ')' : '')}"></option>
-    </select>
-    <span th:if="${#fields.hasErrors('seatId')}" th:errors="*{seatId}"></span> <br>
-    price: <input type="text" th:field="*{price}">
-    <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span> <br>
-    <input type="hidden" th:field="*{available}">
-    status: <span th:text="${ticket.available} ? 'Available' : 'Unavailable'"></span>
-    <span th:if="${#fields.hasErrors('available')}" th:errors="*{available}"></span> <br>
-    <button type="submit">Save changes</button>
-</form>
+<main class="theatre-form-page">
+    <header class="theatre-form-header">
+        <h1>Edit Ticket</h1>
+        <p class="theatre-subtitle">Update ticket booking details and price.</p>
+    </header>
+
+    <section class="theatre-form-card">
+        <header class="theatre-form-card-header theatre-form-card-header--blue">
+            <h2>Ticket Information</h2>
+        </header>
+        <form th:action="@{'/tickets/' + ${ticket.id} + '/edit'}" th:object="${ticket}" method="post">
+            <div class="theatre-form-card-body">
+                <div class="theatre-alert alert-error theatre-form-global-errors"
+                     th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+                </div>
+
+                <div class="theatre-form-field">
+                    <label for="screeningId">Screening</label>
+                    <select id="screeningId" th:field="*{screeningId}">
+                        <option value="">-- Select screening --</option>
+                        <option th:each="screening : ${screenings}"
+                                th:value="${screening.id}"
+                                th:text="${(moviesByScreeningId[screening.id] != null ? moviesByScreeningId[screening.id].title : 'N/A') + ' | ' + screening.date + (hallsByScreeningId[screening.id] != null ? ' (' + hallsByScreeningId[screening.id].name + ')' : '')}"></option>
+                    </select>
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('screeningId')}"
+                          th:errors="*{screeningId}"></span>
+                </div>
+
+                <div class="theatre-form-field">
+                    <label for="customerId">Customer</label>
+                    <select id="customerId" th:field="*{customerId}">
+                        <option value="">-- Select customer --</option>
+                        <option th:each="customer : ${customers}" th:value="${customer.id}"
+                                th:text="${customer.name}"></option>
+                    </select>
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('customerId')}"
+                          th:errors="*{customerId}"></span>
+                </div>
+
+                <div class="theatre-form-field">
+                    <label for="seatId">Seat</label>
+                    <select id="seatId" th:field="*{seatId}">
+                        <option value="">-- Select seat --</option>
+                        <option th:each="seat : ${seats}"
+                                th:value="${seat.id}"
+                                th:text="${'Row ' + seat.row + ', Col ' + seat.column + (hallsBySeatId[seat.id] != null ? ' (' + hallsBySeatId[seat.id].name + ')' : '')}"></option>
+                    </select>
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('seatId')}"
+                          th:errors="*{seatId}"></span>
+                </div>
+
+                <div class="theatre-form-field">
+                    <label for="price">Price</label>
+                    <input id="price" type="text" th:field="*{price}">
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('price')}"
+                          th:errors="*{price}"></span>
+                </div>
+
+                <div class="theatre-form-field">
+                    <label>Status</label>
+                    <input type="hidden" th:field="*{available}">
+                    <span class="theatre-status"
+                          th:classappend="${ticket.available} ? ' theatre-status-available' : ' theatre-status-unavailable'"
+                          th:text="${ticket.available} ? 'Available' : 'Unavailable'"></span>
+                    <span class="theatre-form-error" th:if="${#fields.hasErrors('available')}"
+                          th:errors="*{available}"></span>
+                </div>
+            </div>
+            <footer class="theatre-form-card-footer">
+                <a class="theatre-form-cancel" th:href="@{/tickets}">Cancel</a>
+                <button class="theatre-primary-button" type="submit">Save Changes</button>
+            </footer>
+        </form>
+    </section>
+</main>
 </body>
 </html>

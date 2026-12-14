@@ -1,16 +1,4 @@
 [ {
-  "id" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
-  "name" : "Hall2",
-  "theatreId" : "6beb4094-a3f7-4062-890d-d7fab2563cec",
-  "capacity" : 100,
-  "available" : true
-}, {
-  "id" : "f8d8f45a-b3d1-4ae4-8cc1-68d6d32f3709",
-  "name" : "Hall3",
-  "theatreId" : "6beb4094-a3f7-4062-890d-d7fab2563cec",
-  "capacity" : 200,
-  "available" : true
-}, {
   "id" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
   "name" : "Hall1",
   "theatreId" : "51832f8b-f9ae-4d48-9c15-3da1fb5c4eb0",
@@ -51,5 +39,23 @@
   "name" : "Hall1",
   "theatreId" : "dc819960-5e7f-43ff-9e3e-3a9123b67c4d",
   "capacity" : 80,
+  "available" : true
+}, {
+  "id" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "name" : "Hall Test",
+  "theatreId" : "36cf9ea0-545f-4fa4-ac08-13c604e86983",
+  "capacity" : 50,
+  "available" : true
+}, {
+  "id" : "f047cc2e-7779-418a-a6ef-e2bccb61ee54",
+  "name" : "Hall2",
+  "theatreId" : "6beb4094-a3f7-4062-890d-d7fab2563cec",
+  "capacity" : 100,
+  "available" : true
+}, {
+  "id" : "f8d8f45a-b3d1-4ae4-8cc1-68d6d32f3709",
+  "name" : "Hall3",
+  "theatreId" : "ba2448ba-faa5-4406-94bb-3b5e85174d17",
+  "capacity" : 200,
   "available" : true
 } ]

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -131,10 +132,18 @@ public class TicketController {
     public record SeatOption(String id, String label) {}
 
     private void populateFormModel(Model model, Ticket ticket) {
-        List<Screening> screenings = cinemaService.findAllScreenings().stream()
+        List<Screening> screenings = new ArrayList<>(cinemaService.findAllScreenings().stream()
                 .filter(screening -> screening != null && screening.isAvailable())
-                .toList();
+                .toList());
         List<Customer> customers = customerService.findAllCustomers();
+
+        if (ticket != null && ticket.getScreeningId() != null && !ticket.getScreeningId().isBlank()
+                && screenings.stream().noneMatch(screening -> ticket.getScreeningId().equals(screening.getId()))) {
+            Screening currentScreening = cinemaService.findScreeningById(ticket.getScreeningId());
+            if (currentScreening != null) {
+                screenings.add(currentScreening);
+            }
+        }
 
         Map<String, Movie> moviesByScreeningId = new HashMap<>();
         Map<String, Hall> hallsByScreeningId = new HashMap<>();
@@ -166,6 +175,14 @@ public class TicketController {
         List<Seat> seats = selectedScreening != null && selectedScreening.getId() != null
                 ? bookingService.findAvailableSeatsForScreening(selectedScreening.getId())
                 : List.of();
+        if (ticket != null && ticket.getSeatId() != null && !ticket.getSeatId().isBlank()
+                && seats.stream().noneMatch(seat -> ticket.getSeatId().equals(seat.getId()))) {
+            Seat currentSeat = cinemaService.findSeatById(ticket.getSeatId());
+            if (currentSeat != null) {
+                seats = new ArrayList<>(seats);
+                seats.add(currentSeat);
+            }
+        }
 
         Map<String, Hall> hallsBySeatId = new HashMap<>();
         for (Seat seat : seats) {
@@ -274,8 +291,10 @@ public class TicketController {
     @PostMapping("/{id}/edit")
     public String updateTicket(@PathVariable String id, @Valid @ModelAttribute Ticket ticket, BindingResult bindingResult, Model model){
         ticket.setId(id);
-        if (bindingResult.hasErrors())
+        if (bindingResult.hasErrors()) {
             populateFormModel(model, ticket);
+            return "ticket/edit";
+        }
         try {
             bookingService.updateTicket(ticket);
         } catch (BusinessException e) {
