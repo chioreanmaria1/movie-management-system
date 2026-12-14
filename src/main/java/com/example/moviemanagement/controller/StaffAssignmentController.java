@@ -141,10 +141,19 @@ public class StaffAssignmentController {
     }
 
     //adding all objects to the model for the create form
-    private void populateFormModel(Model model) {
-        List<Screening> screenings = cinemaService.findAllScreenings().stream()
+    private void populateFormModel(Model model, StaffAssignment staffAssignment) {
+        List<Screening> screenings = new ArrayList<>(cinemaService.findAllScreenings().stream()
                 .filter(screening -> screening != null && screening.isAvailable())
-                .toList();
+                .toList());
+        if (staffAssignment != null && staffAssignment.getScreeningId() != null
+                && !staffAssignment.getScreeningId().isBlank()
+                && screenings.stream().noneMatch(screening ->
+                        staffAssignment.getScreeningId().equals(screening.getId()))) {
+            Screening currentScreening = cinemaService.findScreeningById(staffAssignment.getScreeningId());
+            if (currentScreening != null) {
+                screenings.add(currentScreening);
+            }
+        }
         Map<String, Movie> moviesByScreeningId = new HashMap<>();
         Map<String, Hall> hallsByScreeningId = new HashMap<>();
 
@@ -186,22 +195,23 @@ public class StaffAssignmentController {
 
     @GetMapping("/new")
     public String createStaffAssignment(Model model){
-        model.addAttribute("staffAssignment", new StaffAssignment());
-        populateFormModel(model);
+        StaffAssignment staffAssignment = new StaffAssignment();
+        model.addAttribute("staffAssignment", staffAssignment);
+        populateFormModel(model, staffAssignment);
         return "staffassignment/form";
     }
 
     @PostMapping
     public String saveStaffAssignment(@Valid @ModelAttribute StaffAssignment staffAssignment, BindingResult bindingResult, Model model){
         if (bindingResult.hasErrors()){
-            populateFormModel(model);
+            populateFormModel(model, staffAssignment);
             return "staffassignment/form";
         }
         try {
             staffService.saveStaffAssignment(staffAssignment);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);
-            populateFormModel(model);
+            populateFormModel(model, staffAssignment);
             return "staffassignment/form";
         }
         return "redirect:/staffassignments";
@@ -229,7 +239,7 @@ public class StaffAssignmentController {
     public String edit(Model model, @PathVariable String id){
         StaffAssignment staffAssignment = staffService.findStaffAssignmentById(id);
         model.addAttribute("staffAssignment", staffAssignment);
-        populateFormModel(model);
+        populateFormModel(model, staffAssignment);
         return "staffassignment/edit";
     }
 
@@ -237,14 +247,14 @@ public class StaffAssignmentController {
     public String updateStaffAssignment(@PathVariable String id, @Valid @ModelAttribute StaffAssignment staffAssignment, BindingResult bindingResult, Model model){
         staffAssignment.setId(id);
         if (bindingResult.hasErrors()){
-            populateFormModel(model);
+            populateFormModel(model, staffAssignment);
             return "staffassignment/edit";
         }
         try {
             staffService.updateStaffAssignment(staffAssignment);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);
-            populateFormModel(model);
+            populateFormModel(model, staffAssignment);
             return "staffassignment/edit";
         }
         return "redirect:/staffassignments";
