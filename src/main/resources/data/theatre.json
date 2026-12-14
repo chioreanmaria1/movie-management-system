@@ -53,9 +53,4 @@
   "name" : "Cinema City Vivo",
   "city" : "Cluj-Napoca",
   "available" : true
-}, {
-  "id" : "a5f07af5-4e09-4e0b-9817-776b5fc1a558",
-  "name" : "Test",
-  "city" : "TestNew",
-  "available" : true
 } ]
