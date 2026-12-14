@@ -118,7 +118,6 @@ public class SeatController {
             if (originalSeat == null) {
                 throw BusinessException.getException("Seat with id " + id + " does not exist!");
             }
-            seat.setHallId(originalSeat.getHallId());
             service.updateSeat(seat);
         } catch (BusinessException e) {
             ErrorLogic.addError(bindingResult, e);

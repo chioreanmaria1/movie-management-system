@@ -1,10 +1,4 @@
 [ {
-  "id" : "f8d8f45a-b3d1-4ae4-8cc1-68d6d32f3709",
-  "name" : "Hall3",
-  "theatreId" : "6beb4094-a3f7-4062-890d-d7fab2563cec",
-  "capacity" : 200,
-  "available" : true
-}, {
   "id" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
   "name" : "Hall1",
   "theatreId" : "51832f8b-f9ae-4d48-9c15-3da1fb5c4eb0",
@@ -57,5 +51,11 @@
   "name" : "Hall2",
   "theatreId" : "6beb4094-a3f7-4062-890d-d7fab2563cec",
   "capacity" : 100,
+  "available" : true
+}, {
+  "id" : "f8d8f45a-b3d1-4ae4-8cc1-68d6d32f3709",
+  "name" : "Hall3",
+  "theatreId" : "ba2448ba-faa5-4406-94bb-3b5e85174d17",
+  "capacity" : 200,
   "available" : true
 } ]

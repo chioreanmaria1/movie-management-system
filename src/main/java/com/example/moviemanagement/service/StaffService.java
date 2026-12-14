@@ -162,14 +162,17 @@ public class StaffService {
         }
         // Check if the staff member is already assigned to the same screening
         for (StaffAssignment assignment : staffAssignmentRepository.findAll()) {
-            if (assignment.getStaffId().equals(staffAssignment.getStaffId()) && assignment.getScreeningId().equals(staffAssignment.getScreeningId())) {
+            if (!assignment.getId().equals(staffAssignment.getId())
+                    && assignment.getStaffId().equals(staffAssignment.getStaffId())
+                    && assignment.getScreeningId().equals(staffAssignment.getScreeningId())) {
                 throw BusinessException.getException("Staff member is already assigned to this screening!");
             }
         }
         // Check if the staff member is already assigned to another screening at the same time
         Screening newScreening = screening;
         for (StaffAssignment assignment : staffAssignmentRepository.findAll()) {
-            if (assignment.getStaffId().equals(staffAssignment.getStaffId())) {
+            if (!assignment.getId().equals(staffAssignment.getId())
+                    && assignment.getStaffId().equals(staffAssignment.getStaffId())) {
                 Screening existingScreening = screeningRepository.findById(assignment.getScreeningId());
                 if (existingScreening.getDate().equals(newScreening.getDate())) {
                     throw BusinessException.getException("Staff member is already assigned to another screening at the same time!");

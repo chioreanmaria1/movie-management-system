@@ -1,10 +1,4 @@
 [ {
-  "id" : "5488995e-8836-43c0-90e3-919af0a5b191",
-  "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
-  "row" : "J",
-  "column" : "5",
-  "available" : true
-}, {
   "id" : "3942e855-9e44-4bfc-9ee8-5b03f7ec7a75",
   "hallId" : "75a3f232-360d-4a48-b3c3-9eab00750052",
   "row" : "A",
@@ -141,5 +135,11 @@
   "hallId" : "0d931178-84a0-4c94-93d6-21e2bca22aff",
   "row" : "D",
   "column" : "1",
+  "available" : true
+}, {
+  "id" : "5488995e-8836-43c0-90e3-919af0a5b191",
+  "hallId" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "row" : "J",
+  "column" : "5",
   "available" : true
 } ]
