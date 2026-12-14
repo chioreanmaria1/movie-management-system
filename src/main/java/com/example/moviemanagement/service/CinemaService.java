@@ -204,7 +204,6 @@ public class CinemaService {
             throw BusinessException.getException("Hall is already full!");
         }
         seatRepository.save(seat);
-        seatRepository.save(seat);
     }
 
     public void updateSeat(Seat seat){

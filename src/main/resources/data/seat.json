@@ -142,4 +142,10 @@
   "row" : "A",
   "column" : "1",
   "available" : true
+}, {
+  "id" : "67c2fd85-5215-4a22-8bde-e45f63293448",
+  "hallId" : "fb675248-e562-4e3c-87eb-2f648931bb58",
+  "row" : "A",
+  "column" : "1",
+  "available" : true
 } ]
